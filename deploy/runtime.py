@@ -17,8 +17,8 @@ import tempfile
 import shutil
 import sys
 import time
-from urllib.parse import urlsplit
 
+import hosting
 from volume import data_path, exclusive, native_home
 from postgres_config import SECRET_NAMES, connection
 
@@ -95,15 +95,17 @@ def secret(name: str, generate: bool) -> str:
     if path.is_symlink():
         raise ValueError("Unexpected symbolic link in private directory")
     if not path.exists() and generate:
+        supplied = hosting.initial_code() if name == "SETUP_TOKEN" else None
         new = PRIVATE / ("." + name + "." + secrets.token_hex(4))
         with new.open("x") as out:
             os.fchmod(out.fileno(), 0o600)
-            out.write(secrets.token_urlsafe(48) + "\n")
+            out.write((supplied or secrets.token_urlsafe(48)) + "\n")
             out.flush()
             os.fsync(out.fileno())
         os.replace(new, path)
     value = path.read_text().strip()
-    if not re.fullmatch(r"[A-Za-z0-9_-]{43,128}", value):
+    valid = hosting.valid_code(value) if name == "SETUP_TOKEN" else re.fullmatch(r"[A-Za-z0-9_-]{43,128}", value)
+    if not valid:
         raise ValueError("Invalid installation key")
     return value
 
@@ -234,16 +236,7 @@ def queue():
 
 
 def origin():
-    url = urlsplit(os.environ.get("PUBLIC_URL", f"http://localhost:{PUBLIC_PORT}").rstrip("/"))
-    host = url.hostname or ""
-    if (url.path or url.query or url.fragment or url.username is not None or url.password is not None
-            or not re.fullmatch(r"[a-z0-9][a-z0-9.-]*", host) or url.scheme not in {"http", "https"}
-            or (url.scheme == "http" and host not in {"localhost", HOST})):
-        raise ValueError("Set PUBLIC_URL to a loopback HTTP or public HTTPS origin")
-    default = 443 if url.scheme == "https" else 80
-    port = f":{url.port}" if url.port and url.port != default else ""
-    return f"{url.scheme}://{host}{port}", host, url.scheme
-
+    return hosting.public_origin(PUBLIC_PORT, NATIVE)
 
 
 def launch():
@@ -253,8 +246,7 @@ def launch():
     if NATIVE and (host not in ("localhost", HOST) or scheme != "http" or os.geteuid() == 0):
         raise ValueError("Native mode requires a loopback URL and a regular user")
     stage("opening installation volume")
-    if any(DATA.iterdir()) and not PRIVATE.is_dir():
-        raise ValueError("Choose an empty application directory")
+    hosting.check_storage(DATA, bool(os.getenv("MODULEX_DATABASE_CONFIG")))
     if NATIVE:
         DATA.chmod(0o700)
     directory(PRIVATE, "root")
@@ -348,6 +340,9 @@ def launch():
         template = re.sub(r"127\.0\.0\.1:(8000|3000|3001)\b",
                           lambda m: f"{HOST}:{ports[m.group(1)]}", template)
         template = template.replace("listen 8080", f"listen {HOST}:{PUBLIC_PORT}")
+    # Only the Railway health hostname gets the additional probe route.
+    probe = hosting.RAILWAY_PROBE if os.getenv("MODULEX_HOSTING") == "railway" else host
+    template = template.replace("__PROBE_HOST__", probe)
     nginx = RUN / "proxy/nginx.conf"
     nginx.write_text(template.replace("__HOST__", host).replace("__SCHEME__", scheme))
     nginx.chmod(0o644)

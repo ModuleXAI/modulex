@@ -1,0 +1,43 @@
+name: Publish reviewed private images
+
+on:
+  workflow_dispatch:
+    inputs:
+      amd64_sha256:
+        description: SHA-256 of the reviewed Linux AMD64 release archive
+        required: true
+        type: string
+      arm64_sha256:
+        description: SHA-256 of the reviewed Linux ARM64 release archive
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: modulex-private-registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'ModuleXAI/modulex' &&
+      github.repository_id == '1494938363' &&
+      github.event.repository.private == true &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out the release tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify archives and publish to the private registry
+        env:
+          AMD64_SHA256: ${{ inputs.amd64_sha256 }}
+          ARM64_SHA256: ${{ inputs.arm64_sha256 }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B distribution/private_registry.py

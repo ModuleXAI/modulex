@@ -1,19 +1,18 @@
 """A disposable TLS PostgreSQL server. Run inside the isolated test network as postgres."""
 import datetime as dt
+import json
 import os
-from pathlib import Path
 import secrets
 import signal
 import subprocess
 import sys
+from pathlib import Path
 
+import psycopg
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
-import json
-import psycopg
 from psycopg import sql
-
 
 WORK = Path("/tmp/installation-pg")
 PG = WORK / "db"
@@ -23,7 +22,7 @@ HOST = "test-database"
 
 def make_cert(name, public, private, issuer=None):
     label = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, name)])
-    now = dt.datetime.now(dt.timezone.utc)
+    now = dt.datetime.now(dt.UTC)
     builder = (x509.CertificateBuilder().subject_name(label)
                .issuer_name(issuer.subject if issuer else label)
                .public_key(public).serial_number(x509.random_serial_number())
@@ -53,10 +52,12 @@ def main():
         serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
     ))
     password = secrets.token_urlsafe(48) + "@/+#?"
+    bootstrap = os.getenv("TEST_BOOTSTRAP") == "1"
+    users = "modulex_app,postgres" if bootstrap else "modulex"
     subprocess.run(["initdb", "-D", str(PG), "--auth-local=peer", "--auth-host=scram-sha-256",
                     "--encoding=UTF8", "--locale=C.UTF-8"], check=True, capture_output=True)
     (PG / "pg_hba.conf").write_text(
-        "local all all peer\nhostssl modulex modulex 0.0.0.0/0 scram-sha-256\n"
+        f"local all all peer\nhostssl modulex {users} 0.0.0.0/0 scram-sha-256\n"
     )
     with (PG / "postgresql.conf").open("a") as conf:
         conf.write(f"""
@@ -72,13 +73,20 @@ log_min_error_statement = 'panic'
     subprocess.run(["pg_ctl", "-w", "start", "-D", str(PG), "-l", "/dev/null"],
                    check=True, capture_output=True)
     with psycopg.connect(host=str(WORK), dbname="postgres", autocommit=True) as db:
-        db.execute(sql.SQL("CREATE ROLE modulex LOGIN PASSWORD {}").format(sql.Literal(password)))
-        db.execute("CREATE DATABASE modulex OWNER modulex")
-    with psycopg.connect(host=str(WORK), dbname="modulex", autocommit=True) as db:
-        db.execute("CREATE EXTENSION vector")
-        db.execute("CREATE EXTENSION pg_trgm")
+        if bootstrap:
+            admin = {"user": "postgres", "password": secrets.token_urlsafe(48)}
+            db.execute(sql.SQL("ALTER ROLE postgres PASSWORD {}").format(sql.Literal(admin["password"])))
+            Path("/tmp/admin.json").write_text(json.dumps(admin))
+            db.execute("CREATE DATABASE modulex")
+        else:
+            db.execute(sql.SQL("CREATE ROLE modulex LOGIN PASSWORD {}").format(sql.Literal(password)))
+            db.execute("CREATE DATABASE modulex OWNER modulex")
+    if not bootstrap:
+        with psycopg.connect(host=str(WORK), dbname="modulex", autocommit=True) as db:
+            db.execute("CREATE EXTENSION vector")
+            db.execute("CREATE EXTENSION pg_trgm")
     for name in ("settings", "unrelated"):
-        config = generate(HOST, 5432, "modulex", password, "modulex")
+        config = generate(HOST, 5432, "modulex_app" if bootstrap else "modulex", password, "modulex")
         (CERTS / f"{name}.json").write_text(json.dumps(config))
     Path("/tmp/db-ready").touch()
     signal.pause()
@@ -87,6 +95,6 @@ log_min_error_statement = 'panic'
 if __name__ == "__main__":
     try:
         main()
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - report only the type
         print("Fixture setup failed", type(exc).__name__, file=sys.stderr)
         raise SystemExit(1) from None

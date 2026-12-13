@@ -144,3 +144,10 @@ EXPOSE 8080
 HEALTHCHECK --interval=20s --timeout=5s --start-period=120s --retries=3 \
   CMD ["python", "/opt/modulex/deploy/runtime.py", "health"]
 ENTRYPOINT ["/usr/bin/tini", "--", "python", "/opt/modulex/deploy/runtime.py"]
+
+ARG MODULEX_VERSION=development
+ARG MODULEX_REVISION=local
+LABEL org.opencontainers.image.title="ModuleX" \
+      org.opencontainers.image.source="https://github.com/ModuleXAI/modulex" \
+      org.opencontainers.image.version=$MODULEX_VERSION \
+      org.opencontainers.image.revision=$MODULEX_REVISION

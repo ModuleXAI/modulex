@@ -50,6 +50,8 @@ Once healthy, read the setup code privately with `docker exec modulex-external c
 
 ## Azure Container Apps
 
+For a new environment use the [Azure Developer CLI and Bicep guide](hosting.md#azure-container-apps). It provisions the network, database and app together. The manual example below is for an existing environment where the operator already supplies these resources.
+
 This is an operator deployment example. Local tests exercise the replaceable application against a separate TLS database. They do not provision Azure resources. The cloud account, registry, networking and costs belong to the operator. Verify image and asset rights before transferring an image to any registry.
 
 Use a [Linux AMD64 image](https://learn.microsoft.com/en-us/azure/container-apps/containers) built from the reviewed revision. Pin the private image by digest. Use a managed identity with narrowly scoped pull and secret-read permissions. Ensure the environment allows the startup identity to create private directories and drop privileges for the service processes. Keep the container filesystem writable for temporary data. Never mount the Docker socket or grant privileged mode.

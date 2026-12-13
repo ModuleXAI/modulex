@@ -1,0 +1,14 @@
+{
+  "name": "modulex-railway",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "tsc --strict --target es2022 --module nodenext --outDir dist railway.ts && node check.mjs"
+  },
+  "dependencies": {
+    "railway": "3.22.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

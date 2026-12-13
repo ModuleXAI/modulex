@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+name: modulex
+infra:
+  provider: bicep
+  path: infra
+  module: main
+# Bicep deploys a versioned image. There is no source build or second revision deployment.
+workflows:
+  up:
+    steps:
+      - azd: provision

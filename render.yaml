@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# Keep the disk attached during updates. A dedicated paid instance is required.
+services:
+  - type: web
+    name: modulex
+    runtime: docker
+    plan: 2c-4g
+    dockerContext: .
+    dockerfilePath: ./Dockerfile
+    numInstances: 1
+    autoDeployTrigger: "off"
+    healthCheckPath: /readyz
+    maxShutdownDelaySeconds: 60
+    disk:
+      name: modulex-data
+      mountPath: /data
+      sizeGB: 10
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: MODULEX_HOSTING
+        value: render
+      - key: MODULEX_INITIAL_SETUP_CODE
+        generateValue: true

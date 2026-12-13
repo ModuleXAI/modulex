@@ -70,3 +70,13 @@ For each refresh, compare the old identifiers and credentials with the proposed 
 Apply [MIT](../LICENSE) to first-party work for which the contributors can grant those rights. Retain the web client's [Apache 2.0 license](../web/LICENSE), notices and change markers, the integration library's [MIT notice](../py/integrations/LICENSE) and all third-party obligations. The current [asset register](../THIRD_PARTY.md) includes artwork that needs explicit redistribution clearance. Do not publish a source archive, Git history or image before those rights and the [release checklist](release.md) have been reviewed and the owner has authorized publication.
 
 Future decisions should record the date, owner decision, implementation, consequences and evidence. Keep deployment-specific names, account information, secrets and private repository references out of this document.
+
+## 7. Installation and private distribution
+
+**13 December 2026.** Keep one source tree and one application image for Linux AMD64 and ARM64. A source checkout builds locally. The packaged CLI and Compose file use an immutable image index. Homebrew installs a Docker-based launcher with Python and age. The operator supplies the Docker engine. Reusing the same runtime avoids separate native database, model and proxy installations for everyday users. Native development remains supported.
+
+The CLI binds to loopback, detects prior volume names and refuses to upgrade a service owned by another installation method. Upgrades require an encrypted cold backup. The [installation guide](install.md) includes a no-registry path for authorized users. The [private release process](release.md#private-test-release) promotes reviewed archives only after digest, architecture, source and visibility checks. Keep the repository, release and registry package private. A numbered release candidate makes no claim of production readiness.
+
+Use Railway IaC and a Render Blueprint with a single persistent disk. Use Bicep and Azure Developer CLI for replaceable Azure Container Apps instances with operator-owned managed PostgreSQL. The hosting platform supplies HTTPS and a stable origin. The local embedding model uses pgvector in the same database. No template sends credentials to a ModuleX service. Existing installations require their original keys.
+
+Limit this phase to local [template validation](hosting.md#local-validation), disposable containers and a private GitHub test release. Provider deployments, public template listings and public redistribution require separate decisions.

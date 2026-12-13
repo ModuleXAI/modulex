@@ -48,3 +48,6 @@ coverage.xml
 .claude/
 .codex/
 /web/public/vendor/monaco/
+/.azure/
+/infra/*.generated.json
+/infra/installation.json

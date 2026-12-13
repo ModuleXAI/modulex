@@ -81,3 +81,34 @@ Use an up-to-date advisory database. [Syft](https://github.com/anchore/syft) and
 Record test platforms, residual risks, attribution, restore evidence, checksums and compatibility in the private review note. Verify a fresh import of the exact image without network access. Check the [backup and rollback procedure](recovery.md) using a separate destination. Never distribute a data volume, signing identity, setup code, recipient identity, local override or provider settings.
 
 Obtain the owner's decision for the exact material and visibility before making the repository public, publishing a container or sharing binaries. Update the local candidate statements only after all release conditions are resolved.
+
+## Private test release
+
+The owner approved a private GitHub test release and private Container Registry package. This channel has no automatic push, schedule, public distribution or hosting deployment. The [workflow](../.github/workflows/private-release.yml) is restricted to the canonical private repository and main branch. It uses a pinned checkout action, read-only repository access and package write permission. It never runs downloaded images. For background see [manual dispatch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) and [GitHub Container Registry permissions](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
+
+1. Confirm private visibility and absence of a conflicting package or tag. Set the numbered release candidate in [VERSION](../VERSION) and update the templates and examples. Finish source, licensing and residual-risk review for this private scope. Commit and push only the reviewed files. Record the full revision before generating the formula.
+2. From the exact commit, build both Linux architectures with the version and revision labels. Save the images under the tags expected by [the release tool](../distribution/release.py). Use a builder capable of running the target CPU. Use fresh native builders when possible.
+
+   ```sh
+   version="$(cat VERSION)"
+   revision="$(git rev-parse HEAD)"
+   review="$(mktemp -d)"
+   umask 077
+   for arch in amd64 arm64; do
+     image="modulex:$version-$arch"
+     file="modulex-$version-linux-$arch"
+     docker buildx build --platform "linux/$arch" --provenance=false --load \
+       --build-arg "MODULEX_VERSION=$version" --build-arg "MODULEX_REVISION=$revision" \
+       -t "$image" .
+     docker image save -o "$review/$file.tar" "$image"
+     python3 tests/image_review.py "$review/$file.tar"
+     syft "docker-archive:$review/$file.tar" --source-name "modulex-linux-$arch" \
+       --source-version "$version" -o "cyclonedx-json=$review/$file.cdx.json"
+   done
+   ```
+
+3. Review both saved archives and inventories for local metadata, secrets, notices and vulnerability findings as above. Verify installed images, private operator setup, [hosted contracts](hosting.md#local-validation), backups and CLI recovery. Run `python3 tests/distribution.py`, `python3 tests/cli_install.py modulex:local` and `actionlint`. Confirm access to the original reviewed bytes and compute both SHA-256 values before uploading them.
+4. On the private repository, create a prerelease for `v$version` targeting the exact reviewed commit. Attach the two image archives and CycloneDX inventories. Keep the candidate marked as being assembled until the remaining assets have been verified. Never replace a published release with unrelated bytes.
+5. Manually run **Publish reviewed private images** at that same main revision with the two independently computed archive checksums. The job verifies the private repository and package, checks the release commit and labels, pushes both architectures and verifies the index. It publishes the [Compose package](https://docs.docker.com/compose/how-tos/oci-artifact/) under a separate tag on the same private package. No floating latest tag is created. Record the printed `MODULEX_IMAGE` digest and verify anonymous access remains blocked.
+6. Run `python3 distribution/release.py assets "$review/launchers" "$digest"` with the index digest starting with `sha256:`. Test the generated CLI and formula with the real digest. Copy the generated `modulex.rb` into `Formula/` in a follow-up tap commit. The formula pins the launcher archive hash, which is known only after the image is stored.
+7. Place the three generated files beside the two reviewed images and inventories. Run `python3 distribution/release.py checksums "$review"`. Attach the CLI archive, formula, Compose file and SHA256SUMS. Verify the downloaded bytes against the manifest and the source revision. Confirm the private prerelease state, private package linkage, platform digests and clean checkout. Never attach scanner reports, operator configuration, build logs or database state.

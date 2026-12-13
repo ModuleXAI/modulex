@@ -15,6 +15,10 @@ Include the affected revision or image digest, operating system, installation mo
 
 ## Protect the installation
 
+**Hosted installs.** Treat the provider dashboard, registry and orchestrator as privileged. The [hosting templates](docs/hosting.md) require a stable HTTPS domain and persistent storage. Keep generated setup codes, registry credentials and database settings out of builds, repository files, issue reports, URLs and logs. Limit access to service variables, secret mounts, backups and platform logs. The CLI displays a setup code only in a terminal before the initial account exists. It cannot protect against a privileged Docker user or a recorded terminal.
+
+**Software updates.** Verify [release checksums](docs/install.md#load-an-archive), the selected architecture and the publisher before importing archives. Keep a separate encrypted backup before changing versions. The private registry workflow accepts only reviewed release archives on the designated private repository. It does not grant rights to redistribute any third-party asset.
+
 **Setup and sessions.** Only the first owner can use the installation code. Later accounts need an invitation matching the email address. Keep setup codes and invitation links private. The local login uses Argon2id password hashes. The browser receives an HttpOnly, SameSite=Lax session cookie with a seven-day lifetime. HTTPS origins also set Secure. Session records hold digests. Logout and [password reset](docs/recovery.md#lost-account-password) invalidate sessions. Login, invitations and administrative recovery do not depend on email delivery.
 
 **Browser.** The [Next.js request proxy](web/proxy.ts) creates a fresh nonce for scripts on each dynamic page. The browser connects to this installation for HTTP and WebSocket calls. Opening a video result can contact the embedded video service. The interface needs inline styles. Test file editing, streaming and themes when changing the [content security policy](https://nextjs.org/docs/app/guides/content-security-policy). Never cache authenticated pages at a shared proxy.

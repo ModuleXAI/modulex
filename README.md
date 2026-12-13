@@ -20,6 +20,23 @@ cd modulex
 
 For existing installations, read the [upgrade notes](docs/deployment.md#existing-installations) before starting from a new checkout.
 
+## Quick start
+
+For a new installation with Docker, Compose and Python 3.11 or newer, use the [launcher](docs/install.md) in this checkout.
+
+```sh
+./bin/modulex start
+./bin/modulex setup
+```
+
+Open [localhost on port 8080](http://localhost:8080) and claim the first account. The first start builds the checkout. To skip the build, use [Homebrew](docs/install.md#homebrew), the [portable CLI](docs/install.md#portable-cli) or the following one-command installation after [signing in to the private registry](docs/install.md#requirements).
+
+```sh
+docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.1 up -d --wait
+```
+
+Read the [first-account instructions for Compose](docs/install.md#compose-package). Pick one installation method per workspace. The test release includes [downloadable images](docs/install.md#load-an-archive) for Linux AMD64 and ARM64.
+
 ## Start in Docker
 
 Install Docker with Compose v2. From this directory, run
@@ -62,6 +79,10 @@ You can run ModuleX for yourself or your team without setting up Projects. Use [
 
 | Goal | Instructions |
 | --- | --- |
+| Use the prebuilt image or manage a local workspace | [Install and upgrade](docs/install.md) |
+| Host on Railway | [IaC and installer](docs/hosting.md#railway) |
+| Host on Render | [Blueprint and setup](docs/hosting.md#render) · [Deploy to Render](https://render.com/deploy?repo=https://github.com/ModuleXAI/modulex) |
+| Host on Azure Container Apps | [Azure Developer CLI and Bicep](docs/hosting.md#azure-container-apps) |
 | Run on macOS or Linux without Docker | [Native setup](docs/deployment.md#native-installation) |
 | Change ports, connect providers or use a VM | [Deployment guide](docs/deployment.md) |
 | Run one stateless app container with your own PostgreSQL | [Container Apps and managed PostgreSQL](docs/container-apps.md) |
