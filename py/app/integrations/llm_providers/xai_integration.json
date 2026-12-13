@@ -3,7 +3,7 @@
   "name": "xai",
   "display_name": "xAI",
   "description": "xAI's Grok models for advanced reasoning, coding, and real-time information access",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "ModuleX",
   "logo": "modulex:xai-themed",
   "app_url": "https://console.x.ai",
@@ -11,6 +11,66 @@
   "categories": ["AI & LLM Providers", "ai", "chat", "reasoning", "coding"],
 
   "models": [
+    {
+      "id": "grok-4.3",
+      "display_name": "Grok 4.3",
+      "provider": "xAI",
+      "provider_id": "xai",
+      "max_input_tokens": 1000000,
+      "body_extra": { "model": "grok-4.3" },
+      "headers_extra": {},
+      "description": "Grok 4.3 for long-context analysis, structured output and function calling.",
+      "supports_vision": true,
+      "supports_tools": true,
+      "supports_structured_outputs": true,
+      "input_usd_per_1m_tokens": 1.25,
+      "output_usd_per_1m_tokens": 2.5
+    },
+    {
+      "id": "grok-4.7",
+      "display_name": "Grok 4.7",
+      "provider": "xAI",
+      "provider_id": "xai",
+      "max_input_tokens": 500000,
+      "body_extra": { "model": "grok-4.7" },
+      "headers_extra": {},
+      "description": "Grok 4.7 for long-context analysis, structured output and function calling.",
+      "supports_vision": true,
+      "supports_tools": true,
+      "supports_structured_outputs": true,
+      "input_usd_per_1m_tokens": 2,
+      "output_usd_per_1m_tokens": 6
+    },
+    {
+      "id": "grok-4.6",
+      "display_name": "Grok 4.6",
+      "provider": "xAI",
+      "provider_id": "xai",
+      "max_input_tokens": 500000,
+      "body_extra": { "model": "grok-4.6" },
+      "headers_extra": {},
+      "description": "Grok 4.6 for long-context analysis, structured output and function calling.",
+      "supports_vision": true,
+      "supports_tools": true,
+      "supports_structured_outputs": true,
+      "input_usd_per_1m_tokens": 2,
+      "output_usd_per_1m_tokens": 6
+    },
+    {
+      "id": "grok-4.5",
+      "display_name": "Grok 4.5",
+      "provider": "xAI",
+      "provider_id": "xai",
+      "max_input_tokens": 500000,
+      "body_extra": { "model": "grok-4.5" },
+      "headers_extra": {},
+      "description": "Grok 4.5 for long-context analysis, structured output and function calling.",
+      "supports_vision": true,
+      "supports_tools": true,
+      "supports_structured_outputs": true,
+      "input_usd_per_1m_tokens": 2,
+      "output_usd_per_1m_tokens": 6
+    },
     {
       "id": "grok-4-0709",
       "display_name": "Grok 4",
@@ -20,13 +80,14 @@
       "max_output_tokens": 256000,
       "body_extra": { "model": "grok-4-0709" },
       "headers_extra": {},
-      "description": "xAI's latest intelligent model: Excels in coding, especially web development. Available with Grok Code for agentic coding tasks. State-of-the-art on SWE-bench Verified and TAU-bench. Best for real-world coding, complex problem-solving, and tasks benefiting from deeper reasoning.",
+      "description": "Legacy Grok model. xAI now serves retired Grok 4 requests with Grok 4.3 pricing.",
       "data_freshness": "2024-10-01",
       "intelligence": 5,
       "speed": 3,
       "supports_vision": true,
       "input_usd_per_1m_tokens": 3.00,
-      "output_usd_per_1m_tokens": 15.00
+      "output_usd_per_1m_tokens": 15.00,
+      "status": "deprecated"
     },
     {
       "id": "grok-code-fast-1",
@@ -37,13 +98,14 @@
       "max_output_tokens": 10000,
       "body_extra": { "model": "grok-code-fast-1" },
       "headers_extra": {},
-      "description": "xAI's reasoning-enhanced fast AI: Uses thinking budget for deeper analysis on complex tasks. Balances speed, cost & quality. Excels at math/logic problems requiring thought. Best for devs needing controllable, accurate reasoning",
+      "description": "Legacy Grok model. xAI now serves retired Grok 4 requests with Grok 4.3 pricing.",
       "data_freshness": "2024-10-01",
       "intelligence": 4,
       "speed": 3,
       "supports_vision": false,
       "input_usd_per_1m_tokens": 0.20,
-      "output_usd_per_1m_tokens": 1.50
+      "output_usd_per_1m_tokens": 1.50,
+      "status": "deprecated"
     },
     {
       "id": "grok-4-fast",
@@ -54,13 +116,14 @@
       "max_output_tokens": 30000,
       "body_extra": { "model": "grok-4-fast" },
       "headers_extra": {},
-      "description": "xAI's reasoning-enhanced fast AI: Uses thinking budget for deeper analysis on complex tasks. Balances speed, cost & quality. Excels at math/logic problems requiring thought. Best for devs needing controllable, accurate reasoning",
+      "description": "Legacy Grok model. xAI now serves retired Grok 4 requests with Grok 4.3 pricing.",
       "data_freshness": "2024-10-01",
       "intelligence": 3,
       "speed": 4,
       "supports_vision": true,
       "input_usd_per_1m_tokens": 0.20,
-      "output_usd_per_1m_tokens": 0.50
+      "output_usd_per_1m_tokens": 0.50,
+      "status": "deprecated"
     }
   ],
 
@@ -121,7 +184,7 @@
 
   "metadata": {
     "created_at": "2025-01-23",
-    "updated_at": "2025-01-23",
+    "updated_at": "2026-12-13",
     "status": "active",
     "recommended": true,
     "popularity_score": 85

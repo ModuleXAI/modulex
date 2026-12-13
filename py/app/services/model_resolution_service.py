@@ -62,24 +62,6 @@ class ModelResolutionService:
                                 len(integration_data.get("models", []))
                             )
 
-                            # Cache model mappings for this integration
-                            for model in integration_data.get("models", []):
-                                model_id = model.get("id")
-                                if model_id:
-                                    # Check if model has body_extra with model name
-                                    body_extra = model.get("body_extra", {})
-                                    actual_model_name = body_extra.get("model")
-
-                                    if actual_model_name:
-                                        # Map standardized ID to actual model name
-                                        cache_key = f"{integration_name}:{model_id}"
-                                        self._model_cache[cache_key] = actual_model_name
-                                        logger.debug(
-                                            "[model_resolution] Cached model mapping: %s -> %s",
-                                            cache_key,
-                                            actual_model_name
-                                        )
-
                 except Exception as e:
                     logger.error(
                         "[model_resolution] Failed to load integration file %s: %s",
@@ -88,9 +70,8 @@ class ModelResolutionService:
                     )
 
             logger.info(
-                "[model_resolution] Integration catalog loaded: %d integrations, %d model mappings cached",
+                "[model_resolution] Integration catalog loaded: %d integrations",
                 len(self._integration_catalog),
-                len(self._model_cache)
             )
 
         except Exception as e:
@@ -114,10 +95,7 @@ class ModelResolutionService:
             provider_id: Optional provider ID for verification
 
         Returns:
-            Actual model name to use with LLM provider API
-
-        Raises:
-            ValueError: If integration or model not found
+            Provider model name, or the input ID if there is no known mapping.
         """
         # Try to get from cache first
         cache_key = f"{integration_name}:{model_id}"
@@ -130,13 +108,12 @@ class ModelResolutionService:
             )
             return actual_model_name
 
-        # Resolve to the model that will ACTUALLY serve: follows deprecation/maintenance
-        # routing (replacement_id), and falls back to the integration default for unknown
-        # ids — so we never send a bogus slug that 400s at the provider.
+        # Cache only after following explicit replacements. Unknown provider
+        # slugs and retired IDs without a replacement must keep their identity.
         model = self._effective_model(integration_name, model_id)
         if model is None:
             logger.warning(
-                "[model_resolution] %s/%s unresolved and no default; using model_id as-is",
+                "[model_resolution] %s/%s unresolved, using model_id as-is",
                 integration_name, model_id
             )
             return model_id
@@ -238,8 +215,7 @@ class ModelResolutionService:
         return None
 
     def _default_model(self, integration_name: str) -> Optional[Dict[str, Any]]:
-        """First model that can actually serve (healthy, no replacement) — the safety-net
-        fallback when a requested model_id is unknown or has no valid replacement."""
+        """First available model for a new Composer default."""
         integration = self._integration_catalog.get(integration_name)
         if not integration:
             return None
@@ -252,9 +228,9 @@ class ModelResolutionService:
     def _effective_model(self, integration_name: str, model_id: str) -> Optional[Dict[str, Any]]:
         """Resolve a model_id to the model that should ACTUALLY serve it.
 
-        Follows `replacement_id` for deprecated/maintenance models (cycle- and depth-
-        guarded). If the model (or chain) can't resolve, falls back to the integration's
-        default model. Returns None only if there is no default either.
+        Follow explicit replacements within the integration. Leave unresolved
+        IDs to the provider so a saved selection never incurs a different charge
+        just because the catalog changed.
         """
         seen: set = set()
         current = model_id
@@ -273,7 +249,7 @@ class ModelResolutionService:
                 if repl:
                     current = repl
                     continue
-                break  # routed status but no replacement -> default
+                break
             return model  # healthy / serving model
 
         # Preserve custom model IDs and provider slugs.

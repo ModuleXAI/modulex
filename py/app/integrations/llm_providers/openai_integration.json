@@ -3,7 +3,7 @@
   "name": "openai",
   "display_name": "OpenAI",
   "description": "OpenAI's GPT models for chat, completion, and embeddings",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "ModuleX",
   "logo": "modulex:openai-themed",
   "app_url": "https://platform.openai.com",
@@ -20,13 +20,128 @@
       "max_output_tokens": 128000,
       "body_extra": { "model": "gpt-5.5" },
       "headers_extra": {},
-      "description": "OpenAI's latest API model: Provides highest performance across all tasks. Ideal for complex reasoning, problem-solving, and agentic applications requiring deep analysis.",
+      "description": "OpenAI model for coding, analysis and multistep workflows.",
       "data_freshness": "2025-12-01",
       "intelligence": 5,
       "speed": 4,
       "supports_vision": true,
       "input_usd_per_1m_tokens": 5.00,
-      "output_usd_per_1m_tokens": 30.00
+      "output_usd_per_1m_tokens": 30.00,
+      "supports_temperature": false
+    },
+    {
+      "id": "gpt-6.3-astra",
+      "display_name": "GPT-6.3 Astra",
+      "provider": "OpenAI",
+      "provider_id": "openai",
+      "max_input_tokens": 922000,
+      "max_output_tokens": 128000,
+      "body_extra": { "model": "gpt-6.3-astra" },
+      "headers_extra": {},
+      "description": "Complex reasoning, agent workflows and multi-file code changes.",
+      "data_freshness": "2026-05-18",
+      "supports_vision": true,
+      "supports_tools": true,
+      "supports_structured_outputs": true,
+      "supports_temperature": false,
+      "input_usd_per_1m_tokens": 8,
+      "output_usd_per_1m_tokens": 40,
+      "use_responses_api": true
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "display_name": "GPT-6.2 Sol",
+      "provider": "OpenAI",
+      "provider_id": "openai",
+      "max_input_tokens": 922000,
+      "max_output_tokens": 128000,
+      "body_extra": { "model": "gpt-6.2-sol" },
+      "headers_extra": {},
+      "description": "General-purpose reasoning, coding and tool use.",
+      "data_freshness": "2026-06-01",
+      "supports_vision": true,
+      "supports_tools": true,
+      "supports_structured_outputs": true,
+      "supports_temperature": false,
+      "input_usd_per_1m_tokens": 2,
+      "output_usd_per_1m_tokens": 10,
+      "use_responses_api": true
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "display_name": "GPT-6.1 Terra",
+      "provider": "OpenAI",
+      "provider_id": "openai",
+      "max_input_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "body_extra": { "model": "gpt-6.1-terra" },
+      "headers_extra": {},
+      "description": "Visual reasoning, writing and interactive tasks.",
+      "data_freshness": "2026-06-01",
+      "supports_vision": true,
+      "supports_tools": true,
+      "supports_structured_outputs": true,
+      "supports_temperature": false,
+      "input_usd_per_1m_tokens": 1,
+      "output_usd_per_1m_tokens": 5,
+      "use_responses_api": true
+    },
+    {
+      "id": "gpt-6-luna",
+      "display_name": "GPT-6 Luna",
+      "provider": "OpenAI",
+      "provider_id": "openai",
+      "max_input_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "body_extra": { "model": "gpt-6-luna" },
+      "headers_extra": {},
+      "description": "Focused tasks at high volume, including extraction and classification.",
+      "data_freshness": "2026-05-18",
+      "supports_vision": true,
+      "supports_tools": true,
+      "supports_structured_outputs": true,
+      "supports_temperature": false,
+      "input_usd_per_1m_tokens": 0.1,
+      "output_usd_per_1m_tokens": 0.5,
+      "use_responses_api": true
+    },
+    {
+      "id": "gpt-6.2-astra",
+      "display_name": "GPT-6.2 Astra",
+      "provider": "OpenAI",
+      "provider_id": "openai",
+      "max_input_tokens": 922000,
+      "max_output_tokens": 128000,
+      "body_extra": { "model": "gpt-6.2-astra" },
+      "headers_extra": {},
+      "description": "Reasoning and coding across long project contexts.",
+      "data_freshness": "2026-05-18",
+      "supports_vision": true,
+      "supports_tools": true,
+      "supports_structured_outputs": true,
+      "supports_temperature": false,
+      "input_usd_per_1m_tokens": 8,
+      "output_usd_per_1m_tokens": 40,
+      "use_responses_api": true
+    },
+    {
+      "id": "gpt-5.6-sol",
+      "display_name": "GPT-5.6 Sol",
+      "provider": "OpenAI",
+      "provider_id": "openai",
+      "max_input_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "body_extra": { "model": "gpt-5.6-sol" },
+      "headers_extra": {},
+      "description": "Reasoning and programming in the GPT-5.6 family.",
+      "data_freshness": "2026-02-16",
+      "supports_vision": true,
+      "supports_tools": true,
+      "supports_structured_outputs": true,
+      "supports_temperature": false,
+      "input_usd_per_1m_tokens": 5,
+      "output_usd_per_1m_tokens": 30,
+      "use_responses_api": true
     },
     {
       "id": "gpt-5.5-pro",
@@ -37,13 +152,14 @@
       "max_output_tokens": 128000,
       "body_extra": { "model": "gpt-5.5-pro" },
       "headers_extra": {},
-      "description": "OpenAI's latest API model: Provides highest performance across all tasks. Ideal for complex reasoning, problem-solving, and agentic applications requiring deep analysis.",
+      "description": "OpenAI model for coding, analysis and multistep workflows.",
       "data_freshness": "2025-12-01",
       "intelligence": 5,
       "speed": 1,
       "supports_vision": true,
       "input_usd_per_1m_tokens": 30.00,
-      "output_usd_per_1m_tokens": 180.00
+      "output_usd_per_1m_tokens": 180.00,
+      "supports_temperature": false
     },
     {
       "id": "gpt-5.4",
@@ -54,13 +170,14 @@
       "max_output_tokens": 128000,
       "body_extra": { "model": "gpt-5.4" },
       "headers_extra": {},
-      "description": "OpenAI's latest API model: Provides highest performance across all tasks. Ideal for complex reasoning, problem-solving, and agentic applications requiring deep analysis.",
+      "description": "OpenAI model for coding, analysis and multistep workflows.",
       "data_freshness": "2025-08-31",
       "intelligence": 5,
       "speed": 3,
       "supports_vision": true,
       "input_usd_per_1m_tokens": 2.5,
-      "output_usd_per_1m_tokens": 15.00
+      "output_usd_per_1m_tokens": 15.00,
+      "supports_temperature": false
     },
     {
       "id": "gpt-5.4-pro",
@@ -71,13 +188,14 @@
       "max_output_tokens": 128000,
       "body_extra": { "model": "gpt-5.4-pro" },
       "headers_extra": {},
-      "description": "OpenAI's latest API model: Provides highest performance across all tasks. Ideal for complex reasoning, problem-solving, and agentic applications requiring deep analysis.",
+      "description": "OpenAI model for coding, analysis and multistep workflows.",
       "data_freshness": "2025-08-31",
       "intelligence": 5,
       "speed": 1,
       "supports_vision": true,
       "input_usd_per_1m_tokens": 30.0,
-      "output_usd_per_1m_tokens": 180.0
+      "output_usd_per_1m_tokens": 180.0,
+      "supports_temperature": false
     },
     {
       "id": "gpt-5.4-mini",
@@ -94,7 +212,8 @@
       "speed": 4,
       "supports_vision": true,
       "input_usd_per_1m_tokens": 0.75,
-      "output_usd_per_1m_tokens": 4.50
+      "output_usd_per_1m_tokens": 4.50,
+      "supports_temperature": false
     },
     {
       "id": "gpt-5.4-nano",
@@ -105,13 +224,14 @@
       "max_output_tokens": 128000,
       "body_extra": { "model": "gpt-5.4-nano" },
       "headers_extra": {},
-      "description": "OpenAI's fastest API model: Optimized for ultra-low latency via API. Delivers strong performance, uniquely combining top speed with a full 1M token context window. Best for real-time API interactions, classification, routing, and rapid data extraction.",
+      "description": "Compact OpenAI model for classification and text extraction.",
       "data_freshness": "2024-08-31",
       "intelligence": 2,
       "speed": 5,
       "supports_vision": true,
       "input_usd_per_1m_tokens": 0.20,
-      "output_usd_per_1m_tokens": 1.25
+      "output_usd_per_1m_tokens": 1.25,
+      "supports_temperature": false
     },
     {
       "id": "gpt-5-chat-latest",
@@ -122,13 +242,14 @@
       "max_output_tokens": 16384,
       "body_extra": { "model": "gpt-5-chat-latest" },
       "headers_extra": {},
-      "description": "OpenAI's latest chat model with natural language capabilities. Best for chat applications, customer support, and general purpose conversations.",
+      "description": "Retired model. Choose an available model before running this workflow.",
       "data_freshness": "2024-09-30",
       "intelligence": 3,
       "speed": 3,
       "supports_vision": true,
       "input_usd_per_1m_tokens": 1.25,
-      "output_usd_per_1m_tokens": 10.00
+      "output_usd_per_1m_tokens": 10.00,
+      "status": "deprecated"
     },
     {
       "id": "gpt-5.3-codex",
@@ -145,7 +266,8 @@
       "speed": 3,
       "supports_vision": true,
       "input_usd_per_1m_tokens": 1.75,
-      "output_usd_per_1m_tokens": 14.00
+      "output_usd_per_1m_tokens": 14.00,
+      "supports_temperature": false
     },
     {
       "id": "o3-pro",
@@ -156,13 +278,14 @@
       "max_output_tokens": 100000,
       "body_extra": { "model": "o3-pro" },
       "headers_extra": {},
-      "description": "OpenAI's smartest, most capable reasoning model: Successor to o1, delivering state-of-the-art performance across coding, math, science, and visual tasks. Agentically uses all tools to solve complex problems. Best for cutting-edge research and demanding analytical tasks requiring deep reasoning and tool use.",
+      "description": "Retired model. Choose an available model before running this workflow.",
       "data_freshness": "2024-06-01",
       "intelligence": 5,
       "speed": 1,
       "supports_vision": true,
       "input_usd_per_1m_tokens": 20.00,
-      "output_usd_per_1m_tokens": 80.00
+      "output_usd_per_1m_tokens": 80.00,
+      "status": "deprecated"
     },
     {
       "id": "o3",
@@ -173,13 +296,14 @@
       "max_output_tokens": 100000,
       "body_extra": { "model": "o3" },
       "headers_extra": {},
-      "description": "OpenAI's smartest, most capable reasoning model: Successor to o1, delivering state-of-the-art performance across coding, math, science, and visual tasks. Agentically uses all tools to solve complex problems. Best for cutting-edge research and demanding analytical tasks requiring deep reasoning and tool use.",
+      "description": "Retired model. Choose an available model before running this workflow.",
       "data_freshness": "2024-06-01",
       "intelligence": 5,
       "speed": 1,
       "supports_vision": true,
       "input_usd_per_1m_tokens": 2.00,
-      "output_usd_per_1m_tokens": 8.00
+      "output_usd_per_1m_tokens": 8.00,
+      "status": "deprecated"
     },
     {
       "id": "text-embedding-3-large",
@@ -278,7 +402,7 @@
 
   "metadata": {
     "created_at": "2025-01-18",
-    "updated_at": "2026-05-18",
+    "updated_at": "2026-12-13",
     "status": "active",
     "recommended": true,
     "popularity_score": 92

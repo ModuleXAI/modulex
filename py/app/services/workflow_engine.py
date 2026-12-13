@@ -1164,12 +1164,10 @@ async def initialize_llm(
         Tuple of (Initialized LLM model, credential_data dict)
         credential_data includes: credential_id, auth_type
     """
-    # Follow deprecation/maintenance routing FIRST: a stored model_id that points at a
-    # retired model resolves to its replacement_id (unknown ids fall back to the integration
-    # default). Done before everything else so credential lookup, slug resolution AND usage
-    # recording all use the SERVED model id — the run never sends a dead id to the provider.
+    # Follow explicit replacements before credential lookup and usage recording.
     from ..services.model_resolution_service import get_model_resolution_service
-    _effective_model_id = get_model_resolution_service().resolve_effective_model_id(
+    catalog = get_model_resolution_service()
+    _effective_model_id = catalog.resolve_effective_model_id(
         llm_config.integration_name, llm_config.model_id
     )
     if _effective_model_id and _effective_model_id != llm_config.model_id:
@@ -1208,6 +1206,16 @@ async def initialize_llm(
     }
     if integration not in transports:
         raise ValueError("Choose a configured LLM integration")
+    model_config = catalog.get_model_config(integration, llm_config.model_id) or {}
+    # Only accept known options from the installed catalog. Some models reject
+    # even the default temperature and some have smaller caps than Composer.
+    generation = {}
+    if model_config.get("supports_temperature", True) and llm_config.temperature is not None:
+        generation["temperature"] = llm_config.temperature
+    if max_tokens is not None:
+        limit = model_config.get("max_output_tokens")
+        generation["max_tokens"] = min(max_tokens, limit) if limit else max_tokens
+
     if integration == "bedrock":
         from langchain_aws import ChatBedrockConverse
 
@@ -1224,6 +1232,16 @@ async def initialize_llm(
             and not actual_model_name.startswith(("us.", "eu.", "ap.", "global."))
         ):
             region_prefix = region_name.split("-")[0] if region_name else "us"
+            geographies = model_config.get("bedrock_geographies")
+            if geographies:
+                # These models have national AU/JP profiles, not an AP profile.
+                # Never widen the user's data region to global automatically.
+                region_prefix = {
+                    "ap-southeast-2": "au", "ap-southeast-4": "au",
+                    "ap-northeast-1": "jp", "ap-northeast-3": "jp",
+                }.get(region_name, region_prefix)
+                if region_prefix not in geographies:
+                    raise ValueError("Choose a Bedrock model with an inference profile for this region")
             bedrock_model_id = f"{region_prefix}.{actual_model_name}"
             logger.info(
                 f"Converted to inference profile: {actual_model_name} -> "
@@ -1232,11 +1250,9 @@ async def initialize_llm(
 
         bedrock_kwargs = {
             "model_id": bedrock_model_id,
-            "temperature": llm_config.temperature,
             "region_name": region_name,
+            **generation,
         }
-        if max_tokens is not None:
-            bedrock_kwargs["max_tokens"] = max_tokens
         if aws_access_key_id:
             bedrock_kwargs["aws_access_key_id"] = aws_access_key_id
         if aws_secret_access_key:
@@ -1257,12 +1273,13 @@ async def initialize_llm(
 
         init_kwargs: Dict[str, Any] = {
             "api_key": api_key,
-            "temperature": llm_config.temperature,
+            **generation,
             "max_retries": 4,  # retry pre-stream 429/5xx (default was 2)
             "timeout": 90,     # fail fast instead of riding the 600s executor timeout
         }
-        if max_tokens is not None:
-            init_kwargs["max_tokens"] = max_tokens
+        if integration == "openai" and model_config.get("use_responses_api"):
+            # GPT-6 tools require Responses. Disable server-side response storage.
+            init_kwargs.update(use_responses_api=True, store=False)
 
         # OpenRouter BYOK: an OpenAI-compatible gateway reached via a base_url
         # override. The catalog sets provider_id="openai" so init_chat_model
@@ -1274,6 +1291,7 @@ async def initialize_llm(
         if llm_config.integration_name == "openrouter":
             model_string = f"openai:{actual_model_name}"
             init_kwargs["base_url"] = "https://openrouter.ai/api/v1"
+            init_kwargs["use_responses_api"] = False
         elif integration == "local_model":
             from app.services.local_model import configuration
 
