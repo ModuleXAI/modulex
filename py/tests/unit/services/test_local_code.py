@@ -59,3 +59,15 @@ async def test_limits(sandbox):
     assert "timed out" in (await run("while (true) {}", 100)).error
     assert "output exceeds" in (await run("print('x'.repeat(1100000))")).error
     assert (await run("6 * 7")).result == 42
+
+
+@pytest.mark.asyncio
+async def test_repeated_guest_shutdown_preserves_results_and_output(sandbox):
+    # The child must exit successfully as well as flush the expected JSON.
+    for count in range(8):
+        result = await sandbox.run(
+            language="javascript", code="console.log(count); count * 2",
+            variables={"count": count}, env={}, timeout_ms=30_000,
+        )
+        assert result.ok and result.result == count * 2
+        assert result.stdout == f"{count}\n" and not result.stderr

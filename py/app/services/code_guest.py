@@ -110,3 +110,7 @@ def main(base: Path, language: str):
 
 if __name__ == "__main__":
     main(Path(sys.argv[1]), sys.argv[2])
+    # This one-shot child has flushed its response and closed the store.
+    # Wasmtime may still finalize output callbacks on a worker thread.
+    # Avoid racing those callbacks with CPython interpreter shutdown.
+    os._exit(0)
