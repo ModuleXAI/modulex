@@ -6,7 +6,7 @@ import { NextResponse } from 'next/server'
 
 /**
  * Shared forwarder for the /api/projects/* BFF routes. Every admin route on the
- * backend is `organization_admin_required` — a normal Clerk session plus
+ * backend is `organization_admin_required` — a local workspace session plus
  * X-Organization-ID, same as the rest of the app.
  *
  * Error bodies are re-emitted as raw JSON with the original status, never
@@ -76,8 +76,7 @@ export async function forwardProjectsRequest(
       status: response.status,
       ...(options.cacheControl ? { headers: { 'Cache-Control': options.cacheControl } } : {}),
     })
-  } catch (error) {
-    console.error(`Projects API error (${options.method} ${options.path}):`, error)
+  } catch {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }

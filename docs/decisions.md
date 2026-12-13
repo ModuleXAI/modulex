@@ -20,6 +20,14 @@ The sign-in flow uses a local account. The owner creates the first account using
 
 Read imported node settings from the type-specific field at the root, a flat `config`, or `config.<type>_config`. Save a single nested copy. When a graph contains both the nested settings written by Canvas and a stale root copy, use the nested settings. LLM and Agent nodes use `user_prompt`, falling back to the older `prompt_template`. The node catalog advertises `user_prompt`. When Canvas or Composer edits a legacy node, keep both fields in sync so clearing the prompt stays effective. The routing node keeps its own `prompt_template` field. The [browser check](../tests/browser.mjs) loads an imported graph, edits both nodes, waits for realtime persistence, reopens the graph and runs it against a private test model.
 
+### Optional Projects · 13 December 2026
+
+Keep Projects available in Community. Use them when a separate application needs to call selected workflows or assistants with its users’ identities. Running ModuleX, inviting team members, building and running workflows, and using webhooks or workspace API keys require no Project, project domain or external identity provider.
+
+Serve project requests on the same installation under separate hostnames. An application can sign its own user tokens and supply only the public key to ModuleX. Keep the private signing key with the issuer. An operator can also choose an external identity provider. No ModuleX service handles provisioning, user identity or traffic.
+
+Offer local addresses on loopback. For a remote workspace, leave project addresses unset until the operator configures them. Allow endpoint preparation in that state. Show the next setup step and keep URL copying unavailable. The operator owns DNS, ingress, TLS and any custom hostname activation. A DNS check by itself grants no access. See [Projects and MCP](projects.md) for the setup and test procedure.
+
 ## 3. One running container
 
 `docker compose up --build -d --wait` starts one service. Its image contains the web client, API, realtime service, worker, PostgreSQL, pgvector, Valkey, proxy, local model assets and code runtimes. A small init process and a [supervisor](../deploy/runtime.py) handle startup order, service failure and shutdown. Only port 8080 is published, on loopback by default. The browser uses one origin.

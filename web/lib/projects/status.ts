@@ -1,8 +1,10 @@
+// Modified for ModuleX Community.
 import type { StatusKind } from '@/lib/status-styles'
 import type {
   CustomDomainStatus,
   Project,
   ProjectEndpoint,
+  ProjectHosting,
   RequestOutcome,
   StatusClass,
 } from '@/types/projects'
@@ -55,10 +57,21 @@ export const requestOutcomeLabel: Record<RequestOutcome, string> = {
   running: 'Running',
 }
 
-/**
- * The hostname external callers hit. `base_url` is null when the environment has
- * no projects apex configured — callers render "pending", never an empty link.
- */
+// Configuration describes where the operator intends to serve requests.
+// It does not check DNS, certificates or network reachability.
+export const hostingHints: Record<ProjectHosting, string> = {
+  local: 'Test on this computer using a .localhost address and a local public key. No domain purchase or external sign-in service is required.',
+  subdomain: 'Each project gets its own address. Your administrator manages DNS and HTTPS for project subdomains.',
+  custom: 'You can prepare endpoints now. To accept requests, connect a custom domain in Settings & Domain and configure HTTPS on your server.',
+  unconfigured: 'You can prepare endpoints now. To accept requests, ask your administrator to set PROJECTS_BASE_DOMAIN and configure DNS and HTTPS for its subdomains.',
+}
+
+export function projectAddressLabel(project: Pick<Project, 'base_url' | 'custom_domain_status'>) {
+  return projectBaseUrl(project) ?? (project.custom_domain_status === 'none'
+    ? 'Project address not configured'
+    : 'Custom domain not active')
+}
+
 export function projectBaseUrl(project: Pick<Project, 'base_url'>): string | null {
   return project.base_url?.trim() || null
 }
@@ -92,7 +105,7 @@ export function callExample(
 
   return [
     `POST ${url}`,
-    'Authorization: Bearer <end-user JWT from your IdP>',
+    'Authorization: Bearer <user token issued by your app or identity provider>',
     'Content-Type: application/json',
     'Idempotency-Key: <optional>',
     '',

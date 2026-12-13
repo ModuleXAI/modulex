@@ -49,13 +49,15 @@ Use the same browser setup as Docker. Run `python3 deploy/native.py status` to c
 
 ## Choose a deployment
 
+You can run ModuleX for yourself or your team without setting up Projects. Use [Projects](docs/projects.md) when another app needs an API for selected workflows or assistants. Its users can keep signing in to that app. You control the addresses, authentication and data on your installation.
+
 | Goal | Instructions |
 | --- | --- |
 | Run on macOS or Linux without Docker | [Native setup](docs/deployment.md#native-installation) |
 | Change ports, connect providers or use a VM | [Deployment guide](docs/deployment.md) |
 | Run one stateless app container with your own PostgreSQL | [Container Apps and managed PostgreSQL](docs/container-apps.md) |
 | Back up the installation or reset a password | [Recovery guide](docs/recovery.md) |
-| Use local project endpoints or MCP | [Projects and MCP](docs/projects.md) |
+| Connect your app to a workflow or assistant, or publish MCP tools | [Projects and MCP](docs/projects.md) |
 
 ## How the repository is organized
 

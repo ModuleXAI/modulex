@@ -1,3 +1,4 @@
+// Modified for ModuleX Community.
 'use client'
 
 import * as React from 'react'
@@ -381,7 +382,7 @@ export function EndpointDialog({
             <DialogDescription>
               {isEdit
                 ? 'The endpoint kind and its bound workflow are fixed after creation.'
-                : 'External callers reach this endpoint at /api/v1/{name} on your project hostname.'}
+                : 'Your app calls /api/v1/{name} at the project address using a signed user token.'}
             </DialogDescription>
           </DialogHeader>
 

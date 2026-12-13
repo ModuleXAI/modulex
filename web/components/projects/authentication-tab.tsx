@@ -1,3 +1,4 @@
+// Modified for ModuleX Community.
 'use client'
 
 import * as React from 'react'
@@ -107,8 +108,8 @@ export function AuthenticationTab({ project }: { project: ProjectDetail }) {
       <Card className="p-4">
         <form noValidate onSubmit={handleSave} className="space-y-4">
           <FormSection
-            title="Verifier"
-            description="ModuleX validates every incoming call against these coordinates. The provider is fixed at creation."
+            title="Verify user tokens"
+            description="This installation checks each request with the provider you selected when creating the project."
           >
             <VerifierFields
               state={form}
@@ -145,7 +146,7 @@ export function AuthenticationTab({ project }: { project: ProjectDetail }) {
 
       <FormSection
         title="External users"
-        description="Rows appear as your end-users call this project — there is no import step."
+        description="Users appear here when your app sends their first authenticated request."
       >
         {usersQuery.error ? (
           <QueryErrorState

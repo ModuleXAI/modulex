@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Field } from '@/components/projects/field'
+import { CopyButton } from '@/components/projects/copy-button'
 import {
   AUD_POLICY_HINTS,
   AUD_POLICY_LABELS,
@@ -75,11 +76,7 @@ export function verifierStateFromRecord(verifier: ProjectVerifier): VerifierForm
   }
 }
 
-/**
- * Switching provider re-seeds only the provider-derived defaults (aud policy,
- * algorithms) and never overwrites text the admin already typed — the issuer and
- * JWKS URI are theirs, not ours.
- */
+// Public key URIs must stay separate from remote key locations.
 export function applyProviderPreset(
   state: VerifierFormState,
   provider: VerifierProvider
@@ -103,7 +100,7 @@ export function validateVerifier(state: VerifierFormState): VerifierFieldErrors 
       : validateHttpsUrl(state.jwks_uri, 'JWKS URI'),
     audience:
       preset.audienceRequired && !state.audience.trim()
-        ? `${preset.label} tokens carry an audience — enter the value your tokens use`
+        ? 'Enter the audience your app uses for this project'
         : null,
     algorithms: state.algorithms.length === 0 ? 'Select at least one algorithm' : null,
     leeway_seconds:
@@ -120,11 +117,32 @@ export function hasVerifierErrors(errors: VerifierFieldErrors): boolean {
   return Object.values(errors).some(Boolean)
 }
 
-/**
- * The verifier's coordinates. `jwks_uri` is never derived from the issuer — each
- * IdP publishes keys at a different shape, so the field shows a provider-specific
- * placeholder for the admin to confirm.
- */
+// A fresh private directory per project. No form values are included in a shell command.
+const createKeyCommand = [
+  'signer="$(mktemp -d "$HOME/modulex-signer.XXXXXXXX")" &&',
+  'py/.venv/bin/python deploy/project_key.py init "$signer/issuer.pem" &&',
+  'echo "Signing key saved in $signer"',
+].join('\n')
+
+function LocalKeyHelp() {
+  return (
+    <details className="space-y-2 px-1 text-xs text-(--text-secondary)">
+      <summary className="cursor-pointer font-medium text-foreground">
+        How to create a local public key
+      </summary>
+      <p>For a native installation, run this in a private terminal from the repository root.</p>
+      <div className="flex items-start gap-1 rounded-lg bg-fill-3 p-2">
+        <pre className="min-w-0 flex-1 overflow-x-auto py-1 text-xs">{createKeyCommand}</pre>
+        <CopyButton value={createKeyCommand} label="key creation command" />
+      </div>
+      <p>
+        Copy the line starting with <code>data:</code> into Public key URI. Keep the signing key
+        in your app’s backend. See <code>docs/projects.md</code> for Docker and token examples.
+      </p>
+    </details>
+  )
+}
+
 export function VerifierFields({
   state,
   onChange,
@@ -145,6 +163,13 @@ export function VerifierFields({
   const set = <K extends keyof VerifierFormState>(key: K, value: VerifierFormState[K]) =>
     onChange({ ...state, [key]: value })
 
+  const local = state.provider === 'local'
+  const advanced = React.useRef<HTMLDetailsElement>(null)
+  React.useEffect(() => {
+    if (advanced.current && (errors.issuer || errors.leeway_seconds || errors.algorithms)) {
+      advanced.current.open = true
+    }
+  }, [errors])
   const toggleAlgorithm = (algorithm: VerifierAlgorithm, checked: boolean) => {
     const next = checked
       ? [...state.algorithms, algorithm]
@@ -178,29 +203,8 @@ export function VerifierFields({
       </Field>
 
       <Field
-        id={`${idPrefix}-issuer`}
-        label="Issuer"
-        required
-        error={errors.issuer}
-        hint="The `iss` claim on your end-users' tokens. Must be https."
-      >
-        {field => (
-          <Input
-            {...field}
-            value={state.issuer}
-            onChange={event => set('issuer', event.target.value)}
-            placeholder={preset.issuerPlaceholder}
-            className="font-mono"
-            autoComplete="off"
-            spellCheck={false}
-            disabled={disabled}
-          />
-        )}
-      </Field>
-
-      <Field
         id={`${idPrefix}-jwks`}
-        label={state.provider === 'local' ? 'Public key URI' : 'JWKS URI'}
+        label={local ? 'Public key URI' : 'JWKS URI'}
         required
         error={errors.jwks_uri}
         hint={preset.jwksHint}
@@ -219,6 +223,8 @@ export function VerifierFields({
         )}
       </Field>
 
+      {local && <LocalKeyHelp />}
+
       <Field
         id={`${idPrefix}-audience`}
         label="Audience"
@@ -226,15 +232,18 @@ export function VerifierFields({
         optional={!preset.audienceRequired}
         error={errors.audience}
         hint={
-          preset.audienceRequired
-            ? 'The `aud` claim your tokens carry.'
-            : 'Clerk omits `aud` on access tokens — leave empty unless you set one.'
+          local
+            ? 'Choose a unique name for this project, such as support-api. Use the same value when issuing tokens.'
+            : preset.audienceRequired
+              ? 'Enter the audience from the token’s aud claim.'
+              : 'Leave empty unless your Clerk tokens include an audience.'
         }
       >
         {field => (
           <Input
             {...field}
             value={state.audience}
+            placeholder={local ? 'support-api' : undefined}
             onChange={event => set('audience', event.target.value)}
             className="font-mono"
             autoComplete="off"
@@ -244,81 +253,124 @@ export function VerifierFields({
         )}
       </Field>
 
-      <Field
-        id={`${idPrefix}-aud-policy`}
-        label="Audience policy"
-        hint={AUD_POLICY_HINTS[state.aud_policy]}
-      >
-        {field => (
-          <Select
-            value={state.aud_policy}
-            onValueChange={value => set('aud_policy', value as AudPolicy)}
-            disabled={disabled || state.provider === 'local'}
-          >
-            <SelectTrigger id={field.id} aria-describedby={field['aria-describedby']}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {(Object.keys(AUD_POLICY_LABELS) as AudPolicy[]).map(policy => (
-                <SelectItem key={policy} value={policy}>
-                  {AUD_POLICY_LABELS[policy]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-      </Field>
+      {local && (
+        <p className="px-1 text-xs text-(--text-secondary)">
+          This installation verifies ES256 signatures locally and requires a matching audience.
+        </p>
+      )}
 
-      <fieldset className="space-y-1.5" disabled={disabled || state.provider === 'local'}>
-        <legend className="px-1 text-xs font-medium text-foreground">
-          Algorithms
-          <span className="text-destructive" aria-hidden="true">
-            {' '}
-            *
-          </span>
-        </legend>
-        <div className="flex flex-col gap-2 pt-1">
-          {(state.provider === 'local' ? preset.algorithms : VERIFIER_ALGORITHMS).map(algorithm => {
-            const checkboxId = `${idPrefix}-alg-${algorithm}`
-            return (
-              <div key={algorithm} className="flex items-center gap-2 px-1">
-                <Checkbox
-                  id={checkboxId}
-                  checked={state.algorithms.includes(algorithm)}
-                  onCheckedChange={checked => toggleAlgorithm(algorithm, checked === true)}
-                />
-                <Label htmlFor={checkboxId} className="px-0 font-mono">
-                  {algorithm}
-                </Label>
+      <details
+        className="space-y-4"
+        key={state.provider}
+        ref={advanced}
+        open={!local}
+      >
+        <summary className="cursor-pointer text-xs font-medium text-foreground">
+          {local ? 'Issuer and clock settings' : 'Token validation settings'}
+        </summary>
+        <Field
+          id={`${idPrefix}-issuer`}
+          label="Issuer"
+          required
+          error={errors.issuer}
+          hint={local
+            ? 'Match the issuer in the signed token. The default is a local identifier and requires no network request.'
+            : 'The HTTPS issuer from the token’s iss claim.'}
+        >
+          {field => (
+            <Input
+              {...field}
+              value={state.issuer}
+              onChange={event => set('issuer', event.target.value)}
+              placeholder={preset.issuerPlaceholder}
+              className="font-mono"
+              autoComplete="off"
+              spellCheck={false}
+              disabled={disabled}
+            />
+          )}
+        </Field>
+
+        {!local && (
+          <>
+            <Field
+              id={`${idPrefix}-aud-policy`}
+              label="Audience policy"
+              hint={AUD_POLICY_HINTS[state.aud_policy]}
+            >
+              {field => (
+                <Select
+                  value={state.aud_policy}
+                  onValueChange={value => set('aud_policy', value as AudPolicy)}
+                  disabled={disabled}
+                >
+                  <SelectTrigger id={field.id} aria-describedby={field['aria-describedby']}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(Object.keys(AUD_POLICY_LABELS) as AudPolicy[]).map(policy => (
+                      <SelectItem key={policy} value={policy}>
+                        {AUD_POLICY_LABELS[policy]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </Field>
+
+            <fieldset className="space-y-1.5" disabled={disabled}>
+              <legend className="px-1 text-xs font-medium text-foreground">
+                Algorithms
+                <span className="text-destructive" aria-hidden="true">
+                  {' '}
+                  *
+                </span>
+              </legend>
+              <div className="flex flex-col gap-2 pt-1">
+                {VERIFIER_ALGORITHMS.map(algorithm => {
+                  const checkboxId = `${idPrefix}-alg-${algorithm}`
+                  return (
+                    <div key={algorithm} className="flex items-center gap-2 px-1">
+                      <Checkbox
+                        id={checkboxId}
+                        checked={state.algorithms.includes(algorithm)}
+                        onCheckedChange={checked => toggleAlgorithm(algorithm, checked === true)}
+                      />
+                      <Label htmlFor={checkboxId} className="px-0 font-mono">
+                        {algorithm}
+                      </Label>
+                    </div>
+                  )
+                })}
               </div>
-            )
-          })}
-        </div>
-        {errors.algorithms && (
-          <p className="px-1 text-xs text-destructive">{errors.algorithms}</p>
+              {errors.algorithms && (
+                <p className="px-1 text-xs text-destructive">{errors.algorithms}</p>
+              )}
+            </fieldset>
+          </>
         )}
-      </fieldset>
 
-      <Field
-        id={`${idPrefix}-leeway`}
-        label="Clock leeway"
-        error={errors.leeway_seconds}
-        hint={`Seconds of clock skew tolerated on expiry checks (${LEEWAY_MIN_SECONDS}–${LEEWAY_MAX_SECONDS}).`}
-      >
-        {field => (
-          <Input
-            {...field}
-            type="number"
-            inputMode="numeric"
-            min={LEEWAY_MIN_SECONDS}
-            max={LEEWAY_MAX_SECONDS}
-            value={state.leeway_seconds}
-            onChange={event => set('leeway_seconds', event.target.value)}
-            className="w-32 font-mono"
-            disabled={disabled}
-          />
-        )}
-      </Field>
+        <Field
+          id={`${idPrefix}-leeway`}
+          label="Clock leeway"
+          error={errors.leeway_seconds}
+          hint={`Seconds of clock skew tolerated on expiry checks (${LEEWAY_MIN_SECONDS}–${LEEWAY_MAX_SECONDS}).`}
+        >
+          {field => (
+            <Input
+              {...field}
+              type="number"
+              inputMode="numeric"
+              min={LEEWAY_MIN_SECONDS}
+              max={LEEWAY_MAX_SECONDS}
+              value={state.leeway_seconds}
+              onChange={event => set('leeway_seconds', event.target.value)}
+              className="w-32 font-mono"
+              disabled={disabled}
+            />
+          )}
+        </Field>
+      </details>
     </div>
   )
 }

@@ -1,7 +1,12 @@
 // Modified for ModuleX Community.
-// Projects — user-authored, externally-callable backends inside an organization.
-// Scope chain: Organization → Project → external user. External users are the
-// customer's own end-users; they never sign in to ModuleX.
+// Project APIs run on this installation. Callers use their own app's identity.
+
+export type ProjectHosting = 'local' | 'subdomain' | 'custom' | 'unconfigured'
+
+export interface ProjectList {
+  items: Project[]
+  hosting?: ProjectHosting
+}
 
 export type VerifierProvider = 'local' | 'clerk' | 'firebase' | 'auth0' | 'supabase'
 
@@ -56,7 +61,7 @@ export interface Project {
    * conflate them.
    */
   subdomain_label: string
-  /** null when the environment has no projects apex configured — render "pending", not an empty link. */
+  /** No default project domain or active custom hostname is configured. */
   base_url: string | null
   custom_domain: string | null
   custom_domain_status: CustomDomainStatus

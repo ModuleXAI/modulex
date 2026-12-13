@@ -2,17 +2,13 @@
 import argparse
 import asyncio
 import getpass
-import json
-import ssl
-import os
 from pathlib import Path
-import pwd
 import sys
 import warnings
 
 from argon2 import PasswordHasher
-import asyncpg
 
+from operator_db import connect
 from volume import data_path
 
 
@@ -20,22 +16,7 @@ async def reset(data: Path, email: str, password: str):
     if not email or not 12 <= len(password) <= 512:
         raise ValueError("Invalid email or password length")
     encoded = PasswordHasher().hash(password)
-    if path := os.getenv("MODULEX_DATABASE_CONFIG"):
-        from postgres_config import connection
-        config = json.loads(Path(path).read_text())
-        connection(config)
-        tls = ssl.create_default_context(cafile=os.getenv("MODULEX_CA_FILE"))
-        options = {key: config[key] for key in ("host", "port", "database", "user", "password")}
-        options["ssl"] = tls
-    else:
-        options = {
-            "host": "127.0.0.1",
-            "port": int((data / "postgres/postmaster.pid").read_text().splitlines()[3]),
-            "database": "modulex",
-            "user": "modulex_app" if pwd.getpwuid(os.getuid()).pw_name == "modulex" else "modulex",
-            "password": (data / "private/POSTGRES_PASSWORD").read_text().strip(),
-        }
-    db = await asyncpg.connect(**options, timeout=5, command_timeout=10)
+    db = await connect(data)
     try:
         async with db.transaction():
             uid = await db.fetchval(

@@ -1,6 +1,15 @@
 # Projects and MCP
 
-A Project exposes individual endpoints to callers who carry a signed identity. An MCP server exposes a selected set of tools to an MCP client. Both are hosted by your installation. Start by deploying a workflow with a simple Response and no sensitive inputs. Check its results in Canvas.
+Projects are optional. Imagine a help center that sends a signed-in customer's question to a workflow. A Project gives that app an API for the workflow. The customer keeps using the help center's login and needs no ModuleX account. The same installation hosts the editor and the project API on separate addresses.
+
+| Goal | What to set up |
+| --- | --- |
+| Run ModuleX for yourself or a team on a laptop, VM or container host | Use the [regular installation](deployment.md). Leave project settings unset. |
+| Trigger a workflow from your own server or a webhook | Use an appropriately scoped workspace API key or webhook. Keep keys on the server. |
+| Let your app call selected workflows or assistants on behalf of individual users | Create a Project and add endpoints. Your app or identity provider issues signed user tokens. |
+| Make selected tools available to an MCP client | Use an [MCP server](#publish-tools-over-mcp). |
+
+For the first test, deploy a workflow with a simple Response and no sensitive inputs. Check its results in Canvas.
 
 ## A local Project
 
@@ -33,7 +42,7 @@ Both helpers print the public key URI. The private file stays in the directory y
 ### 2. Configure the endpoint
 
 1. Open **Projects → New project**. Choose a name and slug, then select **Local public key**.
-2. Keep the issuer `https://localhost`, paste the public key URI and enter a unique audience such as `example-workflow`. The local verifier checks the ES256 signature and requires the audience. The issuer is an identifier. Verifying this local key requires no network request.
+2. Paste the public key URI and enter a unique audience such as `example-workflow`. **Issuer and clock settings** defaults to `https://localhost` as the issuer identifier. The local verifier checks the ES256 signature and audience without a network request.
 3. Add a workflow endpoint named `example`. Select the deployed workflow. A live endpoint follows the current deployment. Choose a pinned deployment if updates should be deliberate. Grant only the credentials required by that endpoint.
 4. Copy the generated base URL. The project hostname is a separate routing boundary. The standard endpoint path is `/api/v1/example`.
 
@@ -80,9 +89,30 @@ A successful request returns 200. Check the project's execution history. For a 4
 
 ## Remote Projects
 
-Use an HTTPS application backend to issue short-lived tokens to authenticated users. Keep signing keys out of browser code. For a remote identity provider, verify the expected issuer, audience and allowed algorithms. A remote key set can require outbound HTTPS access. Restrict browser origins to the intended clients.
+The workspace and its API endpoints run in one container. `PUBLIC_URL` is the workspace address. On a remote installation that has no project domain, you can still prepare Projects and endpoints. They have no callable address until you configure one. A workspace on a platform-provided URL needs no additional domain for normal use.
 
-For project subdomains configure `PROJECTS_BASE_DOMAIN` in the service environment, for example `projects.example.org`. Provision matching wildcard DNS and TLS at your ingress. Preserve the original Host and restrict these hosts to `/api/v1/`. Use a separate hostname for the main UI and never share its session cookies with project hosts. The default for public installations is no project base domain. Changing a setting cannot provision a DNS record or certificate. Any custom-domain verification and binding must be operated by you.
+### Serve project subdomains
+
+1. Choose a dedicated domain you control, such as `projects.example.org`. In the service environment set `PROJECTS_BASE_DOMAIN=projects.example.org` without a scheme or port. Keep `PUBLIC_URL` set to the workspace URL, for example `https://workspace.example.org`. With Compose, set those variables in the shell and run `docker compose up -d --wait`. On a container host, update the app environment and restart using the [single-instance procedure](container-apps.md#operate-a-single-instance).
+2. Open **Projects → Settings & Domain** for the project and copy the generated base URL. The generated label can differ from the project slug. Configure DNS and HTTPS for that exact hostname, or for `*.projects.example.org` where supported. The hosting provider or reverse proxy must accept the host and forward it to this installation. See [Azure custom domains](https://learn.microsoft.com/en-us/azure/container-apps/custom-domains-certificates) or [Railway domains](https://docs.railway.com/networking/domains) for platform settings.
+3. Preserve the original Host header. Restrict project hosts to `/api/v1/`. Keep workspace cookies scoped to the workspace host. Setting an environment variable does not create DNS records or certificates.
+4. Choose **Local public key** to verify your app's tokens on the server, or select your identity provider. Issue short-lived tokens only to authenticated users. Keep private signing keys out of browser code. Match issuer and audience to the project. A remote key set can require outbound HTTPS access. For browser clients, allow only the intended origins in **Settings & Domain**.
+5. Test a signed request at the project URL and verify its workflow result in **Logs**. Exclude tokens, request headers and payloads from ingress logs.
+
+### Optional custom hostname
+
+Use this advanced option for a separate hostname such as `api.example.net`. Skip it when the generated subdomain is sufficient. This workflow requires a direct CNAME and an ownership TXT record. Use a subdomain outside the generated project namespace and distinct from the workspace host.
+
+1. Set both `PROJECTS_CUSTOM_DOMAIN_CNAME_TARGET` to your ingress hostname and `PROJECTS_CUSTOM_DOMAIN_VERIFICATION_ID` to its public verification value. Use only values intended for DNS publication. Restart the service with these settings. Leaving them unset hides this option.
+2. In **Settings & Domain**, enter the hostname, select **Verify**, and publish the displayed CNAME and TXT records. Select **Verify** again after propagation. A successful check sets the state to **Verifying**. This records DNS verification only.
+3. Bind that hostname to your ingress, configure HTTPS and verify the certificate. Confirm that you trust the project to serve the hostname. Obtain the project ID from `/projects/<project-id>` in the workspace. Then run the following command from the operator console. Replace both sample values.
+
+   ```sh
+   docker compose exec -T modulex py/.venv/bin/python deploy/project_domain.py PROJECT_ID api.example.net
+   ```
+
+   In a running container shell, run `py/.venv/bin/python deploy/project_domain.py PROJECT_ID api.example.net` from `/opt/modulex`. The command rechecks DNS, then activates only that verified project and hostname. The operator is responsible for the certificate and its renewal. There is no hosted provisioning job.
+4. Reload the project, allow up to 30 seconds for routing caches to refresh and test a signed request over HTTPS. To disconnect, remove the custom domain in **Settings & Domain** and remove its ingress binding and DNS records.
 
 ## Publish tools over MCP
 

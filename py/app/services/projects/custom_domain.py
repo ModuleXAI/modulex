@@ -1,26 +1,7 @@
-"""DNS pre-flight for a project's custom domain.
+"""Check the DNS records configured by the installation operator.
 
-Binding a customer hostname has two halves that fail for completely different
-reasons, and collapsing them is what makes custom domains a support burden:
-
-* **Their DNS** — records the customer publishes at their own registrar. Wrong
-  far more often than anything else, slow to propagate, and entirely outside our
-  control. Diagnosable, though, and that is what this module does.
-* **Our binding** — attaching the hostname to the ingress and issuing its
-  certificate. Ours, asynchronous, and pointless to attempt while the records
-  are still wrong.
-
-So a check that fails here is NOT a failure state. An admin will press Verify
-repeatedly while waiting for propagation, and every press must be able to say
-what is missing rather than moving the project to `failed` — `failed` is
-reserved for a binding we attempted and could not complete.
-
-Apex domains cannot be served. DNS forbids a CNAME at a zone apex, so an apex
-reaches us through an A record (or a provider's ALIAS, which resolves to one) —
-and for such a name Azure will only validate a certificate over HTTP or TXT,
-neither of which we can complete. That is a hard limit of the platform, not a
-gap in this module, so the job here is to SAY so precisely rather than to accept
-the records and let the certificate hang.
+Projects accept a direct CNAME and an ownership TXT record. The operator
+separately binds the hostname, configures TLS and activates the project.
 """
 
 from __future__ import annotations
@@ -109,7 +90,7 @@ async def _resolve(name: str, record_type: str) -> tuple[str, ...]:
     except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
         return ()
     except Exception as exc:  # noqa: BLE001 - resolver failures are not our bug
-        logger.info("DNS lookup failed for %s %s: %s", record_type, name, type(exc).__name__)
+        logger.info("Project DNS %s lookup failed (%s)", record_type, type(exc).__name__)
         return ()
     return tuple(str(item).strip().rstrip(".").lower() for item in answer)
 
@@ -117,19 +98,7 @@ async def _resolve(name: str, record_type: str) -> tuple[str, ...]:
 async def check_domain(
     domain: str, *, cname_target: str, verification_id: str
 ) -> DomainCheck:
-    """Resolve what the customer actually published and judge it on its merits.
-
-    A direct CNAME to us is the only thing that can pass — see the address
-    section below for why an A record cannot be made to work without either
-    downgrading TLS for unrelated hostnames or inventing an undocumented second
-    round of DNS.
-
-    Note what this does NOT do: it never decides an apex from the shape of the
-    name. Label counting cannot — "acme.co.uk" is an apex with three labels —
-    and a wrong guess would refuse a perfectly good subdomain. The judgement is
-    made on what the customer's DNS actually ANSWERS, which is knowable; the
-    apex hint only chooses the wording of the failure.
-    """
+    """Require a matching record pair. Apex detection only informs the hints."""
     domain = domain.strip().rstrip(".").lower()
     target = cname_target.strip().rstrip(".").lower()
     labels = domain.split(".")
@@ -156,28 +125,12 @@ async def check_domain(
             if txt_ok
             else "No ownership TXT record found yet."
             if not txt_found
-            else "A TXT record exists but does not carry this project's verification id."
+            else "The TXT record does not match the configured verification value."
         ),
     )
 
     # --- address ---------------------------------------------------------
-    # ONLY a direct CNAME can pass, and that is a statement about what Azure can
-    # actually issue rather than a preference of ours. For a name answering with
-    # A records it offers two validation methods and both are dead ends here:
-    #
-    # * HTTP — the validator must reach the name over plain HTTP. Our ingress
-    #   redirects to HTTPS, and at that moment no certificate exists for the
-    #   name, so the redirect target resets the connection. Allowing insecure
-    #   traffic to fix that would downgrade TLS for every OTHER hostname on the
-    #   same ingress, production included, for the length of the wait.
-    # * TXT — needs a token that only exists AFTER the certificate is requested,
-    #   so it cannot be part of the records we hand the customer up front, and
-    #   Azure documents neither the record name nor the flow.
-    #
-    # An A record is therefore reported as a FAILURE. Accepting it was strictly
-    # worse than refusing it: verification answered "ok", and the certificate
-    # then sat Pending forever with `error: null` — no signal anywhere, and the
-    # customer had been told they were finished.
+    # A or flattened ALIAS records do not prove the configured CNAME.
     cname_found = await _resolve(domain, "CNAME")
     cname_ok = target in cname_found
 
@@ -198,39 +151,28 @@ async def check_domain(
         # empty the intersection is empty too.
         points_at_us = bool(set(a_theirs) & set(a_ours))
 
-        # The name to PUBLISH, which is only the same as the name we looked up
-        # while a fix at that name is possible. It is not, for an apex — so the
-        # row names the subdomain the message tells them to create instead.
-        # Leaving `labels[0]` there invited a CNAME at `articleng` INSIDE
-        # articleng.com, which is a plausible reading and a new broken record.
         publish_at = labels[0]
 
         if a_theirs and points_at_us:
             if apex_hint:
                 publish_at = "api"
                 detail = (
-                    "This name reaches us, but through an A record, and a "
-                    "certificate can only be issued for a name that is a CNAME to "
-                    "us — which DNS forbids at a domain's root. Use a subdomain "
-                    "instead: point api." + domain + " at the target above."
+                    "This check requires a direct CNAME. Use a subdomain such as "
+                    "api." + domain + " and point it at the configured target."
                 )
             else:
                 detail = (
-                    "This name reaches us, but through an A record. A certificate "
-                    "can only be issued for a name that is a CNAME to us, so "
-                    "replace the A record with the CNAME above."
+                    "This name uses an A record. This check requires a direct "
+                    "CNAME to the configured target."
                 )
         elif a_theirs:
             detail = (
-                "This name answers with A records that are not this environment's "
-                "ingress. If your DNS provider is proxying it — Cloudflare's orange "
-                "cloud, for example — turn that off: the CNAME has to be visible to "
-                "the certificate authority."
+                "This name returns A records. A DNS proxy such as Cloudflare "
+                "can hide the direct CNAME required for verification."
             )
         elif cname_found:
             detail = (
-                "This name is a CNAME to somewhere else. It must point straight at "
-                "the target above; an intermediate host blocks certificate issuance."
+                "This CNAME points somewhere else. Point it directly at the configured target."
             )
         else:
             detail = "No CNAME record found at this name yet."

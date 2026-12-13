@@ -34,18 +34,19 @@ import { isProjectApiError } from '@/lib/api/projects'
 import { handleWorkspaceLimit } from '@/lib/limits/notice'
 import { projectPath } from '@/lib/routes'
 import { suggestSlug, validateSlug } from '@/lib/projects/slug'
-import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
-import type { CreateProjectInput } from '@/types/projects'
+import { hostingHints } from '@/lib/projects/status'
+import type { CreateProjectInput, ProjectHosting } from '@/types/projects'
 
 export function CreateProjectDialog({
   open,
   onOpenChange,
+  hosting,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  hosting?: ProjectHosting
 }) {
   const router = useRouter()
-  const openSettings = useSettingsDialogStore(state => state.openSettings)
   const createProject = useCreateProject()
 
   const [name, setName] = React.useState('')
@@ -126,8 +127,6 @@ export function CreateProjectDialog({
       onOpenChange(false)
       router.push(projectPath(project.id))
     } catch (error) {
-      // Plan quota (FREE 1 / PRO 3 / MAX unlimited) arrives as a DenialEnvelope
-      // keyed "projects" — an upgrade prompt, not a generic error.
       if (isWorkspaceLimitError(error)) {
         handleWorkspaceLimit(error, {
           resourceLabel: 'project',
@@ -165,12 +164,17 @@ export function CreateProjectDialog({
           <DialogHeader className="shrink-0 space-y-1 p-5 pb-3">
             <DialogTitle className="text-base font-medium">New project</DialogTitle>
             <DialogDescription>
-              A project is an externally-callable backend for your own end-users. They call it at
-              its own hostname and never sign in to ModuleX.
+              Set up an API for your app. After creating the project, choose which workflows or
+              assistants it can call.
             </DialogDescription>
           </DialogHeader>
 
           <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 pb-5">
+            {hosting && (
+              <p className="rounded-lg bg-fill-3 px-3 py-2 text-xs text-(--text-secondary)">
+                {hostingHints[hosting]}
+              </p>
+            )}
             <div className="space-y-4">
               <Field id="project-name" label="Name" required error={nameError}>
                 {field => (
@@ -244,7 +248,7 @@ export function CreateProjectDialog({
 
             <FormSection
               title="Authentication"
-              description="Your end-users arrive with JWTs from your own identity provider. ModuleX validates every call against this verifier."
+              description="Your app or identity provider signs a token for each user. This installation checks that token on every request. Choose the provider now. You can update its settings later."
             >
               <VerifierFields
                 state={verifier}

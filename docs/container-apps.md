@@ -4,6 +4,12 @@ For a VM or laptop, start with [one Docker container and one persistent volume](
 
 The same image runs one web client, API, worker, realtime process, local vector encoder, ephemeral Valkey and ingress. The bundled database stays off. The operator's database stores application tables, schedules, workflow history, vectors and file bytes. A private settings file supplies the connection and installation keys on each start. Losing this file can make credentials unrecoverable.
 
+## Decide whether your app needs a Project
+
+For a team workspace on a container host such as Azure Container Apps or Railway, configure the workspace URL, ingress and persistent storage. Leave all `PROJECTS_*` variables unset. The workspace runs without a project domain or external sign-in provider.
+
+For an app whose users call workflows or assistants, use [remote Projects](projects.md#remote-projects). Keep the workspace address in `PUBLIC_URL`. Arrange separate project hostnames and forward them to the same container. These addresses require explicit routing and TLS on your hosting platform. The Azure example below uses private ingress. Choose a route reachable by the calling app if you add project endpoints.
+
 ## Prepare a new installation
 
 1. Provision an empty PostgreSQL database. The tested major version is 15. Give it a dedicated login role that owns this database, can create schema objects and has no cluster administration privileges. Use a direct connection that preserves sessions. The lease and job notifications require persistent sessions. Avoid transaction pooling.

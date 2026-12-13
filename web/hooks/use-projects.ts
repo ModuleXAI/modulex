@@ -1,3 +1,4 @@
+// Modified for ModuleX Community.
 'use client'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -76,7 +77,8 @@ export function useProjects() {
   })
 
   return {
-    projects: query.data ?? EMPTY_PROJECTS,
+    projects: query.data?.items ?? EMPTY_PROJECTS,
+    hosting: query.data?.hosting,
     // Org resolution counts as loading so a cold mount shows the skeleton, not
     // a one-frame empty state before the org id is known.
     loading: query.isLoading || isOrgLoading,
@@ -269,10 +271,7 @@ function useProjectInvalidation() {
 export function useCreateProject() {
   const { invalidateList } = useProjectInvalidation()
   return useMutation({
-    // The create dialog handles the projects quota denial itself, with the
-    // resource label and a soft nav into the billing settings dialog. Without
-    // this opt-out the global CTA fires too, stacking a vaguer duplicate toast
-    // on top of the specific one.
+    // The dialog handles any installation-specific workspace limit.
     meta: { skipGlobalDenialCta: true },
     mutationFn: (input: CreateProjectInput) => projectsAPI.create(input),
     onSuccess: () => {

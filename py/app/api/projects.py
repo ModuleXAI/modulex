@@ -164,6 +164,13 @@ class ProjectResponse(BaseModel):
     updated_at: datetime
 
 
+class ProjectListResponse(BaseModel):
+    """Optional setup information for administrators, including empty workspaces."""
+
+    items: list[ProjectResponse]
+    hosting: Literal["local", "subdomain", "custom", "unconfigured"]
+
+
 class ProjectDetailResponse(ProjectResponse):
     verifier: VerifierResponse | None
 
@@ -283,7 +290,7 @@ class CustomDomainCheckResponse(BaseModel):
     DNS propagates, so a check that does not pass reports which record is
     missing and leaves the project exactly where it was. `custom_domain_status`
     moves to `verifying` only once the records are right — `failed` is reserved
-    for a binding we attempted and could not complete.
+    for an operator-reported binding failure.
     """
     domain: str
     is_apex: bool
@@ -344,15 +351,15 @@ def _raise_service_error(exc: ProjectServiceError) -> None:
     ) from exc
 
 
-def _project_base_url(project: Project) -> str | None:
-    """The project's canonical public origin.
+def _project_domain() -> str:
+    return (settings.PROJECTS_BASE_DOMAIN or "").strip().strip(".").lower()
 
-    A custom domain wins once verified; otherwise the ModuleX-minted subdomain,
-    which requires PROJECTS_BASE_DOMAIN to be configured for the environment.
-    """
+
+def _project_base_url(project: Project) -> str | None:
+    """Use an active domain or a subdomain configured by the operator."""
     if project.custom_domain and project.custom_domain_status == "active":
         return f"https://{project.custom_domain}"
-    apex = (settings.PROJECTS_BASE_DOMAIN or "").strip().strip(".")
+    apex = _project_domain()
     if not apex:
         return None
     if apex == "localhost":
@@ -551,15 +558,26 @@ async def create_project(
     return _project_detail_response(project, verifier)
 
 
-@router.get("", response_model=list[ProjectResponse])
+@router.get("", response_model=list[ProjectResponse] | ProjectListResponse)
 async def list_projects(
     current_user: AuthResult = Depends(organization_admin_required),
     db: AsyncSession = Depends(get_db),
+    include_hosting: bool = False,
 ):
     rows = await ProjectService(db).list_projects(
         organization_id=_organization_id(current_user)
     )
-    return [_project_response(project, count) for project, count in rows]
+    items = [_project_response(project, count) for project, count in rows]
+    if not include_hosting:
+        return items
+
+    # Describe configuration only. DNS and TLS are managed by the operator.
+    apex = _project_domain()
+    if apex:
+        hosting = "local" if apex == "localhost" else "subdomain"
+    else:
+        hosting = "custom" if _custom_domains_supported() else "unconfigured"
+    return ProjectListResponse(items=items, hosting=hosting)
 
 
 class PinnedArgumentPlaceholderResponse(BaseModel):
@@ -1015,13 +1033,7 @@ async def verify_custom_domain(
     current_user: AuthResult = Depends(organization_admin_required),
     db: AsyncSession = Depends(get_db),
 ):
-    """Check the customer's DNS and, if it is right, queue the domain for binding.
-
-    Two halves that fail for different reasons: their records, and our binding.
-    This is only the first. Passing it does not make the domain live — the
-    hostname still has to be attached to the ingress and a certificate issued,
-    which takes minutes and happens out of band. Hence `verifying`.
-    """
+    """Check DNS and leave activation to the operator after ingress and TLS setup."""
     from app.services.projects.custom_domain import check_domain
 
     organization_id = _organization_id(current_user)
@@ -1054,15 +1066,6 @@ async def verify_custom_domain(
     # resolver blinked.
     if result.ok and project.custom_domain_status in ("pending", "failed"):
         project.custom_domain_status = "verifying"
-        # No validation method is recorded, because there is only one that can
-        # ever work: `check_domain` passes a domain ONLY when it is a direct
-        # CNAME to us, and a CNAME is validated as a CNAME. An earlier version
-        # stored the method here and the binding workflow read it back — which
-        # is how an apex came to be bound with TXT validation and sat Pending
-        # for half an hour with no error to show for it.
-        #
-        # Stale `custom_domain_validation` keys survive on old rows; the
-        # workflow no longer reads them, so they are inert rather than a trap.
         await db.commit()
         await db.refresh(project)
 

@@ -1,3 +1,4 @@
+// Modified for ModuleX Community.
 'use client'
 
 import { Badge } from '@/components/ui/badge'
@@ -23,7 +24,7 @@ export function DomainCheckResult({ check }: { check: CustomDomainCheck }) {
     <div className="space-y-2 rounded-lg bg-fill-3 p-3">
       <p className="text-xs text-(--text-secondary)">
         {check.ok
-          ? 'Both records are in place. Nothing further is needed from you.'
+          ? 'Both DNS records match. Your administrator manages HTTPS and activation.'
           : 'Publish or correct the records below, then press Verify again.'}
       </p>
 

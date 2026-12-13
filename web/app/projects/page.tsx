@@ -1,3 +1,4 @@
+// Modified for ModuleX Community.
 'use client'
 
 import * as React from 'react'
@@ -11,9 +12,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { CreateProjectDialog } from '@/components/projects/create-project-dialog'
 import { ProjectCard } from '@/components/projects/project-card'
 import { useProjects } from '@/hooks/use-projects'
+import { hostingHints } from '@/lib/projects/status'
 
 export default function ProjectsPage() {
-  const { projects, loading, error, refetch } = useProjects()
+  const { projects, hosting, loading, error, refetch } = useProjects()
   const [createOpen, setCreateOpen] = React.useState(false)
 
   return (
@@ -29,7 +31,7 @@ export default function ProjectsPage() {
         }
       />
 
-      <CreateProjectDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <CreateProjectDialog open={createOpen} onOpenChange={setCreateOpen} hosting={hosting} />
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {error ? (
@@ -48,13 +50,18 @@ export default function ProjectsPage() {
         ) : projects.length === 0 ? (
           <EmptyState
             icon={Boxes}
-            title="No projects yet"
-            description="A project is an externally-callable backend for your own end-users — they call it at its own hostname with a token from your identity provider, and never sign in to ModuleX."
+            title="Connect your app to ModuleX"
+            description="Projects are optional. They let your app call workflows and assistants through an API on your server. Your users sign in to your app and don’t need ModuleX accounts."
             action={
-              <Button size="sm" onClick={() => setCreateOpen(true)}>
-                <Plus size={14} strokeWidth={2} aria-hidden="true" />
-                New project
-              </Button>
+              <div className="max-w-sm space-y-4">
+                {hosting && (
+                  <p className="break-words text-xs text-muted-foreground">{hostingHints[hosting]}</p>
+                )}
+                <Button size="sm" onClick={() => setCreateOpen(true)}>
+                  <Plus size={14} strokeWidth={2} aria-hidden="true" />
+                  New project
+                </Button>
+              </div>
             }
           />
         ) : (

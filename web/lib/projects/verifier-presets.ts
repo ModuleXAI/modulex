@@ -34,7 +34,7 @@ export const VERIFIER_PRESETS: Record<VerifierProvider, VerifierPreset> = {
     audPolicy: 'required',
     algorithms: ['ES256'],
     audienceRequired: true,
-    jwksHint: 'Paste the public URI from deploy/project_key.py. Keep the private key with the app that issues tokens.',
+    jwksHint: 'Paste only the public key URI. Keep your private signing key outside ModuleX.',
   },
   clerk: {
     label: 'Clerk',
@@ -88,7 +88,7 @@ export const AUD_POLICY_LABELS: Record<AudPolicy, string> = {
 
 export const AUD_POLICY_HINTS: Record<AudPolicy, string> = {
   required: 'Tokens without an `aud` claim are rejected.',
-  enforce_if_present: 'Tokens without an `aud` claim are accepted; a present `aud` must match.',
+  enforce_if_present: 'Tokens can omit the audience. If present, it must match.',
 }
 
 export const LEEWAY_MIN_SECONDS = 0

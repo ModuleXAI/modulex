@@ -1,3 +1,4 @@
+// Modified for ModuleX Community.
 'use client'
 
 import Link from 'next/link'
@@ -6,7 +7,7 @@ import { Boxes } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { ProjectLogo } from '@/components/projects/project-logo'
-import { domainStatusKind, domainStatusLabel } from '@/lib/projects/status'
+import { domainStatusKind, domainStatusLabel, projectAddressLabel } from '@/lib/projects/status'
 import { projectPath } from '@/lib/routes'
 import { statusBadgeClass } from '@/lib/status-styles'
 import { cn } from '@/lib/utils'
@@ -32,7 +33,7 @@ export function ProjectCard({ project }: { project: Project }) {
           </div>
 
           <p className="truncate font-mono text-xs text-(--text-secondary)">
-            {project.base_url ?? 'Hostname pending'}
+            {projectAddressLabel(project)}
           </p>
 
           <div className="flex flex-wrap items-center gap-2 pt-0.5">
@@ -41,16 +42,16 @@ export function ProjectCard({ project }: { project: Project }) {
               {endpointCount} {endpointCount === 1 ? 'endpoint' : 'endpoints'}
             </Badge>
 
-            <Badge
-              className={cn(
-                'before:border-transparent',
-                statusBadgeClass[domainStatusKind[project.custom_domain_status]]
-              )}
-            >
-              {project.custom_domain_status === 'none'
-                ? domainStatusLabel.none
-                : `${project.custom_domain ?? 'Custom domain'} · ${domainStatusLabel[project.custom_domain_status]}`}
-            </Badge>
+            {project.custom_domain_status !== 'none' && (
+              <Badge
+                className={cn(
+                  'before:border-transparent',
+                  statusBadgeClass[domainStatusKind[project.custom_domain_status]]
+                )}
+              >
+                {project.custom_domain ?? 'Custom domain'} · {domainStatusLabel[project.custom_domain_status]}
+              </Badge>
+            )}
           </div>
         </div>
       </Link>

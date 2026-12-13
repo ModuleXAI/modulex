@@ -1,3 +1,4 @@
+// Modified for ModuleX Community.
 'use client'
 
 import * as React from 'react'
@@ -22,7 +23,7 @@ export function ProjectsPanel() {
     ? pathname.split('/')[2] || null
     : null
 
-  const { projects, loading } = useProjects()
+  const { projects, hosting, loading } = useProjects()
   const [createOpen, setCreateOpen] = React.useState(false)
   const [query, setQuery] = React.useState('')
 
@@ -52,7 +53,7 @@ export function ProjectsPanel() {
         </button>
       }
     >
-      <CreateProjectDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <CreateProjectDialog open={createOpen} onOpenChange={setCreateOpen} hosting={hosting} />
 
       {projects.length > 0 && (
         <PanelSearch value={query} onChange={setQuery} placeholder="Search" />
@@ -63,7 +64,7 @@ export function ProjectsPanel() {
           <div className="flex w-full flex-col items-center gap-y-3 p-3 text-center">
             <span className="text-base font-semibold text-(--text-tier-3)">No projects yet</span>
             <span className="text-sm text-(--text-tier-3)">
-              Your projects will be listed here when created.
+              Create a project when you want to give an app access to a workflow or assistant.
             </span>
           </div>
         </div>

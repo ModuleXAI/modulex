@@ -124,6 +124,31 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('SettingsTab — custom domain verification', () => {
+  test('an installation without a project domain can prepare endpoints', () => {
+    render(
+      <SettingsTab project={makeProject({
+        base_url: null, custom_domain: null, custom_domains_supported: false,
+        custom_domain_status: 'none', custom_domain_verification: null,
+      })} />
+    )
+    expect(screen.getByText(/PROJECTS_BASE_DOMAIN/)).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Copy base URL' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Verify' })).toBeNull()
+    expect(verifySpy).not.toHaveBeenCalled()
+  })
+
+  test('local projects can copy the URL without custom domain setup', () => {
+    render(
+      <SettingsTab project={makeProject({
+        base_url: 'http://sample.localhost:8080', custom_domain: null,
+        custom_domains_supported: false, custom_domain_status: 'none', custom_domain_verification: null,
+      })} />
+    )
+    expect(screen.getByText('http://sample.localhost:8080')).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Copy base URL' })).toBeDefined()
+    expect(screen.queryByText(/PROJECTS_BASE_DOMAIN/)).toBeNull()
+  })
+
   test('CALLS the verification endpoint, not just PATCH', async () => {
     // The blocking bug: pressing Verify fired one PATCH and stopped, so the
     // project sat at `pending` forever with nothing looking wrong.
@@ -175,10 +200,7 @@ describe('SettingsTab — custom domain verification', () => {
     expect(await screen.findByText(/press Verify again/i)).toBeDefined()
   })
 
-  test('shows the reconciler reason on a failed binding', async () => {
-    // Written by psql inside .github/workflows/projects-custom-domains.yml, so
-    // it exists in no Python source — the branch looked dead until the workflow
-    // turned up. It is what a real binding failure reports.
+  test('shows an operator-provided reason on a failed binding', async () => {
     const reason = 'Certificate issuance timed out after 30 minutes.'
     render(
       <SettingsTab
@@ -193,21 +215,17 @@ describe('SettingsTab — custom domain verification', () => {
   })
 
   test('a failed binding with no stated reason still says something usable', async () => {
-    // The workflow clears the key on success, so `failed` without one is
-    // reachable. The fallback has to stand on its own rather than trail off.
     render(<SettingsTab project={makeProject({ custom_domain_status: 'failed' })} />)
 
-    expect(await screen.findByText(/could not finish setting up this domain/i)).toBeDefined()
+    expect(await screen.findByText(/domain activation failed/i)).toBeDefined()
   })
 
-  test('explains what `verifying` is waiting for', async () => {
-    // Without this the badge reads as a hung spinner and the admin goes looking
-    // for a step that does not exist.
+  test('DNS success still needs activation by the operator', async () => {
     render(<SettingsTab project={makeProject({ custom_domain_status: 'verifying' })} />)
 
-    const note = await screen.findByText(/certificate is being issued/i)
-    expect(note.textContent).toMatch(/5 to 20 minutes/)
-    expect(note.textContent).toMatch(/nothing further from you/i)
+    const note = await screen.findByText(/administrator still needs/i)
+    expect(note.textContent).toMatch(/configure HTTPS/)
+    expect(screen.queryByText(/certificate is being issued/i)).toBeNull()
   })
 
   test('removes a domain with clear_custom_domain, never a null', async () => {

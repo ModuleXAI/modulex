@@ -1,3 +1,4 @@
+// Modified for ModuleX Community.
 'use client'
 
 import * as React from 'react'
@@ -96,7 +97,9 @@ export function EndpointsTab({ project }: { project: ProjectDetail }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs text-(--text-secondary)">
-          Each endpoint is one externally-callable route on this project&apos;s hostname.
+          {project.base_url
+            ? 'Each endpoint gives your app a path to one workflow or assistant.'
+            : 'Set up an address in Settings & Domain before calling these endpoints.'}
         </p>
         <Button size="sm" onClick={openCreate}>
           <Plus size={14} strokeWidth={2} aria-hidden="true" />
@@ -121,7 +124,7 @@ export function EndpointsTab({ project }: { project: ProjectDetail }) {
         <EmptyState
           icon={Workflow}
           title="No endpoints yet"
-          description="Add an endpoint to expose a workflow or an assistant to your external users."
+          description="Choose a deployed workflow or configure an assistant for your app."
           action={
             <Button size="sm" onClick={openCreate}>
               <Plus size={14} strokeWidth={2} aria-hidden="true" />

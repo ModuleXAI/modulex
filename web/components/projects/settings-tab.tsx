@@ -1,3 +1,4 @@
+// Modified for ModuleX Community.
 'use client'
 
 import * as React from 'react'
@@ -26,26 +27,13 @@ import { Field, FormSection } from '@/components/projects/field'
 import { useDeleteProject, useUpdateProject, useVerifyCustomDomain } from '@/hooks/use-projects'
 import { isProjectApiError } from '@/lib/api/projects'
 import { normalizeOrigin, projectHostname, validateOrigin } from '@/lib/projects/origins'
-import { domainStatusKind, domainStatusLabel, projectBaseUrl } from '@/lib/projects/status'
+import { domainStatusKind, domainStatusLabel, hostingHints, projectBaseUrl } from '@/lib/projects/status'
 import { ROUTES } from '@/lib/routes'
 import { statusBadgeClass } from '@/lib/status-styles'
 import { cn } from '@/lib/utils'
 import type { CustomDomainCheck, ProjectDetail } from '@/types/projects'
 
-/**
- * The reason a binding failed, when the server states one.
- *
- * Read off `settings`, which is a free-form blob, so this narrows rather than
- * trusting a declared field.
- *
- * Both `custom_domain_error` and `custom_domain_status = 'failed'` are written
- * by the reconciler in the backend repo's
- * `.github/workflows/projects-custom-domains.yml` — psql inside a GitHub Actions
- * job, not Python. Searching the backend's source for either name finds nothing,
- * which is exactly why this looked like dead code once already. It is live: the
- * same workflow clears the key on success and sets it, truncated to 400 chars,
- * on failure.
- */
+// An operator can supply a status message with the custom domain binding.
 function domainFailureReason(project: ProjectDetail): string | null {
   const reason = project.settings?.custom_domain_error
   return typeof reason === 'string' && reason.trim() ? reason : null
@@ -235,7 +223,9 @@ export function SettingsTab({ project }: { project: ProjectDetail }) {
       <Card className="space-y-4 p-4">
         <FormSection
           title="Base URL"
-          description="The hostname ModuleX minted for this project. External callers reach every endpoint under it."
+          description={baseUrl
+            ? 'Your app sends requests to this address followed by the endpoint path.'
+            : 'This project has no active address. You can still edit its endpoints.'}
         >
           {baseUrl ? (
             <div className="flex items-center gap-1 rounded-lg bg-fill-3 px-3 py-2">
@@ -244,7 +234,7 @@ export function SettingsTab({ project }: { project: ProjectDetail }) {
             </div>
           ) : (
             <p className="rounded-lg bg-fill-3 px-3 py-2 text-xs text-(--text-secondary)">
-              Pending — this environment has no projects apex configured yet.
+              {project.custom_domains_supported ? hostingHints.custom : hostingHints.unconfigured}
             </p>
           )}
         </FormSection>
@@ -258,7 +248,7 @@ export function SettingsTab({ project }: { project: ProjectDetail }) {
       <Card className="space-y-4 p-4">
         <FormSection
           title="Custom domain"
-          description="Serve this project from your own hostname instead of the ModuleX subdomain."
+          description="Use a hostname you control. Your administrator manages routing, TLS certificates and activation for this installation."
         >
           <div className="flex items-center gap-2">
             <Badge
@@ -276,14 +266,10 @@ export function SettingsTab({ project }: { project: ProjectDetail }) {
             )}
           </div>
 
-          {/* `verifying` is work in flight, not a stalled spinner. Without saying
-              so the badge reads as hung, and an admin who has already done
-              everything asked goes looking for a step that does not exist. */}
           {project.custom_domain_status === 'verifying' && (
             <p className="text-xs text-(--text-secondary)">
-              DNS looks right. The certificate is being issued — that usually takes 5 to 20
-              minutes and needs nothing further from you. Reload this page to see when it goes
-              live.
+              DNS records verified. Your administrator still needs to connect the domain,
+              configure HTTPS and activate the binding on this installation.
             </p>
           )}
 
@@ -335,8 +321,7 @@ export function SettingsTab({ project }: { project: ProjectDetail }) {
               project.custom_domain_status === 'verifying') && (
               <div className="space-y-3 rounded-lg bg-fill-3 p-3">
                 <p className="text-xs text-(--text-secondary)">
-                  We&apos;ll provision this domain and let you know when it is live. In the
-                  meantime, add these records at your DNS provider.
+                  Add these records at your DNS provider, then select Verify to check them.
                 </p>
 
                 <div className="space-y-2">
@@ -379,7 +364,7 @@ export function SettingsTab({ project }: { project: ProjectDetail }) {
           {project.custom_domain_status === 'failed' && (
             <p className="rounded-lg bg-(--status-danger-0) p-3 text-xs text-(--status-danger-1)">
               {domainFailureReason(project) ??
-                'We could not finish setting up this domain. Press Verify to re-check the records.'}
+                'Domain activation failed. Check DNS and ask your administrator to review the binding.'}
             </p>
           )}
         </FormSection>
@@ -389,7 +374,7 @@ export function SettingsTab({ project }: { project: ProjectDetail }) {
       <Card className="space-y-4 p-4">
         <FormSection
           title="Allowed origins"
-          description="Origins your web app calls this project from. Without a match, browser calls are refused; server-to-server calls are unaffected."
+          description="Add the exact origins of web apps that call this API from a browser. Server-to-server calls do not need an origin."
         >
           {origins.length > 0 && (
             <ul className="divide-y divide-fill-2 overflow-hidden rounded-lg bg-fill-3">
@@ -470,8 +455,8 @@ export function SettingsTab({ project }: { project: ProjectDetail }) {
           </Button>
           {!canDelete && (
             <p className="text-xs text-(--text-tier-3)">
-              This project is missing its subdomain label, so deletion cannot be confirmed. Contact
-              support rather than retrying.
+              This project is missing its subdomain label. Ask your administrator to check the
+              project record before deletion.
             </p>
           )}
         </div>

@@ -11,6 +11,7 @@ import type {
   EndpointSchemaResponse,
   Project,
   ProjectDetail,
+  ProjectList,
   ProjectEndpoint,
   ProjectErrorCode,
   ProjectExternalUsersResponse,
@@ -134,15 +135,14 @@ function getInit(organizationId: string): RequestInit {
 export const projectsAPI = {
   // ==================== Projects ====================
 
-  async list(): Promise<Project[]> {
+  async list(): Promise<ProjectList> {
     const organizationId = requireOrgId()
-    const response = await fetch('/api/projects', getInit(organizationId))
-    const data = await handleProjectResponse<Project[] | { items: Project[] }>(
+    const response = await fetch('/api/projects?include_hosting=true', getInit(organizationId))
+    const data = await handleProjectResponse<Project[] | ProjectList>(
       response,
       'Failed to load projects'
     )
-    // The backend returns a bare array; tolerate a paginated wrapper too.
-    return Array.isArray(data) ? data : (data?.items ?? [])
+    return Array.isArray(data) ? { items: data } : data
   },
 
   async get(projectId: string): Promise<ProjectDetail> {

@@ -8,6 +8,10 @@ services:
       LOCAL_MODEL_ID: ${LOCAL_MODEL_ID:-}
       LOCAL_MODEL_BASE_URL: ${LOCAL_MODEL_BASE_URL:-}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:${MODULEX_PORT:-8080}}
+      # Omit unset variables so the runtime can choose the loopback default.
+      PROJECTS_BASE_DOMAIN:
+      PROJECTS_CUSTOM_DOMAIN_CNAME_TARGET:
+      PROJECTS_CUSTOM_DOMAIN_VERIFICATION_ID:
       MODULEX_CODE_PROVIDER: ${MODULEX_CODE_PROVIDER:-local}
     ports:
       - "127.0.0.1:${MODULEX_PORT:-8080}:8080"

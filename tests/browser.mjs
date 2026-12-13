@@ -118,13 +118,25 @@ try {
 
   stage = 'project creation'
   await visit('projects')
+  await page.getByText(/Projects are optional/).waitFor()
+  await page.getByText(/Test on this computer using a .localhost address/).first().waitFor()
   await button('New project').click()
   await page.getByPlaceholder('Acme API').fill('Browser project')
+  const signer = page.getByText('How to create a local public key')
+  await signer.click()
+  await page.getByText(/deploy\/project_key.py init/).waitFor()
+  await signer.click()
+  const issuer = page.locator('input[id$="-issuer"]')
+  assert.equal(await issuer.inputValue(), 'https://localhost')
+  assert.equal(await issuer.isVisible(), false)
+  await page.getByText('Issuer and clock settings').click()
+  assert.equal(await issuer.isVisible(), true)
   await page.locator('input[id$="-jwks"]').fill(fixture.publicKey)
   await page.locator('input[id$="-audience"]').fill('browser')
   await button('Create project').click()
   await closed()
   await page.getByText('Browser project', { exact: true }).first().waitFor()
+  await button('Copy base URL').waitFor()
   console.log('Project configured with a locally generated public key')
 
   stage = 'selecting a local model'
