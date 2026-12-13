@@ -1,0 +1,78 @@
+name: Verify private distribution
+
+on:
+  workflow_dispatch:
+    inputs:
+      metadata_only:
+        description: Only check package identity and visibility
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  verify:
+    if: >-
+      github.repository == 'ModuleXAI/modulex' &&
+      github.repository_id == '1494938363' &&
+      github.event.repository.private == true &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Verify package privacy and source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api orgs/ModuleXAI/packages/container/modulex \
+            --jq '{id,name,package_type,visibility,owner:.owner.id,source:.repository.id,full_name:.repository.full_name,html_url,version_count}' \
+            > "$RUNNER_TEMP/package.json"
+          cat "$RUNNER_TEMP/package.json"
+          jq -e '.visibility == "private" and .name == "modulex" and .package_type == "container"' "$RUNNER_TEMP/package.json"
+          gh api 'orgs/ModuleXAI/packages/container/modulex/versions?per_page=10' \
+            --jq '.[] | {name,tags:.metadata.container.tags}'
+      - name: Check out the release file
+        if: ${{ !inputs.metadata_only }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: VERSION
+          sparse-checkout-cone-mode: false
+      - name: Pull both platforms and verify the pinned Compose manifest
+        if: ${{ !inputs.metadata_only }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(cat VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]]
+          revision=$(gh api "repos/$GITHUB_REPOSITORY/commits/v$version" --jq .sha)
+          export DOCKER_CONFIG="$RUNNER_TEMP/registry"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          unset GH_TOKEN
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          name=ghcr.io/modulexai/modulex
+          digest=$(docker buildx imagetools inspect "$name:$version" | awk '/^Digest:/ {print $2}')
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          docker buildx imagetools inspect --raw "$name@$digest" > "$RUNNER_TEMP/index.json"
+          for cpu in amd64 arm64; do
+            part=$(jq -er --arg cpu "$cpu" '.manifests[] | select(.platform.os=="linux" and .platform.architecture==$cpu) | .digest' "$RUNNER_TEMP/index.json")
+            [[ "$part" =~ ^sha256:[a-f0-9]{64}$ ]]
+            docker pull --quiet --platform "linux/$cpu" "$name@$part"
+            docker image inspect "$name@$part" > "$RUNNER_TEMP/image.json"
+            jq -e --arg cpu "$cpu" --arg sha "$revision" --arg ver "$version" '
+              .[0] | select(.Architecture == $cpu) | .Config.Labels | .["org.opencontainers.image.revision"] == $sha
+              and .["org.opencontainers.image.version"] == $ver
+              and .["org.opencontainers.image.source"] == "https://github.com/ModuleXAI/modulex"
+            ' "$RUNNER_TEMP/image.json"
+          done
+          docker compose -p modulex -f "oci://$name:compose-$version" config --format json > "$RUNNER_TEMP/compose.json"
+          jq -e --arg image "$name@$digest" '
+            .services.modulex | .image == $image and .ports[0].host_ip == "127.0.0.1"
+            and .volumes[0].target == "/data" and (.build == null)
+          ' "$RUNNER_TEMP/compose.json"
+          echo "Verified private pull and Compose image $name@$digest"
