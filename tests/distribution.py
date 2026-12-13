@@ -20,15 +20,20 @@ import release
 class Distribution(unittest.TestCase):
     def test_fail_closed(self):
         repository = {"id": registry.REPO_ID, "private": True, "visibility": "private"}
-        package = {"repository": repository, "visibility": "private"}
+        package = {"id": registry.PACKAGE_ID, "owner": {"id": registry.OWNER_ID}, "name": "modulex",
+                   "package_type": "container", "repository": repository, "visibility": "private"}
         with patch.object(registry, "api", side_effect=[repository, package]):
-            self.assertEqual(registry.guard(allow_missing=False), package)
+            self.assertEqual(registry.guard(), package)
+        with patch.object(registry, "api", side_effect=[repository, {**package, "repository": None}]):
+            self.assertEqual(registry.guard()["id"], registry.PACKAGE_ID)
         for entries in (
             [{**repository, "private": False}],
             [{**repository, "id": 1}],
             [repository, {**package, "visibility": "public"}],
             [repository, {**package, "visibility": "internal"}],
-            [repository, {**package, "repository": None}],
+            [repository, {**package, "repository": {"id": 1}}],
+            [repository, {**package, "owner": {"id": 1}}],
+            [repository, {**package, "id": 1, "repository": None}],
             [repository, None],
         ):
             with (
@@ -36,7 +41,21 @@ class Distribution(unittest.TestCase):
                 patch("urllib.request.urlopen"),
                 self.assertRaises(SystemExit),
             ):
-                registry.guard(allow_missing=True)
+                registry.guard()
+        with patch("urllib.request.urlopen"), self.assertRaises(SystemExit):
+            registry.verify_anonymous_denied()
+
+    def test_release_revision(self):
+        metadata = [{"prerelease": True, "draft": False, "target_commitish": "release"}, {"sha": "release"}]
+        changes = {"status": "ahead", "files": [{"filename": "distribution/private_registry.py"}]}
+        with patch.object(registry, "api", side_effect=[*metadata, changes]):
+            self.assertEqual(registry.release_revision("main"), "release")
+        for entry in ({"filename": "Dockerfile"}, {"filename": "docs/guide.md", "previous_filename": "py/main.py"}):
+            with (
+                patch.object(registry, "api", side_effect=[*metadata, {**changes, "files": [entry]}]),
+                self.assertRaises(SystemExit),
+            ):
+                registry.release_revision("main")
 
     def test_release(self):
         digest = "sha256:" + "a" * 64

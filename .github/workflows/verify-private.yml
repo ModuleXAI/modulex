@@ -32,7 +32,8 @@ jobs:
             --jq '{id,name,package_type,visibility,owner:.owner.id,source:.repository.id,full_name:.repository.full_name,html_url,version_count}' \
             > "$RUNNER_TEMP/package.json"
           cat "$RUNNER_TEMP/package.json"
-          jq -e '.visibility == "private" and .name == "modulex" and .package_type == "container"' "$RUNNER_TEMP/package.json"
+          jq -e '.visibility == "private" and .name == "modulex" and .package_type == "container"
+            and .id == 17919259 and .owner == 216482259 and (.source == null or .source == 1494938363)' "$RUNNER_TEMP/package.json"
           gh api 'orgs/ModuleXAI/packages/container/modulex/versions?per_page=10' \
             --jq '.[] | {name,tags:.metadata.container.tags}'
       - name: Check out the release file

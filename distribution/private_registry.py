@@ -1,12 +1,13 @@
 """Promote the reviewed release archives without running their contents on a privileged runner."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
 import subprocess
+import tarfile
 import tempfile
-import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -26,6 +27,8 @@ from release import (
 
 REPO = "ModuleXAI/modulex"
 REPO_ID = 1494938363
+OWNER_ID = 216482259
+PACKAGE_ID = 17919259
 PACKAGE = "orgs/ModuleXAI/packages/container/modulex"
 IMAGE_TAG = REGISTRY + ":" + VERSION
 COMPOSE_TAG = REGISTRY + ":compose-" + VERSION
@@ -36,7 +39,7 @@ def require(ok, message):
         raise SystemExit(message)
 
 
-def api(path, *, missing_ok=False):
+def api(path):
     request = urllib.request.Request("https://api.github.com/" + path, headers={
         "Authorization": "Bearer " + os.environ["GH_TOKEN"],
         "Accept": "application/vnd.github+json",
@@ -45,29 +48,48 @@ def api(path, *, missing_ok=False):
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.load(response)
     except urllib.error.HTTPError as exc:
-        if missing_ok and exc.code == 404:
-            return None
         raise SystemExit(f"Cannot verify private GitHub metadata (HTTP {exc.code}).") from None
 
 
-def guard(*, allow_missing):
+def guard():
     repo = api("repos/" + REPO)
     require(repo["id"] == REPO_ID and repo["private"] and repo["visibility"] == "private",
             "Private release repository required")
-    package = api(PACKAGE, missing_ok=allow_missing)
-    if package is not None:
-        require(package["visibility"] == "private" and (package.get("repository") or {}).get("id") == REPO_ID,
-                "Expected a private package linked to the release repository")
-    else:
-        # A registry package can exist even when the workflow cannot read its metadata.
-        # An anonymous pull token would make it unsafe to publish the reviewed images.
-        url = "https://ghcr.io/token?service=ghcr.io&scope=repository:modulexai/modulex:pull"
-        try:
-            with urllib.request.urlopen(url, timeout=30):
-                raise SystemExit("Registry allows anonymous access. Stop before uploading images.")
-        except urllib.error.HTTPError as exc:
-            require(exc.code in (401, 403, 404), "Unable to verify registry access")
+    # GHCR can omit repository metadata. Pin the exact organization and package,
+    # reject replacements, and verify both the source labels and remote configs.
+    package = api(PACKAGE)
+    require(package and package["visibility"] == "private" and package["package_type"] == "container"
+            and package["name"] == "modulex" and package["id"] == PACKAGE_ID
+            and package["owner"]["id"] == OWNER_ID, "Unexpected package identity or visibility")
+    source = package.get("repository")
+    require(source is None or source.get("id") == REPO_ID, "Package points to another repository")
     return package
+
+
+def verify_anonymous_denied():
+    url = "https://ghcr.io/token?service=ghcr.io&scope=repository:modulexai/modulex:pull"
+    try:
+        with urllib.request.urlopen(url, timeout=30):
+            raise SystemExit("Registry allows anonymous access. Stop before uploading images.")
+    except urllib.error.HTTPError as exc:
+        require(exc.code in (401, 403), "Unable to verify registry access")
+
+
+def release_revision(head):
+    release = api(f"repos/{REPO}/releases/tags/{TAG}")
+    require(release["prerelease"] and not release["draft"], "Expected the private test release")
+    revision = api(f"repos/{REPO}/commits/{TAG}")["sha"]
+    require(revision == release["target_commitish"], "Release target differs from the version tag")
+    if revision != head:
+        # A maintainer may repair the packaging workflow without rebuilding or retagging the release.
+        diff = api(f"repos/{REPO}/compare/{revision}...{head}")
+        files = diff["files"]
+        allowed = (".github/workflows/", "distribution/", "Formula/", "docs/", "tests/")
+        require(diff["status"] == "ahead" and 0 < len(files) < 300
+                and all(p["filename"].startswith(allowed)
+                        and p.get("previous_filename", p["filename"]).startswith(allowed) for p in files),
+                "Main has application changes since this release")
+    return revision
 
 
 def docker(*args, data=None):
@@ -76,7 +98,17 @@ def docker(*args, data=None):
                           stdout=subprocess.PIPE, timeout=900).stdout.strip()
 
 
+def config_digest(path):
+    # Classic Docker and containerd expose different IDs. Hash the original
+    # config bytes referenced by the reviewed archive, independent of the engine.
+    with tarfile.open(path) as archive:
+        image, = json.load(archive.extractfile("manifest.json"))
+        config = archive.extractfile(image["Config"])
+        return "sha256:" + hashlib.file_digest(config, "sha256").hexdigest()
+
+
 def load_images(work, revision):
+    configs = {}
     for arch in ARCHES:
         expected = os.environ[arch.upper() + "_SHA256"]
         require(re.fullmatch(r"[a-f0-9]{64}", expected), "Provide both reviewed archive hashes")
@@ -84,6 +116,7 @@ def load_images(work, revision):
         subprocess.run(["gh", "release", "download", TAG, "--repo", REPO, "--dir", str(work),
                         "--pattern", path.name], check=True, timeout=600)
         require(checksum(path) == expected, f"Archive checksum mismatch for {arch}")
+        configs[arch] = config_digest(path)
         docker("image", "load", "--input", str(path))
         item, = json.loads(docker("image", "inspect", local_tag(arch)))
         labels = item["Config"]["Labels"]
@@ -92,6 +125,7 @@ def load_images(work, revision):
                            ("version", VERSION), ("revision", revision)):
             require(labels.get("org.opencontainers.image." + key) == value, f"Wrong {key} label")
         print(f"Verified {arch} archive, platform, version and source revision", flush=True)
+    return configs
 
 
 def descriptor(name):
@@ -101,7 +135,7 @@ def descriptor(name):
     return match[1]
 
 
-def promote(revision):
+def promote(revision, configs):
     parts = []
     for arch in ARCHES:
         temporary = f"{REGISTRY}:sha-{revision}-{arch}"
@@ -110,12 +144,9 @@ def promote(revision):
         pushed = re.search(r"digest: (sha256:[a-f0-9]{64})", digest)
         require(pushed and descriptor(temporary) == pushed[1], "Pushed image is inconsistent")
         parts.append(reference(pushed[1]))
-        for attempt in range(6):
-            package = api(PACKAGE, missing_ok=True)
-            if package:
-                break
-            time.sleep(2)
-        guard(allow_missing=False)
+        remote = json.loads(docker("buildx", "imagetools", "inspect", "--raw", parts[-1]))
+        require(remote["config"]["digest"] == configs[arch], "Published config differs from the reviewed image")
+        guard()
         print(f"Private package verified for linux/{arch}", flush=True)
     docker("buildx", "imagetools", "create", "--tag", IMAGE_TAG, *parts)
     digest = descriptor(IMAGE_TAG)
@@ -142,24 +173,23 @@ def publish_compose(work, digest):
 
 
 def main():
-    revision = os.environ["GITHUB_SHA"]
     require(os.environ["GITHUB_REPOSITORY"] == REPO and os.environ["GITHUB_REF"] == "refs/heads/main",
             "Run from the canonical main branch")
-    guard(allow_missing=True)
-    release = api(f"repos/{REPO}/releases/tags/{TAG}")
-    require(release["prerelease"] and not release["draft"], "Expected the private test release")
-    require(api(f"repos/{REPO}/commits/{TAG}")["sha"] == revision, "Tag must match this release commit")
+    guard()
+    verify_anonymous_denied()
+    revision = release_revision(os.environ["GITHUB_SHA"])
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
         os.environ["DOCKER_CONFIG"] = str(work / "auth")
-        load_images(work, revision)
-        guard(allow_missing=True)
+        configs = load_images(work, revision)
+        guard()
         docker("login", "ghcr.io", "--username", os.environ["GITHUB_ACTOR"], "--password-stdin",
                data=os.environ["GH_TOKEN"] + "\n")
-        digest = promote(revision)
+        digest = promote(revision, configs)
         require(DIGEST.fullmatch(digest), "Unexpected index digest")
         publish_compose(work, digest)
-        guard(allow_missing=False)
+        guard()
+        verify_anonymous_denied()
         print("Verified private ModuleX image and Compose package")
         print("MODULEX_IMAGE=" + reference(digest))
         print("MODULEX_COMPOSE=oci://" + COMPOSE_TAG)
