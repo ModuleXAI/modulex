@@ -54,6 +54,21 @@ from app.core.encryption import (
 )
 
 
+def _provider_failure_message(status: int) -> str:
+    """Describe a failed check without forwarding provider bodies or request details."""
+    if status == 401:
+        return "The provider rejected the credential (401). Check the key and selected provider."
+    if status == 403:
+        return "The provider denied access (403). Check the credential's permissions."
+    if status == 429:
+        return "The provider rate-limited this check (429). Try again later."
+    if 500 <= status < 600:
+        return f"The provider returned a server error ({status}). Try again later."
+    if 200 <= status < 300:
+        return "The provider response did not match the expected format."
+    return f"The provider did not validate this credential (HTTP {status})."
+
+
 def get_nested_field(data: dict, field_path: str) -> Any:
     """
     Get value from nested dict using dot notation.
@@ -2247,7 +2262,7 @@ class CredentialService:
                 if test_endpoint.get("cost_level"):
                     message += f" (test cost: {test_endpoint['cost_level']})"
             else:
-                message = "The provider did not validate this credential."
+                message = _provider_failure_message(response.status_code)
 
             return {
                 "is_valid": is_valid,
@@ -2272,7 +2287,7 @@ class CredentialService:
         except httpx.HTTPError as e:
             return {
                 "is_valid": False,
-                "message": "HTTP error during test",
+                "message": "Could not reach the provider. Check connectivity and TLS settings.",
                 "tested_at": datetime.utcnow().isoformat(),
                 "test_method": "api_call",
                 "integration_name": integration_name,
@@ -2281,7 +2296,7 @@ class CredentialService:
         except Exception as e:
             return {
                 "is_valid": False,
-                "message": "Test failed",
+                "message": "ModuleX could not complete the credential check.",
                 "tested_at": datetime.utcnow().isoformat(),
                 "test_method": "api_call",
                 "integration_name": integration_name,
@@ -2539,7 +2554,7 @@ class CredentialService:
                 if test_endpoint.get("cost_level"):
                     message += f" (cost: {test_endpoint['cost_level']})"
             else:
-                message = "The provider did not validate this credential."
+                message = _provider_failure_message(response.status_code)
 
             return {
                 "credential_id": credential_id,
@@ -2563,7 +2578,7 @@ class CredentialService:
             return {
                 "credential_id": credential_id,
                 "is_valid": False,
-                "message": "HTTP error during test",
+                "message": "Could not reach the provider. Check connectivity and TLS settings.",
                 "tested_at": datetime.utcnow().isoformat(),
                 "test_method": "api_call"
             }
@@ -2571,7 +2586,7 @@ class CredentialService:
             return {
                 "credential_id": credential_id,
                 "is_valid": False,
-                "message": "Test failed",
+                "message": "ModuleX could not complete the credential check.",
                 "tested_at": datetime.utcnow().isoformat()
             }
 

@@ -6,7 +6,6 @@ authority for TLS validation and HTTP routing. Keep separate pools per authority
 from __future__ import annotations
 
 import asyncio
-from copy import copy
 import ipaddress
 import logging
 import os
@@ -138,11 +137,17 @@ class GuardedTransport(httpx.AsyncBaseTransport):
             self.pools[authority] = httpx.AsyncHTTPTransport(verify=self.verify, trust_env=False)
         pool = self.pools[authority]
         for index, address in enumerate(addresses):
-            pinned = copy(request)
-            pinned.url = url.copy_with(host=str(address))
-            pinned.headers = request.headers.copy()
-            pinned.headers["host"] = url.netloc.decode("ascii")
-            pinned.extensions = {**request.extensions, "sni_hostname": url.raw_host.decode("ascii")}
+            # HTTPX drops the live stream when a Request is copied. Forward it
+            # unchanged, including the empty stream consumed for a GET.
+            headers = request.headers.copy()
+            headers["host"] = url.netloc.decode("ascii")
+            pinned = httpx.Request(
+                request.method,
+                url.copy_with(host=str(address)),
+                headers=headers,
+                stream=request.stream,
+                extensions={**request.extensions, "sni_hostname": url.raw_host.decode("ascii")},
+            )
             try:
                 return await pool.handle_async_request(pinned)
             except (httpx.ConnectError, httpx.ConnectTimeout):

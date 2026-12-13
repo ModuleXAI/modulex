@@ -275,6 +275,8 @@ async def test_pinned_transport_keeps_the_logical_https_origin(monkeypatch):
         assert request.url.host == "8.8.8.8"
         assert request.headers["host"] == "example.org:8443"
         assert request.extensions["sni_hostname"] == "example.org"
+        # The underlying HTTP client consumes the stream even for a bodyless GET.
+        assert b"".join([part async for part in request.stream]) == b""
         return httpx.Response(200)
 
     monkeypatch.setattr(http_egress, "_resolve", resolve)
@@ -283,6 +285,29 @@ async def test_pinned_transport_keeps_the_logical_https_origin(monkeypatch):
         response = await client.get("https://example.org:8443/service")
         assert response.request.url.host == "example.org"
     assert resolved == ["example.org"]
+
+
+@pytest.mark.asyncio
+async def test_pinned_request_preserves_streaming_post_and_original_url(monkeypatch):
+    from app.services import http_egress
+
+    async def body():
+        yield b"first"
+        yield b"second"
+
+    async def receive(self, request):
+        assert request.method == "POST"
+        assert request.url.raw_path == b"/items?q=1"
+        assert request.headers["content-type"] == "text/plain"
+        assert [part async for part in request.stream] == [b"first", b"second"]
+        return httpx.Response(204)
+
+    monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", receive)
+    async with httpx.AsyncClient(transport=http_egress.GuardedTransport()) as client:
+        response = await client.post("https://8.8.8.8/items?q=1", content=body(),
+                                     headers={"Content-Type": "text/plain"})
+    assert response.status_code == 204
+    assert "sni_hostname" not in response.request.extensions
 
 
 @pytest.mark.asyncio
