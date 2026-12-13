@@ -84,10 +84,13 @@ def release_revision(head):
         # A maintainer may repair the packaging workflow without rebuilding or retagging the release.
         diff = api(f"repos/{REPO}/compare/{revision}...{head}")
         files = diff["files"]
-        allowed = (".github/workflows/", "distribution/", "Formula/", "docs/", "tests/")
+        def tooling(path):
+            return path in ("README.md", "SECURITY.md") or path.startswith(
+                (".github/workflows/", "distribution/", "Formula/", "docs/", "tests/")
+            )
+
         require(diff["status"] == "ahead" and 0 < len(files) < 300
-                and all(p["filename"].startswith(allowed)
-                        and p.get("previous_filename", p["filename"]).startswith(allowed) for p in files),
+                and all(tooling(p["filename"]) and tooling(p.get("previous_filename", p["filename"])) for p in files),
                 "Main has application changes since this release")
     return revision
 

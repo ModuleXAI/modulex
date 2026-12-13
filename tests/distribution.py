@@ -47,7 +47,8 @@ class Distribution(unittest.TestCase):
 
     def test_release_revision(self):
         metadata = [{"prerelease": True, "draft": False, "target_commitish": "release"}, {"sha": "release"}]
-        changes = {"status": "ahead", "files": [{"filename": "distribution/private_registry.py"}]}
+        changes = {"status": "ahead", "files": [{"filename": "distribution/private_registry.py"},
+                                                {"filename": "Formula/modulex.rb"}, {"filename": "README.md"}]}
         with patch.object(registry, "api", side_effect=[*metadata, changes]):
             self.assertEqual(registry.release_revision("main"), "release")
         for entry in ({"filename": "Dockerfile"}, {"filename": "docs/guide.md", "previous_filename": "py/main.py"}):

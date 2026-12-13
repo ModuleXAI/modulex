@@ -37,6 +37,8 @@ docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.1 
 
 Read the [first-account instructions for Compose](docs/install.md#compose-package). Pick one installation method per workspace. The test release includes [downloadable images](docs/install.md#load-an-archive) for Linux AMD64 and ARM64.
 
+For Homebrew, run `./distribution/install-homebrew.sh` from a trusted main checkout with GitHub CLI access. Then use `modulex doctor`, `modulex start` and `modulex setup`. See the [private installation instructions](docs/install.md#homebrew) for registry access and offline images.
+
 ## Start in Docker
 
 Install Docker with Compose v2. From this directory, run
