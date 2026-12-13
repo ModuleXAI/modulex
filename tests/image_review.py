@@ -15,6 +15,14 @@ EXPECTED = {
     "opt/pgsql/share/licenses/POSTGRESQL", "opt/pgsql/share/licenses/PGVECTOR",
     "usr/local/share/licenses/NODE", "usr/bin/cat",
 }
+READ_ONLY_SOURCES = {
+    "opt/modulex/py/app/main.py", "opt/modulex/py/data/ai_knowledge/static_knowledge.json",
+    "opt/modulex/py/integrations/pyproject.toml", "opt/modulex/deploy/runtime.py",
+    "opt/modulex/web/public/modulex-logo.svg", "opt/modulex/web/server.js",
+    "opt/modulex/realtime/package.json", "opt/modulex/realtime/dist/index.js",
+}
+SOURCE_DIRS = {str(parent) for name in READ_ONLY_SOURCES for parent in PurePosixPath(name).parents
+               if str(parent).startswith("opt/modulex")}
 PRIVATE = {
     ".git", ".secrets", ".aws", ".ssh", ".claude", ".codex", ".onnxruntime", ".ses",
     ".DS_Store", ".npmrc", ".netrc", ".env", "PG_VERSION", "postmaster.pid", "SETUP_TOKEN",
@@ -47,6 +55,14 @@ def inspect_entry(layer, entry, needed):
             or path.suffix.lower() in {".p12", ".key", ".age", ".pfx", ".db", ".sqlite", ".dump", ".log", ".zip"}
             or str(path).startswith(("root/", "home/", "Users/", "tmp/", "data/", "opt/modulex/private/"))):
         raise SystemExit("Review unexpected local artifacts, state or deletions in a layer")
+    if str(path) in READ_ONLY_SOURCES or str(path) in SOURCE_DIRS:
+        # Root owns the application. Service accounts can read files and traverse
+        # directories even when the operator built from a private source tree.
+        directory = str(path) in SOURCE_DIRS
+        required = 0o055 if directory else 0o044
+        if (entry.uid != 0 or entry.mode & 0o022 or entry.mode & required != required
+                or not (entry.isdir() if directory else entry.isfile())):
+            raise SystemExit("Review application file ownership or access for service accounts")
     if path.suffix == ".pem":
         if str(path) not in CA_BUNDLES:
             raise SystemExit("Review a new certificate bundle")
@@ -62,7 +78,7 @@ def inspect_entry(layer, entry, needed):
 
 
 def review(path):
-    needed = EXPECTED.copy()
+    needed = EXPECTED | READ_ONLY_SOURCES
     with tarfile.open(path) as archive:
         images = json.load(archive.extractfile("manifest.json"))
         if len(images) != 1:

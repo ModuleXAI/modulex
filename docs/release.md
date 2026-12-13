@@ -59,7 +59,7 @@ Check the setup, visible workflows, keyboard navigation and original light, dark
 
 ## Inspect the actual image
 
-Build for each intended CPU separately. Inspect all layers for files that might have been deleted later in a build. Review image history, labels, source locations and environment defaults. Store digests, private reports and inventories outside the checkout.
+Build for each intended CPU separately. Include a build from a source archive extracted with `umask 077`. Check that the unprivileged service account can read its application files and cannot modify them. The [Dockerfile](../Dockerfile) sets [COPY permissions](https://docs.docker.com/reference/dockerfile/#copy---chmod) for checked-in sources. This does not change the permissions of the checkout, installation volume or mounted secrets. Inspect all layers for files that might have been deleted later in a build. Review image history, labels, source locations and environment defaults. Store digests, private reports and inventories outside the checkout.
 
 ```sh
 umask 077

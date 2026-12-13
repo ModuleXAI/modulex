@@ -1,20 +1,23 @@
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+# Normalize checked-in sources even when a private checkout was unpacked with umask 077.
+# The application runs without root and cannot modify these root-owned files.
 FROM python:3.12-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS python
 FROM oven/bun:1.2.16@sha256:ffd754d1d771513d7b21fb013b60bfc1e22e862d310e9727726d25d1827b6a06 AS bun
 FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS node
 
 FROM python AS embedding-model
-COPY deploy/download_model.py /build/
+COPY --chmod=u=rwX,go=rX deploy/download_model.py /build/
 RUN python /build/download_model.py /model
 
 FROM python AS code-interpreters
-COPY deploy/download_wasi.py /build/
+COPY --chmod=u=rwX,go=rX deploy/download_wasi.py /build/
 RUN python /build/download_wasi.py /wasi
 
 FROM python AS python-deps
 WORKDIR /opt/modulex/py
 RUN pip install --no-cache-dir uv==0.7.11
-COPY py/pyproject.toml py/uv.lock ./
-COPY py/integrations ./integrations
+COPY --chmod=u=rwX,go=rX py/pyproject.toml py/uv.lock ./
+COPY --chmod=u=rwX,go=rX py/integrations ./integrations
 RUN --mount=type=cache,target=/root/.cache/uv \
     UV_LINK_MODE=copy uv sync --frozen --no-dev --no-install-project
 
@@ -22,10 +25,10 @@ RUN TIKTOKEN_CACHE_DIR=/opt/modulex/encodings .venv/bin/python -c "import tiktok
 
 FROM node AS realtime-build
 WORKDIR /build
-COPY realtime/package*.json ./
+COPY --chmod=u=rwX,go=rX realtime/package*.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts --no-audit --no-fund
-COPY realtime/tsconfig.json ./
-COPY realtime/src ./src
+COPY --chmod=u=rwX,go=rX realtime/tsconfig.json ./
+COPY --chmod=u=rwX,go=rX realtime/src ./src
 # The dependency tarball also includes editor settings and test archives.
 RUN npm run build && npm prune --omit=dev --ignore-scripts --no-audit --no-fund && \
     rm -rf node_modules/thread-stream/.claude node_modules/thread-stream/test
@@ -34,9 +37,9 @@ FROM node AS web-build
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /build
-COPY web/bun.lock web/package.json ./
+COPY --chmod=u=rwX,go=rX web/bun.lock web/package.json ./
 RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile --ignore-scripts
-COPY web ./
+COPY --chmod=u=rwX,go=rX web ./
 RUN --mount=type=cache,target=/build/.next/cache \
     --network=none node node_modules/next/dist/bin/next build && node dependency-notices.mjs
 
@@ -106,7 +109,7 @@ ENV PATH="/opt/pgsql/bin:${PATH}" PYTHONDONTWRITEBYTECODE=1 NEXT_TELEMETRY_DISAB
 RUN echo /opt/pgsql/lib > /etc/ld.so.conf.d/modulex-postgresql.conf && ldconfig && \
     node --version && nginx -v && postgres --version && valkey-server --version
 
-COPY deploy/runtime_files.py /build/
+COPY --chmod=u=rwX,go=rX deploy/runtime_files.py /build/
 RUN python /build/runtime_files.py
 
 FROM scratch AS runtime
@@ -129,13 +132,13 @@ COPY --from=realtime-build /build/package.json ./realtime/
 COPY --from=web-build /build/.next/standalone ./web/
 COPY --from=web-build /build/.next/static ./web/.next/static
 COPY --from=web-build /build/public ./web/public
-COPY LICENSE THIRD_PARTY.md ./
-COPY web/LICENSE web/NOTICE ./web/
+COPY --chmod=u=rwX,go=rX LICENSE THIRD_PARTY.md ./
+COPY --chmod=u=rwX,go=rX web/LICENSE web/NOTICE ./web/
 COPY --from=python-deps /opt/modulex/py/integrations ./py/integrations
-COPY py/app ./py/app
-COPY py/data ./py/data
-COPY py/migrations ./py/migrations
-COPY deploy ./deploy
+COPY --chmod=u=rwX,go=rX py/app ./py/app
+COPY --chmod=u=rwX,go=rX py/data ./py/data
+COPY --chmod=u=rwX,go=rX py/migrations ./py/migrations
+COPY --chmod=u=rwX,go=rX deploy ./deploy
 VOLUME ["/data"]
 EXPOSE 8080
 HEALTHCHECK --interval=20s --timeout=5s --start-period=120s --retries=3 \

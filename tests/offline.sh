@@ -26,6 +26,20 @@ ready() {
     done
 }
 ready
+docker exec -u modulex -i "$cid" python -B - <<'SOURCE_CHECK'
+import os
+from pathlib import Path
+
+for name in ("py/app/main.py", "py/data/ai_knowledge/static_knowledge.json",
+             "py/integrations/pyproject.toml", "deploy/runtime.py",
+             "web/public/modulex-logo.svg", "web/server.js", "realtime/package.json",
+             "realtime/dist/index.js"):
+    source = Path("/opt/modulex") / name
+    with source.open("rb") as handle:
+        assert handle.read(1)
+    assert not os.access(source, os.W_OK)
+print("Application files are readable and immutable for the service account")
+SOURCE_CHECK
 docker cp installation.py "$cid":/tmp/installation.py
 docker cp services.py "$cid":/tmp/services.py
 docker cp local_provider.py "$cid":/tmp/local_provider.py

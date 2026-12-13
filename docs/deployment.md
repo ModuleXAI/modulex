@@ -31,7 +31,7 @@ docker compose up -d --wait
 
 The local address becomes `http://localhost:8090`. To stop and restart the existing container, use `docker compose stop` and `docker compose start`. An upgrade or configuration change needs `docker compose up -d --wait`. Add `--build` after changing source. Keep the Compose project name stable so the same volume is selected. Back up the installation before upgrading. Removing the data volume deletes the database, keys and uploaded files.
 
-The first build fetches public packages and verified assets. For a disconnected machine, build on a trusted machine with the target CPU architecture, export with `docker image save`, transfer the private archive over a trusted channel, verify its checksum, load with `docker image load` and run `docker compose up --no-build -d --wait` with the same Compose file. Never ship a populated volume with the image.
+Use a recent Docker Engine with BuildKit and Compose v2. The first build fetches the pinned Dockerfile frontend, public packages and verified assets. For a disconnected machine, build on a trusted machine with the target CPU architecture, export with `docker image save`, transfer the private archive over a trusted channel, verify its checksum, load with `docker image load` and run `docker compose up --no-build -d --wait` with the same Compose file. Never ship a populated volume with the image.
 
 ## Native installation
 
