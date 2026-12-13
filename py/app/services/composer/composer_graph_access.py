@@ -69,7 +69,7 @@ def create_graph_access(
 
     async def apply_operations(operations: List[Dict[str, Any]]) -> Dict[str, Any]:
         """Apply a batch. Writes nothing unless the whole batch compiles."""
-        from app.services.composer.composer_tools import _get_write_lock
+        from app.services.composer.composer_tools import _get_write_lock, _sanitize_node_configs
         from app.services.workflow_compile import compile_workflow
         from app.services.workflow_edit_ops import EditError, apply_operations as _apply
         from app.services.workflow_graph_sync import ensure_graph_rows
@@ -90,6 +90,7 @@ def create_graph_access(
                 except EditError as exc:
                     return exc.as_dict()
 
+                _sanitize_node_configs(candidate)
                 compiled = compile_workflow(candidate)
                 if not compiled.ok:
                     # Nothing is written. The diagnostics name nodes and fields, so the composer can

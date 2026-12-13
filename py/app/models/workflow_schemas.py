@@ -9,6 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from typing import Optional, List, Dict, Any, Literal, Union, TYPE_CHECKING
 from enum import Enum
 
+from app.workflow_config import config_slot
+
 
 # ==================== Tool & LLM Configuration ====================
 
@@ -148,9 +150,9 @@ class LLMNodeConfig(BaseModel):
         if not isinstance(data, dict):
             return data
 
-        # If only prompt_template is provided, use it as user_prompt
+        # Validation also runs on raw stored graphs. Leave the caller's fields intact.
         if data.get('prompt_template') and not data.get('user_prompt'):
-            data['user_prompt'] = data['prompt_template']
+            return {**data, "user_prompt": data["prompt_template"]}
 
         return data
 
@@ -170,7 +172,7 @@ class AgentNodeConfig(BaseModel):
     user_prompt: Optional[str] = Field(None, description="User prompt/message template. Use {{nodeId.path}} or {{input}} for references")
     prompt_template: Optional[str] = Field(None, description="[DEPRECATED] Use user_prompt instead. Prompt template with {{nodeId.path}} references")
     input_mapping: Dict[str, Any] = Field(default_factory=dict, description="Mapping of input parameters. Use {{nodeId.path}} for references")
-    input_keys: Optional[List[str]] = Field(None, description="[DEPRECATED] Use prompt_template or input_mapping instead")
+    input_keys: Optional[List[str]] = Field(None, description="[DEPRECATED] Use user_prompt or input_mapping instead")
     output_key: Optional[str] = Field(None, description="[DEPRECATED] Output is stored under node ID automatically")
     max_iterations: int = Field(10, description="Maximum number of iterations")
 
@@ -184,9 +186,9 @@ class AgentNodeConfig(BaseModel):
         if not isinstance(data, dict):
             return data
 
-        # If only prompt_template is provided, use it as user_prompt
+        # Validation also runs on raw stored graphs. Leave the caller's fields intact.
         if data.get('prompt_template') and not data.get('user_prompt'):
-            data['user_prompt'] = data['prompt_template']
+            return {**data, "user_prompt": data["prompt_template"]}
 
         return data
 
@@ -1062,35 +1064,14 @@ class NodeDefinition(BaseModel):
         if not isinstance(data, dict):
             return data
 
-        node_type = data.get('type')
-        config = data.get('config')
-
-        if not config or not node_type or not isinstance(config, dict):
-            # A legacy conditional node may carry its config only at root level, with no
-            # 'config' key at all, so it still needs rewriting before the enum coercion below.
-            return cls.normalize_legacy_conditional_node(data)
-
-        config_field = NODE_TYPE_TO_CONFIG_FIELD.get(node_type)
-        if not config_field:
-            return data
-
-        # Skip if type-specific config already exists at root level. Still hand off to the
-        # legacy normalizer: for a stored `conditional` node this branch IS the common case
-        # (root-level conditional_config alongside an unrelated `config` payload), and
-        # returning early here would leave it on the dead type with no routing at all.
-        if config_field in data:
-            return cls.normalize_legacy_conditional_node(data)
-
-        # Check if config contains the type-specific key (nested structure)
-        # e.g., {"config": {"tool_config": {...}}}
-        if config_field in config:
-            # Extract the nested config to root level
-            data[config_field] = config[config_field]
-        else:
-            # Config is the actual configuration (flat structure)
-            # e.g., {"config": {"tool": {...}, "input_mapping": {...}}}
-            data[config_field] = config
-
+        # Validation also runs against live documents and immutable deployments.
+        # Keep the temporary fields needed by Pydantic out of both.
+        kind = data.get("type")
+        field = NODE_TYPE_TO_CONFIG_FIELD.get(kind) if isinstance(kind, str) else None
+        if field:
+            parent, key = config_slot(data, field)
+            if key in parent:
+                data = {**data, field: parent[key]}
         return cls.normalize_legacy_conditional_node(data)
 
     @classmethod
@@ -1109,8 +1090,7 @@ class NodeDefinition(BaseModel):
         if not isinstance(data, dict) or data.get('type') != LEGACY_CONDITIONAL_NODE_TYPE:
             return data
 
-        # Root level wins over nested — this mirrors the precedence applied above, and matches
-        # what the composer's config-key stripping assumes about "WS echo commit" rows.
+        # The validator above has already selected the active configuration.
         conditional_config = data.get('conditional_config')
         if not conditional_config:
             config = data.get('config')
@@ -1137,8 +1117,7 @@ class NodeDefinition(BaseModel):
         except ValueError:
             return data
 
-        data['type'] = node_type
-        data[config_field] = new_config
+        data = {**data, 'type': node_type, config_field: new_config}
         data.pop('conditional_config', None)
         return data
 

@@ -1,5 +1,7 @@
+// Modified for ModuleX Community.
 "use client";
 
+import { nodePrompt } from "@/lib/workflow/node-prompt";
 import {
   Node,
   NodeContent,
@@ -496,7 +498,7 @@ export const UniversalNode = memo(({
     // llm / agent / tool / knowledge render their body through NodeInlineConfig.
     if (type === "llm" || type === "agent") {
       const cfg = type === "llm" ? data.llm_config : data.agent_config;
-      const promptText = cfg?.prompt_template || cfg?.system_prompt || "";
+      const promptText = nodePrompt(cfg) || cfg?.system_prompt || "";
       return (
         <InsetPanel label={<InsetLabel>Prompt</InsetLabel>} compact={usesCompactChrome} className="mt-[12px]">
           <p

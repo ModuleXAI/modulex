@@ -51,7 +51,7 @@ py/.venv/bin/python tests/browser_install.py --docker
 py/.venv/bin/python tests/https_install.py
 ```
 
-Set `CHROMIUM_EXECUTABLE_PATH` to a compatible local Chromium executable to skip the browser download. The Docker browser run uses the same assertions with a fresh Compose project, an in-container model fixture and a disposable data volume. Each native suite allocates a new data directory. The collaboration and offline fixtures use loopback port 18093 inside their respective environments. Tests use synthetic accounts and a substitute model endpoint. They never require a real provider key.
+Set `CHROMIUM_EXECUTABLE_PATH` to a compatible local Chromium executable to skip the browser download. The browser edits imported LLM and Agent prompts, checks their saved form after reload, then runs the deployment and verifies the inputs seen by the local provider. The Docker browser run uses the same assertions with a fresh Compose project, an in-container model fixture and a disposable data volume. Each native suite allocates a new data directory. The collaboration and offline fixtures use loopback port 18093 inside their respective environments. Tests use synthetic accounts and a substitute model endpoint. They never require a real provider key.
 
 The [HTTPS test](../tests/https_install.py) uses the [VM proxy example](https.conf) with a temporary signing authority, loopback ports and a fresh container. It requires nginx with TLS support on the host and the web dependencies for the realtime client. Only the test processes trust the temporary authority. The test covers browser redirects, cookie attributes, file and workflow operations and two authenticated users collaborating over a secure WebSocket.
 

@@ -346,7 +346,7 @@ NODE_DEFAULT_SCHEMAS = {
                     "model_id": None,
                 },
                 "system_prompt": "You are a helpful assistant.",
-                "prompt_template": None,
+                "user_prompt": None,
                 "structured_output_schema": None
             }
         },
@@ -370,6 +370,7 @@ NODE_DEFAULT_SCHEMAS = {
                 },
                 "tools": [],
                 "system_prompt": "You are a helpful agent. Use {{nodeId.field}} to reference previous outputs.",
+                "user_prompt": None,
                 "max_iterations": 10
             }
         },
@@ -1127,6 +1128,8 @@ async def create_workflow(
             workflow_def = WorkflowDefinition.model_validate(workflow_schema_dict)
         except ValueError:
             raise HTTPException(422, "Check the workflow fields and node positions.") from None
+
+        _sanitize_node_configs(workflow_schema_dict)
 
         # Extract or use provided metadata
         name = workflow_data.get("name") or workflow_def.metadata.name

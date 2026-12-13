@@ -52,7 +52,7 @@ import sys
 with local_provider() as (_, token, calls):
     print(token, flush=True)
     sys.stdin.read()
-    assert 'test' in calls and 'completion' in calls
+    assert {'test', 'completion', 'llm-prompt', 'agent-prompt'}.issubset(calls)
 """
     try:
         with running(env, False):
@@ -91,7 +91,7 @@ def native_browser(env, uri):
         with running(env, True):
             setup = (Path(env["MODULEX_HOME"]) / "data/private/SETUP_TOKEN").read_text().strip()
             browser(env["PUBLIC_URL"], setup, uri, token)
-            assert "test" in calls and "completion" in calls
+            assert {"test", "completion", "llm-prompt", "agent-prompt"}.issubset(calls)
 
 
 def main():

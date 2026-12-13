@@ -313,7 +313,8 @@ def test_every_required_config_field_can_be_filled_in_from_the_palette():
 
     bespoke = {
         "llm.llm": "model picker, driven by the injected provider list",
-        "llm.prompt_template": "prompt editor with the reference picker",
+        "llm.user_prompt": "prompt editor with the reference picker",
+        "agent.user_prompt": "prompt editor with the reference picker",
         "agent.llm": "model picker, driven by the injected provider list",
         "agent.system_prompt": "prompt editor with the reference picker",
         "agent.tools": "tool picker, driven by the injected integration catalog",

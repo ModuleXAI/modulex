@@ -15,6 +15,8 @@ import hashlib
 import json
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+from app.workflow_config import config_slot
+
 # Reserved virtual entry point. It is an edge SOURCE without a node row of its own — phase 12
 # replaces it with a real `manual_trigger` node, at which point this special case disappears.
 START_NODE_ID = "__start__"
@@ -77,15 +79,10 @@ def node_config(node: Dict[str, Any]) -> Dict[str, Any]:
     root-level ``{"llm_config": {...}}``, nested ``{"config": {"llm_config": {...}}}``, and flat
     ``{"config": {...}}``. Handling them here rather than rejecting two of them is the point.
     """
-    field = CONFIG_FIELD_BY_TYPE.get(node.get("type") or "")
-    if field and isinstance(node.get(field), dict):
-        return node[field]
-    inner = node.get("config")
-    if isinstance(inner, dict):
-        if field and isinstance(inner.get(field), dict):
-            return inner[field]
-        return inner
-    return {}
+    field = CONFIG_FIELD_BY_TYPE.get(node.get("type") or "") or "config"
+    parent, key = config_slot(node, field)
+    settings = parent.get(key)
+    return settings if isinstance(settings, dict) else {}
 
 
 def derive_source_port(

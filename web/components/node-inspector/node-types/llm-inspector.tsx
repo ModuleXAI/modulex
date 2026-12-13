@@ -1,6 +1,8 @@
+// Modified for ModuleX Community.
 "use client";
 
 import { memo, useCallback } from "react";
+import { nodePrompt, promptUpdate } from "@/lib/workflow/node-prompt";
 import { ReferenceField } from "@/components/workflow/reference-field";
 import { StructuredOutputBuilder } from "@/components/ui/structured-output-builder";
 import { SectionWrapper } from "../sections/section-wrapper";
@@ -56,8 +58,8 @@ function LLMInspectorComponent({
       {/* Prompt — composite editor with bottom toolbar (@-insert) */}
       <ReferenceField
         label="Prompt"
-        value={config.prompt_template || ""}
-        onChange={(value) => updateConfig({ prompt_template: value })}
+        value={nodePrompt(config)}
+        onChange={(value) => updateConfig(promptUpdate(config, value))}
         placeholder="Process the following: {{message}}"
         multiline
         rows={6}

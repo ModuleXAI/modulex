@@ -154,6 +154,8 @@ try {
   const response = await created
   assert.ok(response && response.ok() && !(await response.text()).includes(providerKey))
   await closed()
+  const offlineCredential = (await response.json()).credential_id
+  assert.ok(offlineCredential)
   stage = 'viewing the credential list'
   await visit('integrations?view=credentials')
   await page.getByRole('button', { name: /View credentials for Local model/i }).click()
@@ -194,6 +196,118 @@ try {
   await button('New workflow').click()
   await page.waitForURL(url => /\/canvas\/[a-z0-9-]{36}/.test(url.pathname) && url.href !== starter)
   await page.locator('.react-flow').first().waitFor()
+  stage = 'seeding a saved Canvas workflow'
+  const tokenResponse = await context.request.post(origin + '/backend/local/token', { headers: { Origin: origin } })
+  assert.ok(tokenResponse.ok())
+  stage = 'reading synthetic access'
+  const { token } = await tokenResponse.json()
+  privateValues.push(token)
+  const headers = { Authorization: 'Bearer ' + token, Origin: origin }
+  stage = 'reading the test workspace'
+  const bootstrap = await context.request.get(origin + '/backend/auth/bootstrap', { headers })
+  assert.ok(bootstrap.ok())
+  headers['X-Organization-ID'] = (await bootstrap.json()).organizations[0].id
+  stage = 'selecting the test credential'
+  const modelConfig = {
+    integration_name: 'local_model', provider_id: 'openai', model_id: 'offline-test',
+    credential_id: offlineCredential,
+  }
+  stage = 'saving the graph'
+  const workflow = await context.request.post(origin + '/backend/workflows', {
+    headers, data: { workflow_schema: {
+      metadata: { name: 'Canvas prompts', version: '1.0.0' }, state_schema: { fields: {} },
+      nodes: [
+        { id: 'chat', type: 'llm', x: 320, y: 100,
+          llm_config: { llm: modelConfig, user_prompt: 'Imported prompt', system_prompt: 'Check the first prompt.' } },
+        { id: 'review', type: 'agent', x: 320, y: 490,
+          agent_config: { llm: modelConfig, prompt_template: 'Legacy prompt', system_prompt: 'Check the second prompt.', tools: [] } },
+      ],
+      edges: [{ source: '__start__', target: 'chat' }, { source: 'chat', target: 'review' }],
+    } },
+  })
+  assert.ok(workflow.ok())
+  const canvasId = (await workflow.json()).id
+  const initial = await context.request.get(origin + '/backend/workflows/' + canvasId, { headers })
+  assert.ok(initial.ok())
+  const initialGraph = (await initial.json()).workflow_schema
+  assert.equal(initialGraph.nodes[0].config?.llm_config?.user_prompt, 'Imported prompt')
+  assert.equal(initialGraph.nodes[1].config?.agent_config?.prompt_template, 'Legacy prompt')
+  stage = 'opening the saved workflow'
+  await visit('canvas/' + canvasId)
+  const chatNode = page.locator('.react-flow__node[data-id="chat"]')
+  const agentNode = page.locator('.react-flow__node[data-id="review"]')
+  await chatNode.waitFor()
+  await agentNode.waitFor()
+  const editNode = async (canvasNode, placeholder, kind, expected, next) => {
+    stage = 'selecting the ' + kind + ' card'
+    await canvasNode.click()
+    stage = 'finding the ' + kind + ' prompt field'
+    const input = page.getByPlaceholder(placeholder, { exact: true }).first()
+    await input.waitFor()
+    stage = 'viewing the ' + kind + ' prompt'
+    assert.equal(await input.inputValue(), expected)
+    if (next !== undefined) {
+      stage = 'updating the ' + kind + ' prompt'
+      await input.fill(next)
+      await input.blur()
+      await canvasNode.getByText(next, { exact: true }).first().waitFor()
+    }
+  }
+  const editLLM = (expected, next) => editNode(chatNode, 'Process the following: {{message}}', 'LLM', expected, next)
+  const editAgent = (expected, next) => editNode(agentNode, 'Research: {{query}}', 'Agent', expected, next)
+  await editLLM('Imported prompt', 'Read the sample.')
+  await editAgent('Legacy prompt', 'Review {{chat}}')
+  // Wait for the realtime service to flush its batch to the persistent graph.
+  stage = 'awaiting persistence of the two editor changes'
+  let persisted = false
+  for (let i = 0; i < 80; i++) {
+    const saved = await context.request.get(origin + '/backend/workflows/' + canvasId, { headers })
+    assert.ok(saved.ok())
+    const graph = (await saved.json()).workflow_schema
+    const first = graph.nodes.find(node => node.id === 'chat')?.config?.llm_config
+    const second = graph.nodes.find(node => node.id === 'review')?.config?.agent_config
+    if (first?.user_prompt === 'Read the sample.' && second?.user_prompt === 'Review {{chat}}' &&
+        second.prompt_template === second.user_prompt) {
+      persisted = true
+      break
+    }
+    await page.waitForTimeout(250)
+  }
+  assert.ok(persisted)
+  stage = 'reopening the updated workflow'
+  await page.reload()
+  await editLLM('Read the sample.')
+  await editAgent('Review {{chat}}')
+  console.log('Current and legacy Canvas prompts survived editing and reload')
+
+  stage = 'deploying the edited workflow'
+  const deployment = await context.request.post(origin + '/backend/workflows/' + canvasId + '/deploy', {
+    headers, data: {},
+  })
+  assert.ok(deployment.ok())
+  stage = 'running the saved Canvas prompts'
+  const launched = await context.request.post(origin + '/backend/workflows/run', {
+    headers, data: { workflow_id: canvasId, input: {}, config: {}, ephemeral: true },
+  })
+  assert.ok(launched.ok())
+  const runId = (await launched.json()).run_id
+  let completed = false
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const rows = await context.request.get(origin + '/backend/workflow-runs', {
+      headers, params: { workflow_id: canvasId },
+    })
+    assert.ok(rows.ok())
+    const run = (await rows.json()).runs.find(row => row.run_id === runId)
+    assert.notEqual(run?.status, 'failed')
+    if (run?.status === 'succeeded') {
+      completed = true
+      break
+    }
+    await page.waitForTimeout(500)
+  }
+  assert.ok(completed)
+  console.log('The deployed Canvas workflow completed using the edited prompts')
+
   stage = 'checking settings, logs and the guide'
   for (const path of ['settings', 'settings/users', 'settings/mcp', 'user/api-keys',
     'analytics', 'logs', 'notifications', 'guide']) {

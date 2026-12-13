@@ -11,7 +11,7 @@
         "description_tr": "Tek LLM çağrısı - metin üretimi, analiz veya yapılandırılmış çıktı için",
         "config_key": "llm_config",
         "required_fields": ["llm"],
-        "optional_fields": ["system_prompt", "prompt_template", "structured_output_schema"],
+        "optional_fields": ["system_prompt", "user_prompt", "structured_output_schema"],
         "config_schema": {
           "llm": {
             "type": "LLMConfig",
@@ -23,7 +23,7 @@
             "required": false,
             "description": "System prompt to set LLM behavior"
           },
-          "prompt_template": {
+          "user_prompt": {
             "type": "string",
             "required": false,
             "description": "User message template with {{nodeId.path}} references"
@@ -83,7 +83,7 @@
         "description_tr": "Otonom ajan - LLM ve tool'ları döngüde kullanır",
         "config_key": "agent_config",
         "required_fields": ["llm", "system_prompt"],
-        "optional_fields": ["tools", "prompt_template", "input_mapping", "max_iterations"],
+        "optional_fields": ["tools", "user_prompt", "input_mapping", "max_iterations"],
         "config_schema": {
           "llm": {
             "type": "LLMConfig",
@@ -101,7 +101,7 @@
             "required": true,
             "description": "System prompt defining agent behavior. Can use {{nodeId.path}} references"
           },
-          "prompt_template": {
+          "user_prompt": {
             "type": "string",
             "required": false,
             "description": "User message template with {{nodeId.path}} references"
@@ -849,7 +849,7 @@
         {"pattern": "{{stateField}}", "description": "Input state field", "example": "{{query}}"}
       ],
       "usage_contexts": [
-        "prompt_template in LLM and Agent nodes",
+        "user_prompt in LLM and Agent nodes",
         "input_mapping in Tool, Function, and Agent nodes",
         "source in Transformer and Guardrails nodes",
         "message in Interrupt nodes",

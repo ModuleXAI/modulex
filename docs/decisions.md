@@ -16,6 +16,10 @@ Keep the Next.js and React client, the workflow canvas, original themes, FastAPI
 
 The sign-in flow uses a local account. The owner creates the first account using a private installation code. Workspace administrators issue single-use invitations. Provider keys continue to live in Tools. Workspace membership and credential scope must be checked by the server. See the [security model](../SECURITY.md).
 
+### Workflow compatibility
+
+Read imported node settings from the type-specific field at the root, a flat `config`, or `config.<type>_config`. Save a single nested copy. When a graph contains both the nested settings written by Canvas and a stale root copy, use the nested settings. LLM and Agent nodes use `user_prompt`, falling back to the older `prompt_template`. The node catalog advertises `user_prompt`. When Canvas or Composer edits a legacy node, keep both fields in sync so clearing the prompt stays effective. The routing node keeps its own `prompt_template` field. The [browser check](../tests/browser.mjs) loads an imported graph, edits both nodes, waits for realtime persistence, reopens the graph and runs it against a private test model.
+
 ## 3. One running container
 
 `docker compose up --build -d --wait` starts one service. Its image contains the web client, API, realtime service, worker, PostgreSQL, pgvector, Valkey, proxy, local model assets and code runtimes. A small init process and a [supervisor](../deploy/runtime.py) handle startup order, service failure and shutdown. Only port 8080 is published, on loopback by default. The browser uses one origin.

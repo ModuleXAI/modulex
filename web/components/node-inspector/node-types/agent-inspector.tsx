@@ -1,9 +1,11 @@
+// Modified for ModuleX Community.
 "use client";
 
 import { memo, useCallback, useMemo, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import { nodePrompt, promptUpdate } from "@/lib/workflow/node-prompt";
 import { ReferenceField } from "@/components/workflow/reference-field";
 import { NodeToolSelector, type SelectedTool } from "@/components/node-tool-selector";
 import { NodeCredentialSelector } from "@/components/node-credential-selector";
@@ -145,8 +147,8 @@ function AgentInspectorComponent({
 
           <ReferenceField
             label="Prompt template"
-            value={config.prompt_template || ""}
-            onChange={(value) => updateConfig({ prompt_template: value })}
+            value={nodePrompt(config)}
+            onChange={(value) => updateConfig(promptUpdate(config, value))}
             placeholder="Research: {{query}}"
             multiline
             rows={2}

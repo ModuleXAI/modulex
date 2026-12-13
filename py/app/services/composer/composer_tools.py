@@ -17,6 +17,7 @@ import string
 import jsonpatch  # RFC 6902 JSON Patch
 
 from ..ai_knowledge import get_ai_knowledge_service
+from ...workflow_config import nest_config
 from ...models.workflow_schemas import (
     CONTAINER_NODE_TYPES,
     LEGACY_CONDITIONAL_NODE_TYPE,
@@ -167,17 +168,13 @@ _CONFIG_KEYS_TO_STRIP = set(NODE_TYPE_TO_CONFIG_FIELD.values())
 
 
 def _sanitize_node_configs(schema: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    Remove root-level config keys from nodes.
-
-    The correct format is node["config"]["llm_config"] (nested).
-    WS echo commits sometimes duplicate these at node["llm_config"] (root).
-    This function strips the root-level duplicates.
-    """
+    """Keep settings from imports while dropping stale root-level duplicates."""
     for node in schema.get("nodes", []):
+        field = NODE_TYPE_TO_CONFIG_FIELD.get(node.get("type"))
+        if field:
+            nest_config(node, field)
         for key in _CONFIG_KEYS_TO_STRIP:
-            if key in node:
-                del node[key]
+            node.pop(key, None)
     return schema
 
 

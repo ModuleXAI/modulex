@@ -1,3 +1,4 @@
+// Modified for ModuleX Community.
 import { describe, test, expect } from "bun:test";
 import {
   extractNodeIdsFromExpression,
@@ -38,6 +39,41 @@ describe("transformWorkflowSchemaToReactFlow", () => {
       wf({ nodes: [{ id: "n1", type: "tool", x: 0, y: 0, config: { tool_config: { name: "search" } } }], edges: [] })
     );
     expect((nodes[0].data as any).tool_config).toEqual({ name: "search" });
+  });
+
+  test("read active prompts after a live edit to an imported node", () => {
+    const current = { user_prompt: "Edited" };
+    const imported = { user_prompt: "Imported" };
+    const graph = {
+      nodes: [
+        { id: "chat", type: "llm", x: 0, y: 0, llm_config: imported, config: { llm_config: current } },
+        { id: "review", type: "agent", x: 300, y: 0, config: { prompt_template: "Legacy" } },
+        { id: "answer", type: "response", x: 600, y: 0, response_config: { body: "Result" } },
+        { id: "child", type: "workflow", x: 900, y: 0, sub_workflow_config: { workflow_id: "child" } },
+      ],
+      edges: [],
+    };
+    const joined = transformJoinedEventToWorkflow({ workflowId: "sample", workflow: graph } as any);
+    for (const source of [wf(graph), joined]) {
+      const { nodes } = transformWorkflowSchemaToReactFlow(source);
+      const data = (id: string) => nodes.find((node) => node.id === id)?.data;
+      expect(data("chat")?.llm_config).toEqual(current);
+      expect(data("review")?.agent_config).toEqual({ prompt_template: "Legacy" });
+      expect(data("answer")?.response_config).toEqual({ body: "Result" });
+      expect(data("child")?.sub_workflow_config).toEqual({ workflow_id: "child" });
+    }
+    expect(graph.nodes[0].llm_config).toBe(imported);
+  });
+
+  test("does not wrap a missing typed configuration as if it were a flat import", () => {
+    const { nodes } = transformWorkflowSchemaToReactFlow(
+      wf({ nodes: [
+        { id: "chat", type: "llm", x: 0, y: 0, config: { llm_config: null } },
+        { id: "review", type: "agent", x: 300, y: 0, config: { agent_config: {} }, agent_config: { user_prompt: "Old" } },
+      ], edges: [] })
+    );
+    expect(nodes[0].data.llm_config).toBeUndefined();
+    expect(nodes[1].data.agent_config).toEqual({});
   });
 
   test("hoists metadata-driven configs and restores graph capabilities", () => {

@@ -134,6 +134,10 @@ def verify(client: httpx.Client, owner: dict, setup_code: str, *, existing=False
     }
     call("POST", "/workflows", 422, json={"workflow_schema": {"metadata": key}})
     flow = call("POST", "/workflows", 201, json={"workflow_schema": schema})
+    saved = call("GET", "/workflows/" + flow["id"])["workflow_schema"]
+    for source_node, saved_node in zip(schema["nodes"], saved["nodes"], strict=True):
+        field = source_node["type"] + "_config"
+        assert source_node[field] == saved_node["config"][field]
     call("POST", "/workflows/" + flow["id"] + "/deploy", json={})
     execution = call("POST", "/workflows/run", json={
         "workflow_id": flow["id"], "input": {}, "config": {}, "ephemeral": True,

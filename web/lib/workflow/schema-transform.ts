@@ -1,3 +1,4 @@
+// Modified for ModuleX Community.
 import type { Edge as FlowEdge, Node as FlowNode } from "@xyflow/react";
 import type { Workflow } from "@/lib/api/workflows";
 import type { JoinedEvent } from "@/lib/websocket/types";
@@ -13,23 +14,6 @@ import { isConnectableNodeType, nodeHandles } from "@/lib/workflow/node-capabili
 
 export { routingConfigKey, isBranchRoutingType, isLoopType };
 
-const CONFIG_KEYS = [
-  "llm_config",
-  "agent_config",
-  "tool_config",
-  "function_config",
-  "transformer_config",
-  "conditional_config",
-  "if_else_config",
-  "llm_router_config",
-  "loop_config",
-  "interrupt_config",
-  "guardrails_config",
-  "knowledge_config",
-  "files_config",
-  "end_config",
-] as const;
-
 type SchemaNode = NonNullable<Workflow["workflow_schema"]>["nodes"][number];
 
 export type { ContainerSize } from "@/lib/workflow/container-size";
@@ -40,12 +24,17 @@ export { normalizePortOrientation };
 
 function extractConfigs(node: Record<string, unknown>): Record<string, unknown> {
   const result: Record<string, unknown> = {};
-  const config = (node.config || {}) as Record<string, unknown>;
+  const config = (node.config && typeof node.config === "object" && !Array.isArray(node.config)
+    ? node.config : {}) as Record<string, unknown>;
   for (const [key, value] of Object.entries(config)) {
     if (key.endsWith("_config") && value !== undefined && value !== null) result[key] = value;
   }
-  for (const key of CONFIG_KEYS) {
-    const value = node[key] ?? config[key];
+  // Live edits write config.<type>_config. Earlier imports can also carry a
+  // stale root-level copy, a sole root field, or unwrapped settings.
+  if (typeof node.type === "string") {
+    const key = node.type === "workflow" ? "sub_workflow_config" : `${node.type}_config`;
+    const flat = !(key in config) && Object.keys(config).length ? config : undefined;
+    const value = config[key] ?? node[key] ?? flat;
     if (value !== undefined && value !== null) result[key] = value;
   }
   return result;

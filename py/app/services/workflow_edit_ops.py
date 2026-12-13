@@ -13,9 +13,10 @@ reported success.
 from __future__ import annotations
 
 import copy
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Collection, Dict, List, Optional, Tuple
 
 from app.services.workflow_graph_projection import START_NODE_ID
+from app.workflow_config import config_slot
 
 # Every operation the composer can send. Kept explicit — an unknown `op` is an error rather than a
 # no-op, because a silently skipped operation is exactly the class of bug where the model believes
@@ -106,6 +107,16 @@ def _config_field(node_type: str) -> str:
     return CONFIG_FIELD_BY_TYPE.get(node_type) or "config"
 
 
+def _sync_prompt(node: Dict[str, Any], settings: Dict[str, Any], changed: Collection[str]) -> None:
+    """Synchronize only explicitly edited aliases, including a deliberate clear."""
+    if node.get("type") not in ("llm", "agent"):
+        return
+    if "user_prompt" in changed and "prompt_template" in settings:
+        settings["prompt_template"] = settings["user_prompt"]
+    elif "prompt_template" in changed:
+        settings["user_prompt"] = settings["prompt_template"]
+
+
 def _apply_placement(node: Dict[str, Any], operation: Dict[str, Any]) -> None:
     """Container membership and port orientation, for both add and update.
 
@@ -171,14 +182,16 @@ def _op_update_node(schema, operation, index, summary):
         node["description"] = operation["description"]
     _apply_placement(node, operation)
     if "config" in operation:
-        field = _config_field(node.get("type") or "")
-        existing = node.get(field)
+        parent, field = config_slot(node, _config_field(node.get("type") or ""))
+        existing = parent.get(field)
         if isinstance(existing, dict) and operation.get("merge") is not False:
             # Merge by default. A model editing one setting should not have to resend a config it
             # was never shown in full — which, with text virtualization, is the normal case.
-            existing.update(operation["config"] or {})
+            changes = operation["config"] or {}
+            existing.update(changes)
+            _sync_prompt(node, existing, changes)
         else:
-            node[field] = operation["config"] or {}
+            parent[field] = operation["config"] or {}
     if node_id not in summary["updated"]:
         summary["updated"].append(node_id)
 
@@ -257,8 +270,9 @@ def _op_set_node_field(schema, operation, index, summary):
     if not path or not path[0]:
         raise EditError("set_node_field needs a `field` path.", index, node_id)
 
-    container: Any = node.get(_config_field(node.get("type") or "")) or {}
-    node[_config_field(node.get("type") or "")] = container
+    parent, field = config_slot(node, _config_field(node.get("type") or ""))
+    container: Any = parent.get(field) or {}
+    parent[field] = container
     for part in path[:-1]:
         if isinstance(container, list):
             try:
@@ -277,6 +291,8 @@ def _op_set_node_field(schema, operation, index, summary):
             raise EditError(f"Bad field path at {last!r}.", index, node_id)
     elif isinstance(container, dict):
         container[last] = operation.get("value")
+        if len(path) == 1:
+            _sync_prompt(node, container, (last,))
     else:
         raise EditError(f"Bad field path at {last!r}.", index, node_id)
 

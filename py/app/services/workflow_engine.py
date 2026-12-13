@@ -1972,10 +1972,9 @@ class NodeFunctionFactory:
                 # Use node ID as output key for new workflows
                 return {output_key: [response]}
             else:
-                # Normal mode: Build prompt from template or input keys
-                if config.prompt_template:
-                    # Resolve {{nodeId.path}} references in template
-                    prompt = resolve_template_string(state, config.prompt_template)
+                # The node schema also maps legacy prompt_template to user_prompt.
+                if config.user_prompt:
+                    prompt = resolve_template_string(state, config.user_prompt)
                 elif config.input_keys:
                     # Legacy: Concatenate input keys (deprecated)
                     prompt = " ".join(str(state.get(key, "")) for key in config.input_keys)
@@ -2224,11 +2223,9 @@ class NodeFunctionFactory:
             # Resolve system prompt with {{nodeId.path}} references
             system_prompt = resolve_template_string(state, config.system_prompt)
 
-            # Build input - resolve template references
-            # Priority: prompt_template > input_mapping > input_keys (deprecated) > fallback
-            if config.prompt_template:
-                # New: Use prompt template with {{nodeId.path}} references
-                input_text = resolve_template_string(state, config.prompt_template)
+            # Match the LLM node's prompt precedence, then support older agent inputs.
+            if config.user_prompt:
+                input_text = resolve_template_string(state, config.user_prompt)
             elif config.input_mapping:
                 # New: Resolve input_mapping and convert to formatted string
                 resolved_mapping = resolve_input_mapping(state, config.input_mapping)
@@ -2249,8 +2246,7 @@ class NodeFunctionFactory:
             if not input_text or not str(input_text).strip():
                 raise ValueError(
                     f"Agent node '{node_def.id}' has empty input. "
-                    f"Please provide prompt_template or input_mapping in agent_config. "
-                    f"Available state keys: {list(state.keys())}"
+                    "Provide user_prompt or input_mapping in agent_config."
                 )
 
             # Build messages
