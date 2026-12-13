@@ -27,6 +27,10 @@ case "$(git -C "$checkout" remote get-url origin)" in
     *) fail "Unexpected tap origin. Verify the existing ModuleX tap." ;;
 esac
 cmp -s "$source_file" "$checkout/Formula/modulex.rb" || fail "Update the tap and checkout to the same version."
+# The cache query loads the formula before 'brew install' can trust its fully qualified name.
+if brew help trust >/dev/null 2>&1; then
+    brew trust --formula "$formula"
+fi
 cache=$(brew --cache --build-from-source "$formula")
 case "$cache" in
     "$(brew --cache)"/downloads/*--"$name") ;;

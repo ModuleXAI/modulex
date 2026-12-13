@@ -61,7 +61,7 @@ For Compose versions without OCI support, download `compose.yaml` from the priva
 
 This repository is a [Homebrew tap with an explicit URL](https://docs.brew.sh/Taps). Use a Git configuration with read access and an authenticated GitHub CLI. While releases are private, prefetch the small launcher with `gh` into Homebrew's download cache. Homebrew checks it against the formula's pinned SHA-256 before installation.
 
-From a trusted checkout of **main**, use the [private installer](../distribution/install-homebrew.sh). It checks the tap origin and [formula](../Formula/modulex.rb), primes the download cache and runs Homebrew. It does not start the application.
+From a trusted checkout of **main**, use the [private installer](../distribution/install-homebrew.sh). It checks the tap origin and [formula](../Formula/modulex.rb), grants Homebrew trust to that one formula, primes the download cache and runs Homebrew. It does not start the application.
 
 ```sh
 ./distribution/install-homebrew.sh
@@ -72,6 +72,7 @@ To perform the same installation manually without this checkout, run
 ```sh
 brew tap modulexai/modulex https://github.com/ModuleXAI/modulex.git
 formula=modulexai/modulex/modulex
+if brew help trust >/dev/null 2>&1; then brew trust --formula "$formula"; fi
 archive="$(brew --cache --build-from-source "$formula")"
 mkdir -p "$(dirname "$archive")"
 test -f "$archive" || gh release download v0.1.0-rc.1 --repo ModuleXAI/modulex -p modulex-0.1.0-rc.1-cli.tar.gz -O "$archive"

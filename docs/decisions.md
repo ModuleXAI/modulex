@@ -80,3 +80,9 @@ The CLI binds to loopback, detects prior volume names and refuses to upgrade a s
 Use Railway IaC and a Render Blueprint with a single persistent disk. Use Bicep and Azure Developer CLI for replaceable Azure Container Apps instances with operator-owned managed PostgreSQL. The hosting platform supplies HTTPS and a stable origin. The local embedding model uses pgvector in the same database. No template sends credentials to a ModuleX service. Existing installations require their original keys.
 
 Limit this phase to local [template validation](hosting.md#local-validation), disposable containers and a private GitHub test release. Provider deployments, public template listings and public redistribution require separate decisions.
+
+### Test release evidence
+
+The [private candidate](https://github.com/ModuleXAI/modulex/releases/tag/v0.1.0-rc.1) uses the application at `51f69705d8777d5fc42c37aa5f0a96197beb16c2`. Later commits on main maintain the release tools, checks and Homebrew tap. The [read-only registry test](https://github.com/ModuleXAI/modulex/actions/runs/49111536337) pulled both Linux architectures and verified the Compose reference against the same image index. The registry returned private visibility and no linked repository field. The publisher checks the organization and package identities, release tag, config hashes and source labels. Repository readers without package access can use the [image archives](install.md#load-an-archive).
+
+ARM64 ran natively and AMD64 ran through Rosetta. Both passed offline installation, workflow execution and restart. The CLI passed a first-owner setup, settings-preserving upgrade, encrypted backup, wrong-key refusal and recovery. Provider tests used disposable local disks, synthetic credentials and PostgreSQL with verified TLS. No live Railway, Render or Azure deployment is implied. Keep the [known security findings and asset review](release.md) open before considering a public release.
