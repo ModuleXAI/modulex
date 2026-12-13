@@ -1,0 +1,128 @@
+{
+  "integration_type": "llm_provider",
+  "name": "anthropic",
+  "display_name": "Anthropic",
+  "description": "Anthropic's Claude models for advanced reasoning and long-context tasks",
+  "version": "1.0.0",
+  "author": "ModuleX",
+  "logo": "modulex:anthropic-themed",
+  "app_url": "https://console.anthropic.com",
+  "docs_url": "https://docs.anthropic.com",
+  "categories": ["AI & LLM Providers", "ai", "chat", "reasoning"],
+
+  "models": [
+    {
+      "id": "claude-opus-4.7",
+      "display_name": "Claude Opus 4.7",
+      "provider": "Anthropic",
+      "provider_id": "anthropic",
+      "max_input_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "body_extra": { "model": "claude-opus-4-7", "max_tokens": 128000 },
+      "headers_extra": { "anthropic-version": "2023-06-01" },
+      "description": "Anthropic's latest intelligent model: Excels in coding, especially web development. Available with Claude Code for agentic coding tasks. State-of-the-art on SWE-bench Verified and TAU-bench. Best for real-world coding, complex problem-solving, and tasks benefiting from deeper reasoning.",
+      "data_freshness": "2026-01-01",
+      "intelligence": 5,
+      "speed": 1,
+      "supports_vision": true,
+      "input_usd_per_1m_tokens": 5.00,
+      "output_usd_per_1m_tokens": 25.00
+    },
+    {
+      "id": "claude-sonnet-4.6",
+      "display_name": "Claude Sonnet 4.6",
+      "provider": "Anthropic",
+      "provider_id": "anthropic",
+      "max_input_tokens": 200000,
+      "max_output_tokens": 64000,
+      "body_extra": { "model": "claude-sonnet-4-6", "max_tokens": 64000 },
+      "headers_extra": { "anthropic-version": "2023-06-01" },
+      "description": "Anthropic's latest intelligent model: Excels in coding, especially web development. State-of-the-art on SWE-bench Verified and TAU-bench. Best for real-world coding, complex problem-solving, and tasks benefiting from deeper reasoning.",
+      "data_freshness": "2026-01-01",
+      "intelligence": 4,
+      "speed": 3,
+      "supports_vision": true,
+      "input_usd_per_1m_tokens": 3.00,
+      "output_usd_per_1m_tokens": 15.00
+    },
+    {
+      "id": "claude-haiku-4.5",
+      "display_name": "Claude Haiku 4.5",
+      "provider": "Anthropic",
+      "provider_id": "anthropic",
+      "max_input_tokens": 200000,
+      "max_output_tokens": 64000,
+      "body_extra": { "model": "claude-haiku-4-5-20251001", "max_tokens": 64000 },
+      "headers_extra": { "anthropic-version": "2023-06-01" },
+      "description": "Anthropic's fastest AI model: Smart, fast responses with image support. Processes 200K words (double OpenAI's capacity). Excels at quick document analysis while maintaining intelligent dialogue. Fast version of Sonnet for complex tasks.",
+      "data_freshness": "2025-07-01",
+      "intelligence": 2,
+      "speed": 5,
+      "supports_vision": true,
+      "input_usd_per_1m_tokens": 1.00,
+      "output_usd_per_1m_tokens": 5.00
+    }
+  ],
+
+  "auth_schemas": [
+    {
+      "auth_type": "api_key",
+      "display_name": "API Key Authentication",
+      "description": "Connect using Anthropic API Key",
+      "setup_instructions": [
+        "Go to https://console.anthropic.com/settings/keys",
+        "Click 'Create Key'",
+        "Give it a name and click 'Create Key'",
+        "Copy the API key (starts with 'sk-ant-')",
+        "Paste it below"
+      ],
+      "setup_environment_variables": [
+        {
+          "name": "api_key",
+          "display_name": "API Key",
+          "description": "Your Anthropic API key",
+          "required": true,
+          "sensitive": true,
+          "sample_format": "sk-ant-api03-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "validation_regex": "^sk-ant-[a-zA-Z0-9\\-_]{20,}$",
+          "about_url": "https://console.anthropic.com/settings/keys"
+        },
+        {
+          "name": "base_url",
+          "display_name": "Base URL",
+          "description": "Custom HTTPS endpoints require approval in this installation’s model settings.",
+          "required": false,
+          "sensitive": false,
+          "default": "https://api.anthropic.com",
+          "sample_format": "https://api.anthropic.com",
+          "validation_regex": "^https?://.*"
+        }
+      ],
+      "test_endpoint": {
+        "url": "https://api.anthropic.com/v1/models",
+        "method": "GET",
+        "headers": {
+          "x-api-key": "{api_key}",
+          "anthropic-version": "2023-06-01"
+        },
+        "success_indicators": {
+          "status_codes": [
+            200
+          ],
+          "response_fields": [
+            "data"
+          ]
+        },
+        "cost_level": "none",
+        "description": "Check access to the provider model list."
+      }
+    }
+  ],
+  "metadata": {
+    "created_at": "2025-01-18",
+    "updated_at": "2026-05-18",
+    "status": "active",
+    "recommended": true,
+    "popularity_score": 95
+  }
+}

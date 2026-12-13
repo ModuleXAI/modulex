@@ -1,0 +1,13 @@
+ModuleX Community web client
+
+This directory adapts the original ModuleX web application. It retains the
+Apache License, Version 2.0 and the copyright notice in web/LICENSE.
+
+The community changes include local sign-in and invitations, same-origin
+routing, bundled fonts, editor and icons, self-hosted settings, offline
+project authentication, workspace limits, privacy controls, and removal of
+commercial services. Modified program files carry a short change notice.
+The package manifest, styles and generated dependency lock also changed.
+
+The separately identified assets and dependencies keep their own terms.
+See the repository's THIRD_PARTY.md before distributing a copy.

@@ -1,0 +1,864 @@
+{
+  "_comment": "AUTO-GENERATED read-action allowlist for execute_integration_tool gating. Actions here auto-execute; everything else requires user approval (default-deny). Regenerate via py/scripts/gen_read_allowlist.py on every modulex-integrations bump and REVIEW THE DIFF. Never hand-add a mutating action.",
+  "_generated_from": "modulex-integrations catalog (load_all_tool_schemas)",
+  "allow": {
+    "ahrefs": [
+      "get_backlinks",
+      "get_backlinks_one_per_domain",
+      "get_referring_domains"
+    ],
+    "airtable": [
+      "get_record",
+      "list_bases",
+      "list_records",
+      "list_tables"
+    ],
+    "algolia": [
+      "browse_records",
+      "list_index_name_options"
+    ],
+    "amazon_alexa": [
+      "get_simulation_results"
+    ],
+    "amazon_selling_partner": [
+      "check_fba_inventory_levels",
+      "fetch_orders_by_date_range",
+      "get_order_details",
+      "list_inbound_shipments",
+      "list_marketplace_id_options",
+      "retrieve_sales_performance_reports"
+    ],
+    "apify": [
+      "get_kvs_record"
+    ],
+    "apollo_io": [
+      "get_api_usage",
+      "list_account_stages",
+      "list_contact_stages",
+      "list_deal_stages",
+      "list_deals",
+      "list_users",
+      "search_accounts",
+      "search_contacts",
+      "search_sequences",
+      "search_tasks",
+      "view_account",
+      "view_contact",
+      "view_deal"
+    ],
+    "aws": [
+      "list_region_options"
+    ],
+    "azure_storage": [
+      "list_containers"
+    ],
+    "browser_use": [
+      "get_account_billing",
+      "get_browser_session",
+      "get_profile",
+      "get_session",
+      "get_workspace",
+      "get_workspace_size",
+      "list_browser_sessions",
+      "list_profiles",
+      "list_session_messages",
+      "list_sessions",
+      "list_workspace_files",
+      "list_workspaces"
+    ],
+    "browserbase": [
+      "list_projects"
+    ],
+    "cal_com": [
+      "get_all_bookings",
+      "get_bookable_slots",
+      "get_booking",
+      "list_event_type_id_options"
+    ],
+    "calendly": [
+      "get_current_user",
+      "get_event",
+      "list_event_types",
+      "list_events",
+      "list_groups",
+      "list_organization_members",
+      "list_webhook_subscriptions"
+    ],
+    "canva": [
+      "list_designs"
+    ],
+    "canvas": [
+      "list_accounts",
+      "list_courses",
+      "search_course_content"
+    ],
+    "clickup": [
+      "get_folder",
+      "get_folders",
+      "get_list",
+      "get_lists",
+      "get_space",
+      "get_space_tags",
+      "get_spaces",
+      "get_task",
+      "get_task_comments",
+      "get_tasks",
+      "get_team_members",
+      "get_teams",
+      "search_tasks"
+    ],
+    "cloudflare": [
+      "list_account_members",
+      "list_accounts",
+      "list_firewall_rules",
+      "list_monitors",
+      "list_pools",
+      "list_waf_lists",
+      "list_zones"
+    ],
+    "cogmento": [
+      "list_user_ids_options"
+    ],
+    "coinbase": [
+      "get_account",
+      "get_accounts",
+      "get_exchange_rates",
+      "get_spot_price",
+      "get_transactions"
+    ],
+    "coinmarketcap": [
+      "get_cryptocurrency_metadata"
+    ],
+    "convertapi": [
+      "get_supported_formats"
+    ],
+    "crunchbase": [
+      "get_organization",
+      "search_organizations"
+    ],
+    "databricks": [
+      "get_endpoint",
+      "get_job",
+      "get_job_permissions",
+      "get_run",
+      "get_sql_warehouse",
+      "get_sql_warehouse_config",
+      "get_sql_warehouse_permissions",
+      "get_vector_search_index",
+      "list_endpoints",
+      "list_jobs",
+      "list_runs",
+      "list_sql_warehouses",
+      "list_vector_search_indexes",
+      "query_vector_search_index"
+    ],
+    "datadog": [
+      "get_account_info",
+      "get_metric_data",
+      "search_dashboards",
+      "search_events",
+      "search_hosts",
+      "search_incidents",
+      "search_logs",
+      "search_metrics",
+      "search_monitors",
+      "search_services"
+    ],
+    "docusign": [
+      "get_envelope",
+      "list_documents",
+      "list_envelopes",
+      "list_recipients"
+    ],
+    "dropbox": [
+      "list_file_folders_in_a_folder",
+      "list_file_revisions",
+      "search_files_folders"
+    ],
+    "elevenlabs": [
+      "check_subscription",
+      "get_agent",
+      "get_conversation",
+      "get_voice",
+      "list_agents",
+      "list_conversations",
+      "list_models",
+      "search_voices"
+    ],
+    "etsy": [
+      "get_listing",
+      "get_listing_inventory"
+    ],
+    "exa": [
+      "answer",
+      "find_similar",
+      "get_contents",
+      "search"
+    ],
+    "fal_ai": [
+      "get_request_response",
+      "get_request_status"
+    ],
+    "fellow": [
+      "get_note_by_id"
+    ],
+    "figma": [
+      "list_comments"
+    ],
+    "firecrawl": [
+      "check_crawl_status",
+      "search"
+    ],
+    "freshdesk": [
+      "get_agent",
+      "get_canned_response",
+      "get_contact",
+      "get_folder_canned_responses",
+      "get_solution_article",
+      "get_ticket",
+      "list_agents",
+      "list_all_folders",
+      "list_all_tickets",
+      "list_category_folders",
+      "list_companies",
+      "list_email_configs",
+      "list_folder_articles",
+      "list_folder_canned_responses",
+      "list_roles",
+      "list_solution_categories",
+      "list_ticket_conversations",
+      "list_ticket_fields",
+      "search_solution_article"
+    ],
+    "github": [
+      "get_file_content",
+      "get_issue",
+      "get_pull_request",
+      "get_repository",
+      "list_issues",
+      "list_pull_requests",
+      "list_repositories",
+      "search_code"
+    ],
+    "gitlab": [
+      "get_issue",
+      "get_repo_branch",
+      "list_commits",
+      "list_groups",
+      "list_project_members",
+      "list_repo_branches",
+      "search_issues"
+    ],
+    "gmail": [
+      "list_labels",
+      "list_messages",
+      "read_message",
+      "search_messages"
+    ],
+    "godaddy": [
+      "check_domain_availability",
+      "list_domains",
+      "list_tlds_options"
+    ],
+    "gong": [
+      "get_extensive_data",
+      "list_calls",
+      "list_workspace_id_options",
+      "retrieve_transcripts_of_calls"
+    ],
+    "google_ad_manager": [
+      "list_network_options"
+    ],
+    "google_ads": [
+      "list_account_id_options"
+    ],
+    "google_analytics": [
+      "list_account_options",
+      "list_property_options"
+    ],
+    "google_appsheet": [
+      "get_rows"
+    ],
+    "google_calendar": [
+      "get_calendar",
+      "get_current_user",
+      "get_date_time",
+      "get_event",
+      "list_calendars",
+      "list_color_id_options",
+      "list_event_instances",
+      "list_events",
+      "query_free_busy_calendars"
+    ],
+    "google_cloud": [
+      "get_bucket",
+      "get_object",
+      "list_buckets",
+      "search_objects"
+    ],
+    "google_contacts": [
+      "get_contact",
+      "list_contacts",
+      "list_directory_contacts"
+    ],
+    "google_docs": [
+      "find_document",
+      "get_document",
+      "get_tab_content"
+    ],
+    "google_drive": [
+      "get_file_metadata",
+      "list_folder",
+      "read_file",
+      "read_google_doc",
+      "read_google_sheet",
+      "read_google_slides",
+      "search_files"
+    ],
+    "google_forms": [
+      "get_form",
+      "get_form_response",
+      "list_form_responses"
+    ],
+    "google_maps_platform": [
+      "get_place_details",
+      "search_places"
+    ],
+    "google_meet": [
+      "list_color_id_options"
+    ],
+    "google_my_business": [
+      "get_reviews_multiple_locations",
+      "get_specific_review",
+      "list_all_reviews",
+      "list_posts"
+    ],
+    "google_search_console": [
+      "retrieve_site_performance_data"
+    ],
+    "google_sheets": [
+      "find_rows",
+      "get_spreadsheet_info",
+      "get_values_in_range",
+      "list_spreadsheets",
+      "list_worksheets",
+      "read_rows"
+    ],
+    "google_slides": [
+      "find_presentation"
+    ],
+    "google_tag_manager": [
+      "get_tag",
+      "get_tags",
+      "list_account_id_options"
+    ],
+    "google_tasks": [
+      "list_task_lists",
+      "list_tasks"
+    ],
+    "google_workspace": [
+      "list_activities_by_admin",
+      "list_activities_by_event_and_admin",
+      "list_activities_by_event_name",
+      "list_all_activities"
+    ],
+    "hackernews": [
+      "get_ask_stories",
+      "get_best_stories",
+      "get_item",
+      "get_job_stories",
+      "get_new_stories",
+      "get_show_stories",
+      "get_top_stories",
+      "get_user",
+      "search_comments",
+      "search_stories"
+    ],
+    "help_scout": [
+      "get_conversation_details",
+      "get_conversation_threads",
+      "get_tag_by_id",
+      "list_tags"
+    ],
+    "heroku": [
+      "list_apps"
+    ],
+    "heygen": [
+      "list_custom_events_options",
+      "list_voice_id_options",
+      "retrieve_video_link"
+    ],
+    "hootsuite": [
+      "get_media_upload_status",
+      "list_social_profiles"
+    ],
+    "hubspot": [
+      "get_company_activity",
+      "get_company_by_id",
+      "get_contact_by_id",
+      "get_deal_by_id",
+      "get_property",
+      "get_recent_companies",
+      "get_recent_contacts",
+      "get_recent_deals",
+      "get_recent_tickets",
+      "get_ticket_by_id",
+      "list_properties",
+      "search_companies",
+      "search_contacts",
+      "search_deals",
+      "search_tickets"
+    ],
+    "hunter": [
+      "get_lead",
+      "get_leads_list",
+      "list_leads",
+      "list_leads_lists"
+    ],
+    "instacart": [
+      "get_nearby_retailers"
+    ],
+    "instructure_canvas": [
+      "list_accounts",
+      "list_courses",
+      "search_course_content"
+    ],
+    "intercom": [
+      "get_contact",
+      "get_conversation",
+      "list_admins",
+      "list_conversations",
+      "list_tags",
+      "search_contacts",
+      "search_conversations"
+    ],
+    "jina_ai": [
+      "deep_search",
+      "read_webpage",
+      "web_search"
+    ],
+    "jira": [
+      "check_issues_against_jql",
+      "count_issues_using_jql",
+      "get_all_projects",
+      "get_board",
+      "get_cloud_id",
+      "get_current_user",
+      "get_issue",
+      "get_issue_picker_suggestions",
+      "get_issue_types",
+      "get_sprint",
+      "get_task",
+      "get_transitions",
+      "get_user",
+      "get_users",
+      "list_board_issues",
+      "list_boards",
+      "list_epic_issues",
+      "list_epics",
+      "list_issue_comments",
+      "list_labels_options",
+      "list_sprint_issues",
+      "list_sprints",
+      "search_issues_with_jql",
+      "search_issues_with_jql_post"
+    ],
+    "klaviyo": [
+      "get_list",
+      "get_lists",
+      "get_profiles"
+    ],
+    "lemon_squeezy": [
+      "list_customers",
+      "list_orders",
+      "list_products",
+      "list_stores",
+      "list_subscriptions",
+      "retrieve_customer",
+      "retrieve_order",
+      "retrieve_product",
+      "retrieve_store",
+      "retrieve_subscription"
+    ],
+    "linear": [
+      "get_issue",
+      "get_teams",
+      "list_projects",
+      "search_issues"
+    ],
+    "linkedin": [
+      "fetch_ad_account",
+      "get_current_member_profile",
+      "get_member_profile",
+      "get_multiple_member_profiles",
+      "get_org_member_access",
+      "get_organization_access_control",
+      "get_organization_administrators",
+      "get_profile_picture_fields",
+      "retrieve_comments_on_comments",
+      "search_organization"
+    ],
+    "livestorm": [
+      "get_event",
+      "list_attendees_from_event",
+      "list_events",
+      "list_sessions"
+    ],
+    "luma": [
+      "get_event",
+      "get_guest",
+      "get_guests",
+      "list_events",
+      "list_ticket_types"
+    ],
+    "mailchimp": [
+      "get_campaign",
+      "get_campaign_report",
+      "get_campaigns",
+      "get_list",
+      "get_list_members",
+      "get_lists",
+      "get_member_tags",
+      "get_segments",
+      "get_subscriber"
+    ],
+    "mailgun": [
+      "list_domains",
+      "list_mailinglist_members",
+      "retrieve_mailinglist_member"
+    ],
+    "microsoft_bookings": [
+      "list_appointments",
+      "list_businesses",
+      "list_services",
+      "list_staff_members"
+    ],
+    "microsoft_dynamics_365_sales": [
+      "find_contact",
+      "get_account",
+      "list_accounts",
+      "list_appointment_categories",
+      "list_appointment_category_options",
+      "list_appointments",
+      "list_solution_id_options",
+      "search_accounts"
+    ],
+    "microsoft_entra_id": [
+      "get_manager",
+      "get_ms365_groups",
+      "get_organization_groups",
+      "get_organization_users",
+      "get_profile",
+      "search_groups"
+    ],
+    "microsoft_excel": [
+      "find_row",
+      "get_columns",
+      "get_spreadsheet",
+      "get_table_rows",
+      "list_folder_id_options"
+    ],
+    "microsoft_onedrive": [
+      "find_file_by_name",
+      "get_excel_table",
+      "get_file_by_id",
+      "list_files_in_folder",
+      "list_my_drives",
+      "search_files"
+    ],
+    "microsoft_outlook": [
+      "find_contacts",
+      "find_email",
+      "get_current_user",
+      "get_message",
+      "list_contacts",
+      "list_folders",
+      "list_important_mail",
+      "list_labels"
+    ],
+    "microsoft_power_bi": [
+      "get_refresh_history",
+      "get_reports_by_id",
+      "list_dashboards",
+      "list_datasets",
+      "list_reports",
+      "list_workspaces"
+    ],
+    "microsoft_sql_server": [
+      "list_table_options"
+    ],
+    "microsoft_teams": [
+      "get_chat_message",
+      "get_current_user",
+      "list_channel_messages",
+      "list_channels",
+      "list_chats",
+      "list_messages_in_chat",
+      "list_shifts",
+      "list_teams",
+      "search_messages"
+    ],
+    "mintlify": [
+      "search_documentation"
+    ],
+    "monday": [
+      "get_board_items_page",
+      "get_column_values",
+      "get_items_by_column_value",
+      "list_boards",
+      "list_workspaces"
+    ],
+    "motion": [
+      "get_task"
+    ],
+    "mysql": [
+      "describe_table",
+      "find_row",
+      "list_tables"
+    ],
+    "nasdaq": [
+      "get_balance_sheet",
+      "get_cash_flow",
+      "get_company_stats",
+      "get_fundamental_details",
+      "get_fundamental_summary",
+      "get_reference_data",
+      "list_available_fields"
+    ],
+    "netlify": [
+      "get_site",
+      "list_files"
+    ],
+    "notion": [
+      "get_block",
+      "get_block_children",
+      "get_bot_user",
+      "get_comments",
+      "get_database",
+      "get_page",
+      "get_user",
+      "list_users",
+      "query_database",
+      "search"
+    ],
+    "npm": [
+      "get_package_dependencies",
+      "get_package_info",
+      "get_package_versions",
+      "get_popular_packages",
+      "search_packages"
+    ],
+    "okta": [
+      "get_user",
+      "list_type_id_options"
+    ],
+    "pagerduty": [
+      "find_oncall_user"
+    ],
+    "pinterest": [
+      "get_board_sections",
+      "list_boards",
+      "list_pins"
+    ],
+    "pipedrive": [
+      "get_all_leads",
+      "get_deal",
+      "get_lead_by_id",
+      "get_person_details",
+      "list_deals",
+      "list_lead_label_ids_options",
+      "list_organization_label_ids_options",
+      "list_person_label_ids_options",
+      "list_user_id_options",
+      "search_leads",
+      "search_notes",
+      "search_persons"
+    ],
+    "postgresql": [
+      "describe_table",
+      "find_row",
+      "list_schemas",
+      "list_tables"
+    ],
+    "posthog": [
+      "find_group",
+      "get_action",
+      "get_actions",
+      "get_alert",
+      "get_alerts",
+      "get_annotation",
+      "get_annotations",
+      "get_cohort",
+      "get_cohort_persons",
+      "get_cohorts",
+      "get_dashboard",
+      "get_dashboards",
+      "get_early_access_feature",
+      "get_early_access_features",
+      "get_error_tracking_issue",
+      "get_event_definitions",
+      "get_experiment",
+      "get_experiment_results",
+      "get_experiments",
+      "get_feature_flag",
+      "get_feature_flags",
+      "get_group_types",
+      "get_groups",
+      "get_insight",
+      "get_insights",
+      "get_organizations",
+      "get_person",
+      "get_persons",
+      "get_projects",
+      "get_property_definitions",
+      "get_session_recording",
+      "get_session_recordings",
+      "get_survey",
+      "get_surveys",
+      "list_error_tracking_issues"
+    ],
+    "postman": [
+      "list_workspace_id_options"
+    ],
+    "product_hunt": [
+      "list_topic_options"
+    ],
+    "reflect": [
+      "get_user",
+      "list_graph_id_options",
+      "list_links"
+    ],
+    "salesforce": [
+      "describe_object",
+      "get_record",
+      "list_objects"
+    ],
+    "scrape_do": [
+      "get_usage_stats"
+    ],
+    "sendgrid": [
+      "get_all_bounces",
+      "get_contact_lists",
+      "list_blocks",
+      "list_global_suppressions",
+      "search_contacts"
+    ],
+    "sentry": [
+      "list_issue_events",
+      "list_project_events",
+      "list_project_issues"
+    ],
+    "servicenow": [
+      "get_table_record",
+      "get_table_records"
+    ],
+    "shopify": [
+      "get_articles",
+      "get_customer",
+      "get_customers",
+      "get_draft_order",
+      "get_draft_orders",
+      "get_fulfillment",
+      "get_fulfillment_order",
+      "get_fulfillment_orders",
+      "get_metafields",
+      "get_metaobjects",
+      "get_pages",
+      "search_custom_collection_by_name",
+      "search_orders",
+      "search_product_variant",
+      "search_products"
+    ],
+    "short_io": [
+      "get_domain_statistics",
+      "get_link_info",
+      "list_domains",
+      "list_links"
+    ],
+    "slack": [
+      "get_channel_history",
+      "get_thread_replies",
+      "get_user_profile",
+      "get_users",
+      "list_channels"
+    ],
+    "snowflake": [
+      "describe_table",
+      "get_table_sample",
+      "list_databases",
+      "list_schemas",
+      "list_tables",
+      "list_warehouses"
+    ],
+    "square": [
+      "list_event_types_options",
+      "list_location_options"
+    ],
+    "supabase": [
+      "count_rows"
+    ],
+    "tavily": [
+      "answer_search",
+      "news_search",
+      "web_search"
+    ],
+    "telegram": [
+      "get_chat",
+      "get_chat_administrators",
+      "get_chat_member_count",
+      "get_me"
+    ],
+    "tinyurl": [
+      "retrieve_link_analytics"
+    ],
+    "twilio": [
+      "get_call",
+      "get_message",
+      "get_transcripts",
+      "list_calls",
+      "list_message_media",
+      "list_messages",
+      "list_phone_numbers",
+      "list_transcripts"
+    ],
+    "typeform": [
+      "get_form",
+      "list_forms",
+      "list_images",
+      "list_responses",
+      "lookup_responses"
+    ],
+    "woocommerce": [
+      "get_customer",
+      "get_order",
+      "get_order_note",
+      "get_product",
+      "list_order_notes",
+      "list_orders",
+      "list_products",
+      "search_customers"
+    ],
+    "yelp": [
+      "get_business_details",
+      "list_business_reviews",
+      "search_businesses",
+      "search_businesses_by_phone_number"
+    ],
+    "zoom": [
+      "get_current_user",
+      "get_meeting_details",
+      "get_meeting_recordings",
+      "get_meeting_summary",
+      "get_meeting_transcript",
+      "get_webinar_details",
+      "list_all_recordings",
+      "list_call_recordings",
+      "list_channels",
+      "list_meetings",
+      "list_past_meeting_participants",
+      "list_past_webinar_qa",
+      "list_user_call_logs",
+      "list_webinar_participants_report"
+    ]
+  }
+}

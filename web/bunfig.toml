@@ -1,0 +1,4 @@
+[test]
+# Component tests need a DOM. Pure lib tests under lib/** ignore it entirely —
+# registering happy-dom is cheap and keeps one runner for both kinds.
+preload = ["./test-setup.ts"]

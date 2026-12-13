@@ -1,0 +1,2640 @@
+/* Modified for ModuleX Community. */
+@import 'tailwindcss';
+
+@plugin "@tailwindcss/typography";
+@plugin "tailwindcss-animate";
+
+@custom-variant dark (&:is(.dark *, .midnight *));
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  @media (width >= --theme(--breakpoint-sm)) {
+    max-width: none;
+  }
+  @media (width >= 1400px) {
+    max-width: 1400px;
+  }
+}
+
+@theme {
+  --grid-template-columns-13: repeat(13, minmax(0, 1fr));
+  --grid-template-columns-14: repeat(14, minmax(0, 1fr));
+  --grid-template-columns-15: repeat(15, minmax(0, 1fr));
+  --grid-template-columns-16: repeat(16, minmax(0, 1fr));
+
+  /* Colors live in the `@theme inline` block below (shadcn v4 pattern), so
+     utilities reference the runtime CSS vars directly for theme switching. */
+
+  /* Sharp composite type ladder (§4.3) wired onto the standard size
+     utilities: line-height and optical tracking exactly per spec; weight
+     stays a separate utility (the spec's -normal tokens inherit weight,
+     so `text-sm-medium` == `text-sm font-medium` here). text-2xs is the
+     badge/eyebrow micro tier (ruling #10). The spec's text-code (13/13)
+     is deliberately NOT a utility: tailwind-merge would misclassify
+     `text-code` as a color; inline-code metrics live in the prose CSS. */
+  --text-2xs: 10px;
+  --text-2xs--line-height: 12px;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-xs--letter-spacing: 0.04px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 26px;
+  --text-lg--letter-spacing: -0.04px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-xl--letter-spacing: -0.08px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+
+  /* Sharp radius scale (SHARP-THEME-SPEC.md §5) — px-valued. lg 12→10 and
+     xl 16→12 deliberately re-point every rounded-lg / rounded-xl call site. */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius: 10px;
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-collapse-down: collapse-down 0.1s ease-in-out;
+  --animate-collapse-up: collapse-up 0.1s ease-in-out;
+  --animate-slide-in-right: slide-in-right 0.2s var(--motion-ease-out);
+  --animate-slide-out-right: slide-out-right 0.15s var(--motion-ease-out);
+  --animate-slide-in-left: slide-in-left 0.2s var(--motion-ease-out);
+  --animate-slide-out-left: slide-out-left 0.15s var(--motion-ease-out);
+  --animate-slide-in-up: slide-in-up 0.25s var(--motion-ease-out);
+  --animate-slide-out-up: slide-out-up 0.2s var(--motion-ease-out);
+  --animate-fade-in: fade-in 0.2s ease-out;
+  --animate-fade-out: fade-out 0.15s ease-in;
+  --animate-fade-in-slow: fade-in 0.3s ease-out;
+  --animate-fade-out-slow: fade-out 0.25s ease-in;
+  --animate-scale-in: scale-in 0.2s var(--motion-ease-out);
+  --animate-scale-out: scale-out 0.15s var(--motion-ease-out);
+  --animate-shimmer: shimmer 1.2s linear infinite;
+  --animate-blink: blink 1s step-end infinite;
+  --animate-sparkle: sparkle 1.5s ease-in-out infinite;
+  --animate-shake: shake 0.4s ease-in-out;
+
+  /* Sharp default motion (spec §6.1): strong ease-out, 150ms. Every bare
+     transition-* utility picks these up. */
+  --default-transition-timing-function: cubic-bezier(0.6, 0.6, 0, 1);
+  --default-transition-duration: 150ms;
+  --transition-duration-fast: 150ms;
+
+  --font-sans:
+    var(--font-sans), Inter, SF Pro Text, -apple-system, BlinkMacSystemFont,
+    system-ui, sans-serif;
+  --font-mono:
+    var(--font-mono), JetBrains Mono, SF Mono, ui-monospace, monospace;
+  --font-emoji:
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji',
+    sans-serif;
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+  @keyframes collapse-down {
+    from {
+      height: 0;
+      opacity: 0;
+    }
+    to {
+      height: var(--radix-collapsible-content-height);
+      opacity: 1;
+    }
+  }
+  @keyframes collapse-up {
+    from {
+      height: var(--radix-collapsible-content-height);
+      opacity: 1;
+    }
+    to {
+      height: 0;
+      opacity: 0;
+    }
+  }
+  @keyframes slide-in-right {
+    from {
+      transform: translate3d(100%, 0, 0);
+      opacity: 0;
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+  }
+  @keyframes slide-out-right {
+    from {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+    to {
+      transform: translate3d(100%, 0, 0);
+      opacity: 0;
+    }
+  }
+  @keyframes slide-in-left {
+    from {
+      transform: translate3d(-100%, 0, 0);
+      opacity: 0;
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+  }
+  @keyframes slide-out-left {
+    from {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+    to {
+      transform: translate3d(-100%, 0, 0);
+      opacity: 0;
+    }
+  }
+  @keyframes slide-in-up {
+    from {
+      transform: translate3d(0, 20px, 0);
+      opacity: 0;
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+  }
+  @keyframes slide-out-up {
+    from {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+    to {
+      transform: translate3d(0, -20px, 0);
+      opacity: 0;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes scale-in {
+    from {
+      transform: scale3d(0.95, 0.95, 1);
+      opacity: 0;
+    }
+    to {
+      transform: scale3d(1, 1, 1);
+      opacity: 1;
+    }
+  }
+  @keyframes scale-out {
+    from {
+      transform: scale3d(1, 1, 1);
+      opacity: 1;
+    }
+    to {
+      transform: scale3d(0.95, 0.95, 1);
+      opacity: 0;
+    }
+  }
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+  @keyframes blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes sparkle {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+    50% {
+      opacity: 0.5;
+      transform: scale(1.2) rotate(180deg);
+    }
+  }
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(-4px);
+    }
+    75% {
+      transform: translateX(4px);
+    }
+  }
+}
+
+/* ========================================
+   THEME INLINE
+   Enable Tailwind to use CSS variables with oklch colors
+   ======================================== */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --ease-motion-out: var(--motion-ease-out);
+  /* Sharp fill ladder — numeric by STRENGTH (1 strongest) to avoid the
+     spec's inverted primary/tertiary naming trap (§2.2). Utilities:
+     bg-fill-1/2/3, border-fill-1/2/3, before:border-fill-2, ... */
+  --color-fill-1: var(--fill-1);
+  --color-fill-2: var(--fill-2);
+  --color-fill-3: var(--fill-3);
+  --color-on-accent: var(--text-on-accent);
+  /* Sharp shadow ladder + focus ring (themed via :root/.dark vars) */
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-focus: var(--shadow-focus);
+  --shadow-popover: var(--shadow-popover);
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility no-scrollbar {
+  /* Hide scrollbars but keep scroll functionality */
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+  &::-webkit-scrollbar {
+    display: none; /* Chrome, Safari */
+  }
+}
+
+@utility inside-border {
+  /* Sharp §3.6 — layout-free hairline for FLOATING surfaces and chips
+     (fields and dividers use a real border). Canonical use:
+     `relative … before:inside-border before:border-fill-2` — the host
+     must be positioned; portalled Radix content already is. */
+  @apply pointer-events-none absolute inset-0 rounded-[inherit] border transition-all;
+}
+
+@utility animate-fade-in {
+  animation: fade-in 0.4s ease-out forwards;
+}
+
+@utility scrollbar-thin {
+  /* Custom Scrollbar (thin) - Already defined above but duplicated for clarity */
+  scrollbar-width: thin;
+  scrollbar-color: var(--fill-1) transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--fill-1);
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: var(--text-tier-3);
+  }
+}
+
+@utility tool-card {
+  /* ========================================
+     TOOL CARD RESPONSIVE SYSTEM
+     Complete sizing, spacing, and typography scale for Browse Integrations
+     ======================================== */
+
+  /* Tool Card Base - Responsive card with size constraints */
+  @apply relative w-full flex flex-col;
+  min-width: 160px;
+  max-width: 220px;
+  min-height: 120px;
+}
+
+@utility tool-card-padding {
+  /* Tool Card Padding - Responsive internal spacing */
+  @apply p-3 sm:p-3.5 lg:p-4;
+}
+
+@utility tool-logo {
+  /* Base Tool Logo - Ensures consistent aspect ratio for all sizes */
+  @apply flex-shrink-0;
+  object-fit: contain;
+  object-position: center;
+}
+
+@utility tool-card-logo {
+  /* Tool Card Logo - Responsive sizing with consistent aspect ratio */
+  @apply flex-shrink-0;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  object-position: center;
+
+  @media (min-width: 768px) {
+    width: 24px;
+    height: 24px;
+  }
+
+  @media (min-width: 1920px) {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* Desktop widths - when sidebar is expanded (default desktop state) */
+
+  /* When sidebar is collapsed - more horizontal space available */
+  /* Use :has() to detect collapsed sidebar */
+
+  /* List View Logo - Fixed size on left */
+  .tool-card-list & {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@utility tool-card-title {
+  /* Tool Card Title - Responsive typography */
+  @apply font-medium text-xs text-foreground;
+  line-height: 1.3;
+
+  @media (min-width: 768px) {
+    @apply text-sm;
+  }
+}
+
+@utility tool-card-subtitle {
+  /* Tool Card Subtitle - Responsive typography */
+  @apply text-muted-foreground uppercase tracking-wide;
+  font-size: 0.625rem;
+  line-height: 1.3;
+
+  @media (min-width: 768px) {
+    @apply text-muted-foreground uppercase tracking-wide;
+    font-size: 0.625rem;
+    line-height: 1.3;
+  }
+}
+
+@utility tool-card-description {
+  /* Tool Card Description - Responsive typography */
+  @apply text-muted-foreground;
+  font-size: 0.625rem;
+  line-height: 1.4;
+
+  @media (min-width: 768px) {
+    font-size: 0.625rem;
+    line-height: 1.5;
+  }
+
+  @media (min-width: 1024px) {
+    font-size: 0.625rem;
+    line-height: 1.5;
+  }
+
+  /* List View Description - Show more text */
+  .tool-card-list & {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  @media (min-width: 768px) {
+    .tool-card-list & {
+      -webkit-line-clamp: 3;
+    }
+  }
+}
+
+@utility tool-card-badge {
+  /* Tool Card Badge - Compact sizing for consistent card heights */
+  @apply font-mono font-medium whitespace-nowrap rounded-sm;
+  font-size: 0.5rem;
+  padding: 0.25rem 0.4375rem;
+  line-height: 1.2;
+
+  @media (min-width: 768px) {
+    font-size: 0.625rem;
+    padding: 0.3125rem 0.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    font-size: 0.625rem;
+    padding: 0.3125rem 0.5625rem;
+  }
+}
+
+@utility tool-card-grid-container {
+  /* Tool Card Grid Container - Responsive with max columns */
+  margin-left: auto;
+  margin-right: auto;
+
+  @media (min-width: 1920px) {
+    max-width: calc(320px * 5 + 1.5rem * 4 + 3rem);
+  }
+}
+
+@utility tool-card-list-view {
+  /* ========================================
+     LIST VIEW LAYOUT (Portrait Orientation)
+     Horizontal card design for tall narrow windows
+     ======================================== */
+
+  /* List View Container - Single column, horizontal cards */
+  @apply flex flex-col gap-3;
+
+  @media (min-width: 768px) {
+    @apply gap-4;
+  }
+}
+
+@utility tool-card-list {
+  /* List View Card - Horizontal layout */
+  @apply flex flex-row items-start p-4;
+  gap: 1rem;
+  min-height: auto;
+
+  @media (min-width: 768px) {
+    gap: 1.25rem;
+    @apply p-5;
+  }
+
+  /* Desktop widths - when sidebar is expanded (default desktop state) */
+
+  /* When sidebar is collapsed - more horizontal space available */
+  /* Use :has() to detect collapsed sidebar */
+
+  /* List View Logo - Fixed size on left */
+  & .tool-card-logo {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* List View Description - Show more text */
+  & .tool-card-description {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  @media (min-width: 768px) {
+    & .tool-card-description {
+      -webkit-line-clamp: 3;
+    }
+  }
+}
+
+@utility table-cell-user {
+  /* ========================================
+     SIDEBAR-AWARE TABLE LAYOUTS
+     Responsive table column widths based on sidebar state
+     ======================================== */
+
+  /* Table cells adjust their max-width based on available space */
+  /* Base widths (mobile and default) */
+  @apply truncate;
+  max-width: 150px;
+  @media (min-width: 768px) {
+    max-width: 180px;
+  }
+}
+
+@utility table-cell-integration {
+  @apply truncate;
+  max-width: 120px;
+  @media (min-width: 768px) {
+    max-width: 120px;
+  }
+}
+
+@utility table-cell-action {
+  @apply truncate;
+  max-width: 130px;
+  @media (min-width: 768px) {
+    max-width: 140px;
+  }
+}
+
+@utility table-cell-model {
+  @apply truncate;
+  max-width: 130px;
+  @media (min-width: 768px) {
+    max-width: 140px;
+  }
+}
+
+@utility table-cell-provider {
+  @apply truncate;
+  max-width: 90px;
+  @media (min-width: 768px) {
+    max-width: 100px;
+  }
+}
+
+@utility table-cell-credential {
+  @apply truncate;
+  max-width: 110px;
+  @media (min-width: 768px) {
+    max-width: 120px;
+  }
+}
+
+@utility table-cell-service {
+  @apply truncate;
+  max-width: 100px;
+  @media (min-width: 768px) {
+    max-width: 120px;
+  }
+}
+
+@utility table-cell-auth {
+  @apply truncate;
+  max-width: 90px;
+  @media (min-width: 768px) {
+    max-width: 100px;
+  }
+}
+
+@utility table-cell-datetime {
+  @apply truncate;
+  max-width: 160px;
+  @media (min-width: 768px) {
+    max-width: 180px;
+  }
+}
+
+@utility table-cell-category {
+  @apply truncate;
+  max-width: 90px;
+  @media (min-width: 768px) {
+    max-width: 100px;
+  }
+}
+
+@utility table-cell-operation {
+  @apply truncate;
+  max-width: 110px;
+  @media (min-width: 768px) {
+    max-width: 120px;
+  }
+}
+
+@utility table-cell-actor {
+  @apply truncate;
+  max-width: 140px;
+  @media (min-width: 768px) {
+    max-width: 150px;
+  }
+}
+
+@utility table-cell-message {
+  @apply truncate;
+  max-width: 180px;
+  @media (min-width: 768px) {
+    max-width: 200px;
+  }
+}
+
+@utility table-cell-tokens {
+  max-width: 80px;
+  @media (min-width: 768px) {
+    max-width: 90px;
+  }
+}
+
+@utility table-cell-cost {
+  max-width: 90px;
+  @media (min-width: 768px) {
+    max-width: 100px;
+  }
+}
+
+@utility tool-card-list-content {
+  /* List View Content - Flexible width on right */
+  @apply flex-1 min-w-0 flex flex-col gap-2;
+}
+
+@utility tool-detail-container {
+  /* Desktop - sidebar collapsed (icon only, 3rem width) */
+  /* Content starts at 3rem + 3.5rem padding = 6.5rem approximately */
+
+  /* Tablet - sidebar expanded (16rem) */
+
+  /* Desktop (>1024px) - sidebar expanded (17.5rem / 280px) */
+
+  /* ========================================
+     DETAIL PAGE LAYOUT
+     Centered content with responsive max-width
+     ======================================== */
+
+  /* Detail Container - Full width (left-aligned) */
+  width: 100%;
+  padding: 1rem;
+
+  @media (min-width: 768px) {
+    padding: 1.25rem;
+  }
+
+  @media (min-width: 1024px) {
+    padding: 1.5rem;
+  }
+}
+
+@utility tool-detail-header {
+  /* Detail Header - Responsive spacing and sizing */
+  @apply flex items-start mb-6;
+  gap: 0.75rem;
+
+  @media (min-width: 768px) {
+    gap: 1rem;
+    @apply mb-8;
+  }
+
+  @media (min-width: 1024px) {
+    gap: 1.25rem;
+    @apply mb-10;
+  }
+}
+
+@utility tool-detail-logo {
+  /* Detail Logo - Larger for prominence with consistent aspect ratio */
+  @apply flex-shrink-0;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  object-position: center;
+
+  @media (min-width: 768px) {
+    width: 32px;
+    height: 32px;
+  }
+
+  @media (min-width: 1024px) {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@utility tool-detail-actions {
+  /* Detail Actions List - Responsive stacking */
+  @apply flex flex-col gap-2;
+
+  @media (min-width: 768px) {
+    @apply gap-2.5;
+  }
+
+  @media (min-width: 1024px) {
+    @apply gap-3;
+  }
+}
+
+@utility tool-detail-action-item {
+  /* Detail Action Item - Compact on mobile, generous on desktop */
+  @apply grid gap-2 p-3;
+  grid-template-columns: 1fr;
+
+  @media (min-width: 640px) {
+    grid-template-columns: 200px 1fr;
+    @apply gap-4 p-4;
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 220px 1fr;
+    gap: 1.25rem;
+    @apply p-5;
+  }
+}
+
+@utility node-inspector-density {
+  /* ========================================
+     NODE INSPECTOR (WORKFLOW PEEK) DENSITY
+     Normalize typography + spacing for narrow side panel
+     Scope: .node-inspector-density (used in components/node-inspector.tsx)
+     ======================================== */
+  font-size: 14px;
+  line-height: 1.5;
+
+  /* Labels: smaller; font inherits sans from body */
+  & label {
+    font-size: 11px;
+    line-height: 1.25;
+    font-weight: 500;
+  }
+
+  /* Figma config-tab field labels: Inter Medium 14/21 foreground. Param-KEY
+     labels keep their ratified mono-muted style — excluded via
+     :not(.font-mono). !important beats the utility-layer
+     text-muted-foreground/text-[11px] on individual labels. */
+  & label:not(.font-mono) {
+    font-size: 14px !important;
+    line-height: 1.5;
+    font-weight: 500 !important;
+    color: var(--foreground) !important;
+  }
+
+  /* Help text + captions */
+  & p {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  /* Inputs / selects / textareas should match base size. Reference/mono
+     fields keep their ratified mono-11px content typography — the mention
+     highlight overlay mirrors the input's metrics, so :not(.font-mono)
+     leaves them governed by their own explicit classes. */
+  & input:not(.font-mono) {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  & textarea:not(.font-mono) {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  & select {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Card typography defaults are too large for this panel */
+  & .text-2xl {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+
+  /* Reduce heavy Card paddings (CardHeader/CardContent use p-6) */
+  & .p-6 {
+    padding: 12px !important;
+  }
+  & .pt-0 {
+    padding-top: 0 !important;
+  }
+
+  /* Sampled field chrome (llm_node_config_tab_light): visible hairline
+     borders and a 10px radius on the panel's form controls. !important
+     mirrors the existing overrides above — utility-layer order vs the
+     primitives' own border classes is not guaranteed. `.ref-drag-over` is
+     ReferenceField's drop-target marker: its border-primary/60 affordance
+     must win, so the border-color override skips it (radius still applies). */
+  & input:not([type="checkbox"]):not([type="radio"]),
+  & textarea,
+  & button[role="combobox"] {
+    border-radius: 10px !important;
+  }
+  & input:not([type="checkbox"]):not([type="radio"]):not(.ref-drag-over),
+  & textarea:not(.ref-drag-over),
+  & button[role="combobox"] {
+    border-color: var(--field-border) !important;
+  }
+  & input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+  & textarea:focus-visible,
+  & button[role="combobox"]:focus-visible,
+  & button[role="combobox"][data-state="open"] {
+    border-color: var(--border-strong) !important;
+  }
+}
+
+@utility text-2xl {
+  /* Card typography defaults are too large for this panel */
+  .node-inspector-density & {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+}
+
+@utility p-6 {
+  /* Reduce heavy Card paddings (CardHeader/CardContent use p-6) */
+  .node-inspector-density & {
+    padding: 12px !important;
+  }
+}
+
+@utility pt-0 {
+  .node-inspector-density & {
+    padding-top: 0 !important;
+  }
+}
+
+/* Fonts loaded via @fontsource imports in app/layout.tsx
+   - Inter (300, 400, 500, 600, 700)
+   - JetBrains Mono (400, 500, 700)
+   Tokens defined below in :root. */
+
+@layer base {
+  :root {
+    /* ========================================
+       BASE COLORS - Light Theme (Neutral OKLCH)
+       Clean light theme with neutral colors - matches shadcn defaults
+       Note: No alpha values (/ 100%) to allow Tailwind opacity modifiers
+       ======================================== */
+       /* Typography tokens (theme-agnostic) */
+       --font-sans: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+       --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+
+       --fw-light:    300;
+       --fw-regular:  400;
+       --fw-medium:   500;
+       --fw-semibold: 600;
+       --fw-bold:     700;
+
+       /* ────────────────────────────────────────────────────────────
+          SHARP FOUNDATION (SHARP-THEME-SPEC.md §2, §7.1)
+          Radius scale lives in @theme only (px-valued Sharp scale).
+          Fills and text tiers are alpha ink that inverts per theme
+          (§1.3) — the same component classes serve both themes with
+          no dark: forks. The hue palette is theme-invariant.
+          ──────────────────────────────────────────────────────────── */
+       --fill-1: oklch(0% 0 0 / 0.08);  /* strongest — focus/active rung */
+       --fill-2: oklch(0% 0 0 / 0.04);  /* hover rung + dividers/hairlines */
+       --fill-3: oklch(0% 0 0 / 0.02);  /* rest rung + field bg/border */
+       --text-tier-1: oklch(0% 0 0 / 0.85);
+       --text-tier-2: oklch(0% 0 0 / 0.6);
+       --text-tier-3: oklch(0% 0 0 / 0.4);  /* placeholders/disabled/focus-border only (AA) */
+       --text-on-accent: oklch(100% 0 0 / 0.85);  /* theme-invariant */
+
+       /* 15-hue constant-lightness palette (§2.5). OKLCH kept: 5 hues sit
+          outside sRGB and their hex would be a lossy clipped stand-in. */
+       --hue-lime: oklch(66% 0.18 132);
+       --hue-green: oklch(62% 0.2 152);
+       --hue-emerald: oklch(64% 0.14 180);
+       --hue-cyan: oklch(64% 0.14 216);
+       --hue-sky: oklch(64% 0.18 248);
+       --hue-blue: oklch(58% 0.2 262);
+       --hue-indigo: oklch(58% 0.2 278);
+       --hue-violet: oklch(58% 0.22 292);
+       --hue-purple: oklch(62% 0.22 308);
+       --hue-fuchsia: oklch(64% 0.26 332);
+       --hue-pink: oklch(64% 0.22 360);
+       --hue-red: oklch(64% 0.22 28);
+       --hue-orange: oklch(70% 0.18 48);
+       --hue-amber: oklch(76% 0.18 78);
+       --hue-gray: oklch(56% 0.04 286);
+
+       /* Surface tiers (Sharp §2.1): opaque, hue 280, monotonic lightness
+          toward the viewer in BOTH themes — page → card → modal → floating.
+          These are surfaces only; interactive hover/active states ride the
+          --fill-* ladder, never a tier swap. */
+       --bg-app:      oklch(93% 0.004 280);  /* tier 1 — page + shell   ≈#E7E8EA */
+       --bg-surface:  oklch(96% 0.003 280);  /* tier 2 — in-flow cards  ≈#F1F1F4 */
+       --bg-elevated: oklch(98% 0.002 280);  /* tier 3 — modal          ≈#F8F8FA */
+       --bg-overlay:  oklch(99% 0.001 280);  /* tier 4 — floating       ≈#FBFCFC */
+       --dialog-surface: var(--bg-elevated);
+       --dialog-scrim: var(--fill-2);
+       --dialog-border: var(--fill-2);
+
+       --background: var(--bg-app);
+       --foreground: var(--text-tier-1);
+       --card: var(--bg-surface);
+       --card-foreground: var(--text-tier-1);
+       --popover: var(--bg-overlay);
+       --popover-foreground: var(--text-tier-1);
+       --primary: var(--hue-blue);              /* Sharp accent — light + Midnight; default dark overrides to indigo */
+       --primary-foreground: var(--text-on-accent);
+       --secondary: var(--fill-2);              /* Sharp "soft" rest rung */
+       --secondary-foreground: var(--text-tier-2);
+       --muted: var(--fill-2);
+       --muted-foreground: var(--text-tier-2);
+       --accent: var(--fill-2);                 /* ghost-hover rung */
+       --accent-foreground: var(--text-tier-1);
+       --destructive: var(--hue-red);           /* interaction red — same in dark */
+       --destructive-foreground: var(--text-on-accent);
+       --border: var(--fill-2);                 /* dividers */
+       --input: var(--fill-3);                  /* field rest border/bg */
+       --ring: var(--hue-gray);                 /* focus-ring outer layer (§2.6) */
+       --chart-1: var(--hue-blue);
+       --chart-2: var(--hue-emerald);
+       --chart-3: var(--hue-amber);
+       --chart-4: var(--hue-violet);
+       --chart-5: var(--hue-pink);
+
+       /* Spec aliases — Sharp text tiers (§2.3). tier-3 is reserved for
+          placeholder/disabled/focus-border roles; caption/helper prose
+          rides tier-2 (0.4 ink fails AA for body text). */
+       --text-primary:        var(--text-tier-1);
+       --text-secondary:      var(--text-tier-2);
+       --text-muted:          var(--text-tier-3);
+       --text-disabled:       var(--text-tier-3);
+
+       --accent-primary:      var(--primary);
+       --accent-primary-text: var(--text-on-accent);
+       /* Sharp filled buttons are static (§5.1, approved ruling #9) — the
+          hover/active aliases pin to the accent until consumers are swept,
+          then get removed. */
+       --accent-hover:        var(--primary);
+       --accent-active:       var(--primary);
+
+       /* Border ladder (§3.2): rest fill-3 → hover fill-2 → focus tier-3.
+          The rest→focus jump is 0.02 → 0.4 ink — the deliberate 10× step. */
+       --border-subtle:  var(--fill-3);
+       --border-default: var(--fill-2);
+       --border-strong:  var(--text-tier-3);
+
+       --focus-ring-color:         var(--ring);
+       --focus-ring-color-inverse: var(--foreground);
+
+       /* ────────────────────────────────────────────────────────────
+          USER_FOOTER_SPEC §11 tokens (light theme baseline)
+          Used by: user-profile-footer, account popover, Dialog primitive,
+          ProfileDialog, AccountSettingsDialog, BillingDialog, HelpDialog.
+          The dark theme overrides the surfaces / borders / shadows below
+          to match the spec's source-of-truth hex values exactly.
+          ──────────────────────────────────────────────────────────── */
+
+       /* Typography scale used by footer + dialogs */
+       --fs-eyebrow:    11px;
+       --lh-eyebrow:    16px;
+       --fs-caption:    12px;
+       --lh-caption:    16px;
+       --fs-body-sm:    13px;
+       --lh-body-sm:    18px;
+       --fs-body-md:    14px;
+       --lh-body-md:    20px;
+       --fs-heading-sm: 16px;
+       --lh-heading-sm: 24px;
+
+       /* Hairline separator kept for the Clerk auth appearance config */
+       --border-separator:    rgba(0, 0, 0, 0.06);
+
+       /* Shadows — Sharp ladder (§2.6): fixed geometry, dark doubles alpha */
+       --shadow-xs:      0px 0px 8px -2px oklch(0% 0 0 / 0.04);
+       --shadow-sm:      0px 2px 16px -2px oklch(0% 0 0 / 0.12);
+       --shadow-md:      0px 8px 32px -2px oklch(0% 0 0 / 0.16);
+       --shadow-lg:      0px 16px 48px -2px oklch(0% 0 0 / 0.24);
+       --shadow-popover: var(--shadow-md);
+       /* Two-layer focus ring (§3.3): inner 1px = page-colour spacer, outer
+          2px = Sharp gray via --ring. Self-themes; no dark override needed. */
+       --shadow-focus:   0px 0px 0px 1px var(--background), 0px 0px 0px 2px var(--ring);
+
+       /* Motion — Sharp default curve (§6.1); the spring easing is retired */
+       --motion-ease-out:    cubic-bezier(0.6, 0.6, 0, 1);
+
+       /* ────────────────────────────────────────────────────────────
+          Sampled redesign palette (new_design_samples/, 2026-07).
+          Status ramp: -1 = strong fg (text/icons), -0 = soft fill.
+          Values are pixel-sampled from node_status_colors_{light,dark}.png
+          and are the single status source app-wide (supersedes the raw
+          Tailwind scale classes in lib/status-styles.ts / run-status.tsx).
+          ──────────────────────────────────────────────────────────── */
+       --status-neutral-1: #717171;  --status-neutral-0: #F5F5F5;
+       --status-pending-1: #674C08;  --status-pending-0: #FCF9E7;
+       --status-info-1:    #1729C1;  --status-info-0:    #EEF0FF;
+       --status-danger-1:  #86340F;  --status-danger-0:  #FCECE7;
+       --status-warning-1: #42301C;  --status-warning-0: #FCF2E7;
+       --status-success-1: #2A531E;  --status-success-0: #E9F8E5;
+       /* Border = 18% of the strong tone into the soft fill (matches sampled
+          badge strokes). var() refs resolve at use time, so these theme
+          automatically under .dark without redefinition. */
+       --status-neutral-br: color-mix(in oklab, var(--status-neutral-1) 18%, var(--status-neutral-0));
+       --status-pending-br: color-mix(in oklab, var(--status-pending-1) 18%, var(--status-pending-0));
+       --status-info-br:    color-mix(in oklab, var(--status-info-1) 18%, var(--status-info-0));
+       --status-danger-br:  color-mix(in oklab, var(--status-danger-1) 18%, var(--status-danger-0));
+       --status-warning-br: color-mix(in oklab, var(--status-warning-1) 18%, var(--status-warning-0));
+       --status-success-br: color-mix(in oklab, var(--status-success-1) 18%, var(--status-success-0));
+
+       /* Node-type category badges (node_type_badges.png + master node samples):
+          trigger=start, action=llm/agent/tool/knowledge, logic=conditional/
+          function/transformer/interrupt/guardrails, output=end. */
+       --nt-trigger-bg: #D9E3FA;  --nt-trigger-fg: #1D4FD7;  --nt-trigger-disc: #2061D9;
+       --nt-action-bg:  #FFF2DC;  --nt-action-fg:  #BD9429;  --nt-action-disc:  #C99D22;
+       /* logic re-derived CHROMATIC (violet) per the all-badges-colored
+          ruling 2026-07-18 — same tint/fg/disc construction as the other
+          families. The retired sampled grays live on as the frozen
+          --edge-loop-* literals below. */
+       --nt-logic-bg:   #E6DFF9;  --nt-logic-fg:   #6D35D6;  --nt-logic-disc:   #7A44DC;
+       --nt-output-bg:  #DDEEE6;  --nt-output-fg:  #086C47;  --nt-output-disc:  #268962;
+
+       /* Interactive vivid blue: node selection, running ring, primary-info
+          affordances (publish run tile #2358E5, runs "?" circle #0254F7). */
+       --accent-blue:        #2358E5;
+       --accent-blue-soft:   #DBE7FE;
+       --selected-badge-bg:  #D9DDF9;
+       --selected-badge-fg:  #0F52E0;
+
+       /* Node card surfaces (Figma llm-node frames). Light border/shadow use
+          the canvas-replace-panel palette per the approved ruling: the master
+          frame's near-black light borders (#2C2C2D/#2F2F31) are un-adapted
+          dark values, so light hairlines borrow the frame's own adapted tones
+          (#D9D9D6 card, #D6D7D9 inset/chip). */
+       /* Neutral borders softened one step (QA ruling 2026-07-16): quiet
+          hairlines via lower-contrast solid tones — not alpha, so the canvas
+          dot grid can't bleed through card edges. Selection/state rings and
+          the status ramp are untouched. */
+       --node-bg:           #FFFFFF;
+       --node-border:       #EFEFEC;
+       --node-inset:        #F3F4F6;
+       --node-inset-border: #EEEFF1;
+       --node-row-bg:       #FFFFFF;
+       --node-row-border:   #F1F1EF;
+       --node-chip-bg:      #FBFBF9;
+       --node-chip-border:  #EEEFF1;
+       --node-meta-fg:      #707070;
+       --node-text-2:       #8D8D91;
+       --node-text-3:       #5E5F61;
+       --node-shadow:
+         0 3px 2px rgb(0 0 0 / 0.10),
+         0 9px 5px rgb(0 0 0 / 0.10);
+       --node-shadow-hover:
+         0 4px 3px rgb(0 0 0 / 0.12),
+         0 11px 7px rgb(0 0 0 / 0.12);
+       /* Canvas pair sampled from new_design_samples/llm_node_{light,dark}_sample_1
+          per explicit QA ruling (2026-07-16) — supersedes the Figma-frame dot
+          values for node visibility; scoped to the canvas surface only. */
+       --canvas-bg:   #FFFFFF;
+       /* Dot stepped from the sampled #F3F3F3 toward the add-panel's #DBDBDB
+          for texture visibility (QA nudge 2026-07-16). */
+       --canvas-dot:  #EBEBEB;
+       --edge-stroke: #D6D6D3;
+       --handle-ring: #C9C9C7;
+       /* Loop identity (QA ruling 2026-07-15): loop edges + loop handles ride
+          the logic family — aliases only, defined once; var() refs resolve at
+          use time so they self-theme (same pattern as --status-*-br). */
+       /* Frozen at the retired logic-family greys (QA ruling 2026-07-15:
+          loops are subtle by design — dash pattern + chip, not a loud hue).
+          Decoupled from --nt-logic-* when that family went chromatic
+          (2026-07-18); dark-family literals live in the dark block. */
+       --edge-loop-stroke: #686868;
+       --edge-loop-soft:   #E6E6E6;
+
+       /* Floating panels — Sharp floating grammar: one tier-4 surface,
+          fill-2 chrome, ladder shadow */
+       --panel-bg:        var(--bg-overlay);
+       --panel-shell:     var(--bg-overlay);
+       --panel-border:    var(--fill-2);
+       --panel-row-hover: var(--fill-2);
+       --panel-shadow: var(--shadow-md);
+
+       /* ────────────────────────────────────────────────────────────
+          Figma redesign tokens (file RfYzIEmy70BjNAe0g4ZiGu, 2026-07-15).
+          The Figma file has no variables; values are raw hexes joined
+          across the light/dark frame pairs. Near-duplicate values are
+          scoped per surface on purpose — reproduced exactly per the
+          approved Figma-wins ruling.
+          ──────────────────────────────────────────────────────────── */
+       /* Side-peek floating panel — Sharp floating grammar (re-based from
+          the Figma hexes; flagged conflicts, approved): tier-4 surface,
+          fill-2 hairlines/dividers, fill-3 wells, tier-2 muted text.
+          Tokens self-theme; the .dark family overrides are gone. */
+       /* Peek tone family rides the ELEVATED tier (ruling 2026-07-17): the
+          side-peek surface matches the builder header, whose transparent bar
+          renders over the ContentScreen (--bg-elevated). The canvas keeps its
+          own --bg-overlay chain on purpose — only the peek moved. */
+       --peek-bg:            var(--bg-elevated);
+       /* Opaque surface for PERSISTENT peek panels (side-peek, and the base
+          under the floating compose card's tint). Equals the elevated tier
+          where that tier is opaque (light, Midnight); the default dark
+          repins it to the flattened header composite so nothing ghosts
+          through. */
+       --peek-base:          var(--bg-elevated);
+       --peek-border:        var(--fill-2);
+       --peek-divider:       var(--fill-2);
+       --peek-muted:         var(--text-tier-2);
+       --peek-footer-bg:     var(--fill-3);
+       --peek-footer-border: var(--fill-2);
+       --peek-chip-bg:       var(--fill-2);
+       --peek-chip-border:   var(--fill-3);
+       --peek-card-border:   var(--fill-2);
+
+       /* Builder top bar — page tier + fill chrome (h-12 alignment kept) */
+       --topbar-bg:         var(--bg-app);
+       --topbar-border:     var(--fill-2);
+       --topbar-btn-bg:     var(--fill-2);
+       --topbar-btn-border: transparent;
+
+       /* Inspector form controls — Sharp field grammar */
+       --field-bg:             var(--fill-3);
+       --field-border:         var(--fill-3);
+       --field-border-strong:  var(--text-tier-3);
+       --field-toolbar-bg:     var(--fill-3);
+       --field-toolbar-border: var(--fill-2);
+       --field-placeholder:    var(--text-tier-3);
+       --field-section-bg:     var(--fill-3);
+
+       /* Structured-output mini tabs + template chips — outline grammar */
+       --seg-outline-track:   var(--bg-overlay);
+       --seg-outline-border:  var(--fill-2);
+       --chip-outline-bg:     transparent;
+       --chip-outline-border: var(--fill-2);
+
+       /* Model capability badge — Sharp accent tint */
+       --badge-capability-bg: color-mix(in oklch, var(--primary) 10%, transparent);
+       --badge-capability-fg: var(--primary);
+
+       /* Detail accent tones (owner ruling 2026-07-25) — the two-tone
+          replacement for the retired orange detail accent. Blue = calm
+          informational detail (type tags, meta chips); yellow = gold
+          emphasis detail (credit usage, lock/attention chrome).
+          Theme-invariant: the alpha recipes read on light and dark alike. */
+       --detail-blue-fg:       #4E8CB5;
+       --detail-blue-bg:       rgb(78 140 181 / 0.12);
+       --detail-blue-border:   rgb(78 140 181 / 0.28);
+       --detail-yellow-fg:     #C9A227;
+       --detail-yellow-bg:     rgb(201 162 39 / 0.15);
+       --detail-yellow-border: #C9A227;
+
+       /* Reference type tags — array rides the detail-blue tone
+          (owner ruling 2026-07-25), boolean keeps the Sharp purple */
+       --ref-type-array:   var(--detail-blue-fg);
+       --ref-type-boolean: var(--hue-purple);
+
+       /* Composer transcript (sidepeek-composer frames) */
+       --composer-interrupt-bg:     #FFF9E7;
+       --composer-interrupt-border: #E9D8A8;
+       /* Figma fg #D7AB2A reads 1.9:1 on the amber card; light borrows
+          --status-pending-1 per the approved a11y carve-out. */
+       --composer-badge-pending-fg:     #674C08;
+       --composer-badge-pending-border: #A67D17;
+       --composer-dot-pending: #E8AE17;
+       --composer-dot-success: #4FBD76;
+       /* Echo chip re-based to a neutral Sharp chip (the light green tint
+          and the light/dark send asymmetry are retired); interrupt card,
+          dots, and pending badge stay on the status-pending family. */
+       --composer-echo-bg: var(--fill-2);
+       --composer-echo-fg: var(--text-tier-2);
+       --composer-widget-bg: var(--fill-3);
+
+       /* Runs execution timeline — Sharp cards on the side-peek tier-4:
+          fill-3 card wells, fill-2 rules, tier-2 body text; status dots
+          re-pointed at the frozen ramp. --ink-solid stays a literal
+          near-black chip fill (used on the output step + send glyph). */
+       --timeline-rail:      var(--fill-1);
+       --run-card-bg:        var(--fill-3);
+       --run-card-border:    var(--fill-2);
+       --run-card-divider:   var(--fill-2);
+       --run-card-detail-bg: var(--fill-3);
+       --run-body-fg:        var(--text-tier-2);
+       --run-subdetail-fg:   var(--text-tier-2);
+       --run-subdetail-rule: var(--fill-2);
+       --run-circle-bg:      var(--bg-overlay);
+       --run-circle-border:  var(--fill-2);
+       --run-dot-success:    var(--status-success-1);
+       --run-dot-neutral:    var(--status-neutral-1);
+       --run-check-bg:       var(--status-success-1);
+       --ink-solid:          #252526;
+
+       /* Node quick panels — extras */
+       --panel-divider:     var(--fill-2);
+       --panel-field:       var(--fill-3);
+       --panel-placeholder: var(--text-tier-3);
+       --panel-chip-border: #D9D9D7;
+       --logo-tile-bg:      #FFFFFF;
+       --tile-border:       rgb(23 23 23 / 0.12);
+       --tile-shadow:
+         0 1px 1.5px rgb(0 0 0 / 0.10),
+         0 1px 1px rgb(0 0 0 / 0.10);
+
+       /* Node action rail (canvas-replace-panel frames) */
+       --rail-bg:            #FFFFFF;
+       --rail-border:        rgb(23 23 23 / 0.12);
+       --rail-fg:            #A0A0A0;
+       --rail-active-bg:     #171717;
+       --rail-active-border: rgb(23 23 23 / 0.12);
+
+       /* Node inset-label chip — chip chrome exists only in dark Figma */
+       --node-label-chip-bg:     transparent;
+       --node-label-chip-border: transparent;
+       --node-icon-muted:        #C3C4C6;
+       /* Kept-domain pins (Sharp restyle, ruling #2): the node card used
+          to borrow --field-bg/--field-border/--peek-muted; those families
+          re-base onto Sharp tiers, so the card gets locals frozen at the
+          Figma-ratified values. */
+       --node-field-bg:     #FFFFFF;
+       --node-field-border: #DEDEDB;
+       --node-kebab-fg:     #434446;
+
+       /* Credential dialog shell — Sharp modal shadow */
+       --dialog-shadow: var(--shadow-lg);
+  }
+
+  .dark, .midnight {
+    /* ========================================
+       BASE COLORS - Dark family (default Dark + Midnight)
+       The DEFAULT dark palette (DEFAULT-DARK-SPEC.md) lives here;
+       .midnight below re-overrides its Sharp-port delta.
+       Note: Most colors have no alpha to allow Tailwind opacity modifiers
+       Exception: --border, --input, --sidebar-border use intentional alpha for subtle effects
+       ======================================== */
+       /* next-themes sets style.colorScheme only for literal light/dark —
+          declared here so Midnight gets dark native controls too. */
+       color-scheme: dark;
+
+       /* Surface tiers — DEFAULT-DARK-SPEC.md: opaque neutral page, then
+          translucent white VEILS for tiers 2–4. Alpha must stay INSIDE the
+          token value (the whole-value @theme-inline wrapping passes it
+          through), and the floating primitives' existing backdrop-blur
+          becomes real glass. Veils compound through the nested shell:
+          page #0D0D0D → wrapper #131313 → content ≈#181818 → canvas ≈#1C1C1C. */
+       --bg-app:      oklch(16% 0 0);           /* tier 1 — opaque page  #0D0D0D */
+       --bg-surface:  oklch(100% 0 0 / 0.024);  /* tier 2 — veil; flat on page #131313 */
+       --bg-elevated: oklch(100% 0 0 / 0.02);   /* tier 3 — veil; flat #121212 */
+       --bg-overlay:  oklch(100% 0 0 / 0.016);  /* tier 4 — veil; flat #111111 */
+       --dialog-surface: #1D1D1D;
+       --dialog-scrim: oklch(100% 0 0 / 0.01);
+       --dialog-border: oklch(100% 0 0 / 0.015);
+
+       /* Accent re-based to the detail-blue tone (owner ruling 2026-07-25 —
+          supersedes DEFAULT-DARK-SPEC.md's indigo, which read purple on the
+          publish button). ::selection and everything riding --primary swap
+          with it. Midnight restores Sharp blue. */
+       --primary: var(--detail-blue-fg);        /* #4E8CB5 */
+
+       /* Alpha ink flips to white; alphas identical (§1.3). Every semantic
+          token in :root references these tiers/fills via var(), so the
+          shadcn layer needs NO dark re-declarations — this is the whole
+          point of the fill architecture. --primary/--destructive/--ring/
+          --chart-* are theme-invariant and live in :root only. */
+       --fill-1: oklch(100% 0 0 / 0.08);
+       --fill-2: oklch(100% 0 0 / 0.04);
+       --fill-3: oklch(100% 0 0 / 0.02);
+       --text-tier-1: oklch(100% 0 0 / 0.85);
+       --text-tier-2: oklch(100% 0 0 / 0.6);
+       --text-tier-3: oklch(100% 0 0 / 0.4);
+
+       /* ────────────────────────────────────────────────────────────
+          USER_FOOTER_SPEC §11 — dark overrides (source values)
+          ──────────────────────────────────────────────────────────── */
+       --border-separator:    rgba(255, 255, 255, 0.035);
+       /* Sharp dark shadows: same geometry, ~2× alpha (§2.6) */
+       --shadow-xs:      0px 0px 8px -2px oklch(0% 0 0 / 0.08);
+       --shadow-sm:      0px 2px 16px -2px oklch(0% 0 0 / 0.24);
+       --shadow-md:      0px 8px 32px -2px oklch(0% 0 0 / 0.32);
+       --shadow-lg:      0px 16px 48px -2px oklch(0% 0 0 / 0.48);
+       --shadow-popover: var(--shadow-md);
+
+       /* Sampled redesign palette — dark values (node_status_colors_dark,
+          llm_node_dark_sample_1, workflow_run_details_dark, publish dark). */
+       --status-neutral-1: #979797;  --status-neutral-0: #212121;
+       --status-pending-1: #FFB909;  --status-pending-0: #272208;
+       --status-info-1:    #7F8DFF;  --status-info-0:    #1A1D31;
+       --status-danger-1:  #FF9769;  --status-danger-0:  #301C13;
+       --status-warning-1: #F69B37;  --status-warning-0: #2C1F12;
+       --status-success-1: #72CA58;  --status-success-0: #13260E;
+
+       --nt-trigger-bg: #1C2438;  --nt-trigger-fg: #8C9BFF;  --nt-trigger-disc: #8C9BFF;
+       --nt-action-bg:  #353126;  --nt-action-fg:  #F6DEA0;  --nt-action-disc:  #D5BB63;
+       /* logic chromatic (violet) — see the light block note */
+       --nt-logic-bg:   #2A2140;  --nt-logic-fg:   #B49CFF;  --nt-logic-disc:   #B49CFF;
+       --nt-output-bg:  #172A17;  --nt-output-fg:  #72CA58;  --nt-output-disc:  #268962;
+
+       /* Loop-edge greys frozen independent of the now-chromatic logic
+          family (see the light block note). */
+       --edge-loop-stroke: #A6A6A6;
+       --edge-loop-soft:   #232323;
+
+       --accent-blue:        #0A5CF3;
+       --accent-blue-soft:   #16233F;
+       --selected-badge-bg:  #1A2340;
+       --selected-badge-fg:  #8C9BFF;
+
+       /* Node-card ladder, default dark: the candidate-B hue-280 ladder
+          (kept in .midnight below) re-derived ACHROMATIC at the same
+          lightness steps, so cards keep the recessed grammar without
+          reading blue-violet on the neutral canvas. Same inverted inner
+          ladder: insets/rows/chips/fields LIFT toward the viewer. */
+       --node-bg:           #141414;
+       --node-border:       #262626;
+       --node-inset:        #191919;
+       --node-inset-border: #212121;
+       --node-row-bg:       #161616;
+       --node-row-border:   #1D1D1D;
+       --node-chip-bg:      #191919;
+       --node-chip-border:  #212121;
+       --node-meta-fg:      #707070;
+       --node-text-2:       #8D8D91;
+       --node-text-3:       #5E5F61;
+       --node-shadow:
+         0 3px 2px rgb(0 0 0 / 0.10),
+         0 9px 5px rgb(0 0 0 / 0.10);
+       --node-shadow-hover:
+         0 4px 3px rgb(0 0 0 / 0.12),
+         0 11px 7px rgb(0 0 0 / 0.12);
+       /* Kept domain — explicit owner override (QA 2026-07-17): the dark-
+          family canvas rides the overlay tier (--bg-overlay), superseding
+          the 2026-07-16 #1A1A1B literal pin. The side-peek later moved to
+          the elevated tier (header-match ruling, same day) — the canvas
+          deliberately stays here in BOTH dark themes; do not re-couple
+          them. --canvas-dot #3A3A3A verified against both resolved
+          surfaces (rendered 1.51:1 vs 1.53:1 on the old pin). */
+       --canvas-bg:   var(--bg-overlay);
+       --canvas-dot:  #3A3A3A;
+       --edge-stroke: #2E2F33;
+       --handle-ring: #3A3B3F;
+
+       /* Sharp re-base (step 8): the --panel-*, --seg-*, --peek-*,
+          --topbar-*, --field-*, --seg-outline-*, --chip-outline-*,
+          --badge-capability-*, --ref-type-*, --run-*, --timeline-rail and
+          the composer echo/send/widget tokens self-theme through :root
+          var chains — their dark overrides are deleted. The interrupt
+          card + dots + pending badge stay on the status family below. */
+       --composer-interrupt-bg:     #29261D;
+       --composer-interrupt-border: #51472D;
+       --composer-badge-pending-fg:     #D7AB2A;
+       --composer-badge-pending-border: #A67D17;
+       --panel-chip-border: #3A3A3A;
+       --logo-tile-bg:      #FFFFFF;
+       --tile-border:       rgb(245 245 243 / 0.13);
+       --tile-shadow:
+         0 1px 1.5px rgb(0 0 0 / 0.10),
+         0 1px 1px rgb(0 0 0 / 0.10);
+
+       --rail-bg:            #222222;
+       --rail-border:        #3D3D3D;
+       --rail-fg:            #8F8F92;
+       --rail-active-bg:     #171717;
+       --rail-active-border: rgb(245 245 243 / 0.13);
+
+       /* Node-card tone companions (achromatic twins of the ladder above):
+          label chip + field surfaces sit on the tier-3 step; their borders
+          stay the lightest hairlines in the card so chips/fields keep
+          their definition role. */
+       --node-label-chip-bg:     #191919;
+       --node-label-chip-border: #3A3A3A;
+       --node-icon-muted:        #C3C4C6;
+       --node-field-bg:     #191919;
+       --node-field-border: #303030;
+       --node-kebab-fg:     #A0A0A2;
+
+       /* Flattened header composite (elevated veil over the tier-2 wrapper) —
+          the side-peek paints this opaque surface so it matches the
+          transparent builder header exactly and nothing ghosts through.
+          Re-flatten if the tier veils above ever change. Midnight resets
+          this to the :root var chain (its elevated tier is opaque). */
+       --peek-base: #181818;
+
+  }
+
+  /* ────────────────────────────────────────────────────────────────
+     MIDNIGHT — the Sharp Dark port (SHARP-THEME-SPEC.md §2.1), kept
+     as an extra theme after the veil palette became the default dark
+     (role swap, 2026-07-17). Stacks on the shared dark block above:
+     same (0,1,0) specificity, later source order wins for the tokens
+     declared here; everything else (fills, text tiers, shadows,
+     status/nt families, accent-blue, canvas chain) falls through to
+     the dark-family base, so commons fixes flow in automatically.
+
+     This is a FROZEN palette — its identity is exactly this delta:
+     - opaque hue-280 surface tiers (vs the default's neutral veils);
+       backdrop-blur on floating primitives becomes a no-op here.
+     - Sharp blue --primary (vs indigo); ::selection follows.
+     - the candidate-B hue-280 node ladder (owner override,
+       2026-07-19): card re-based onto tier 2 #14151E, recessed BELOW
+       the tier-4 canvas, inner ladder inverted (insets/rows/chips/
+       fields lift on tier-2→tier-3 steps).
+       Restore Style 2: git checkout 98f181d -- app/globals.css
+     - --peek-base returns to the :root var chain — the elevated tier
+       is opaque here, no flattened pin needed. */
+  .midnight {
+    --bg-app:      oklch(18% 0.016 280);  /* tier 1  ≈#101119 */
+    --bg-surface:  oklch(20% 0.018 280);  /* tier 2  ≈#14151E */
+    --bg-elevated: oklch(22% 0.02 280);   /* tier 3  ≈#191A24 */
+    --bg-overlay:  oklch(24% 0.022 280);  /* tier 4  ≈#1D1E2A */
+    --dialog-surface: var(--bg-elevated);
+
+    --primary: var(--hue-blue);           /* Sharp accent */
+
+    --peek-base: var(--bg-elevated);
+
+    --node-bg:           #14151E;
+    --node-border:       #262738;
+    --node-inset:        #191A24;
+    --node-inset-border: #212230;
+    --node-row-bg:       #16171F;
+    --node-row-border:   #1D1E2A;
+    --node-chip-bg:      #191A24;
+    --node-chip-border:  #212230;
+    --node-label-chip-bg:     #191A24;
+    --node-label-chip-border: #3A3B52;
+    --node-field-bg:     #191A24;
+    --node-field-border: #30313F;
+  }
+
+}
+
+@layer base {
+  * { @apply border-border; }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    font-weight: var(--fw-regular);
+  }
+  /* Headings inherit Inter from body. Per-component classes set weight/size/color. */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-sans);
+  }
+  code, kbd, samp, pre {
+    font-family: var(--font-mono);
+  }
+  /* Sharp §2.8 — accent @ 20%, no colour override on the text itself */
+  ::selection {
+    background-color: color-mix(in oklch, var(--primary) 20%, transparent);
+  }
+}
+
+/* ====================================================================
+   SHARP PROSE / MARKDOWN SPEC (SHARP-THEME-SPEC.md §4.5)
+   Rendered LLM markdown (chat, composer, assistant). A parallel system
+   to the utility type ladder: raw px values, 12px vertical rhythm.
+   Unlayered on purpose — it must beat the typography plugin's
+   utilities-layer defaults.
+   ==================================================================== */
+.prose {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-primary);
+}
+.prose p {
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.prose li,
+.prose blockquote {
+  font-size: 14px;
+  line-height: 22px; /* +2px prose lead vs p, per spec */
+  color: var(--text-primary);
+}
+.prose a {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text-primary);
+  font-weight: 400;
+  text-decoration: underline;
+}
+.prose strong {
+  color: var(--text-primary);
+}
+.prose h1 { font-size: 20px; line-height: 28px; letter-spacing: -0.08px; }
+.prose h2 { font-size: 18px; line-height: 26px; letter-spacing: -0.04px; }
+.prose h3 { font-size: 16px; line-height: 24px; }
+.prose h4, .prose h5, .prose h6 { font-size: 14px; line-height: 20px; }
+.prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.prose ol, .prose ul {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+.prose li { margin: 0; }
+.prose ol ol, .prose ol ul, .prose ul ol, .prose ul ul { margin: 0; }
+.prose li::marker { color: var(--text-primary); }
+.prose blockquote {
+  margin-top: 0;
+  margin-bottom: 12px;
+  border-inline-start-width: 2px;
+  border-inline-start-color: var(--hue-gray);
+  padding-inline-start: 6px;
+  font-style: normal; /* italics explicitly off per spec */
+}
+.prose blockquote p:first-of-type::before,
+.prose blockquote p:last-of-type::after {
+  content: "";
+}
+.prose hr {
+  margin: 16px 4px;
+  border-color: var(--fill-2);
+}
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  background: var(--fill-2);
+  border: 1px solid var(--fill-3);
+  border-radius: 6px;
+  padding-inline: 4px;
+  color: var(--text-primary);
+}
+.prose code::before,
+.prose code::after {
+  content: ""; /* backticks suppressed */
+}
+.prose pre {
+  margin-top: 12px;
+  margin-bottom: 12px;
+  padding: 12px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--fill-2);
+  border-radius: 6px; /* explicit — never inherit the plugin's rem value */
+  overflow-x: auto;
+}
+.prose pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.prose table {
+  margin-top: 0;
+  margin-bottom: 12px;
+  border: 1px solid var(--fill-2);
+}
+.prose thead {
+  background: var(--fill-3);
+  border-bottom-color: var(--fill-2);
+}
+.prose thead th {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--text-secondary);
+  padding: 8px 12px !important;
+}
+.prose tbody tr { border-bottom-color: var(--fill-2); }
+.prose tbody td {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--text-primary);
+  padding: 8px 12px !important;
+}
+
+@layer utilities {
+  /* ========================================
+     GLOBAL SCROLLBAR STYLES
+     Modern, aesthetic scrollbar styling
+     ======================================== */
+
+  /* Global scrollbar styling for all scrollable elements */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--fill-1) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--fill-1);
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--text-tier-3);
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Shimmer animation for skeleton loaders */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* ========================================
+   REACT FLOW HANDLE STYLES
+   Larger connection handles for better UX
+   ======================================== */
+
+/* All handles — open circles on the card edge (new_design_samples): card fill
+   with a quiet ring, reading as ports rather than dots. */
+.react-flow__handle {
+  width: 12px !important;
+  height: 12px !important;
+  border-radius: 9999px !important;
+  background: var(--node-bg) !important;
+  border: 1.5px solid var(--handle-ring) !important;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+  /* Deliberately NOT `all`: that animated `left`/`top` too, so flipping a node's
+     port orientation slid its handles across the card over 150ms. ReactFlow
+     snapshots handle bounds once when asked, so it captured a position mid-slide
+     and kept it — which is why a flipped node's edges landed off their port and
+     its connection snap zone stayed on the old edge. Position must be instant;
+     only the hover treatment animates. */
+  transition:
+    width 0.15s ease,
+    height 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+/* Hover effect - Make handles more visible on hover */
+.react-flow__handle:hover {
+  width: 15px !important;
+  height: 15px !important;
+  border-color: var(--foreground) !important;
+  box-shadow:
+    0 0 0 4px color-mix(in oklch, var(--foreground) 8%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.1);
+}
+
+/* Source handles (right side) */
+.react-flow__handle-right {
+  right: -2px !important;
+}
+
+/* Conditional path-row handles: rendered inside each path row (relative
+   wrapper) so the port aligns with its row; -17.5px reaches the card edge
+   (10.5px body padding + half of the 12px handle + border). */
+.react-flow__handle.node-path-handle {
+  right: -17.5px !important;
+  top: 50% !important;
+  transform: translateY(-50%);
+}
+
+/* Compact card (220px) uses 8px body padding — same derivation:
+   8px padding + half of the 12px handle + border → -15px. */
+.node-container[data-compact="true"] .react-flow__handle.node-path-handle {
+  right: -15px !important;
+}
+
+/* Target handles (left side) */
+.react-flow__handle-left {
+  left: -2px !important;
+}
+
+/* Vertical ports, same derivation as the horizontal pair above: ReactFlow puts a
+   top/bottom handle's centre exactly ON the card boundary, so -2px straddles it
+   by the same 2px a left/right handle is nudged out. Without these two rules a
+   vertical port sits 2px further inside its card than a horizontal one does,
+   which reads as the ports not lining up with the card edge. */
+.react-flow__handle-top {
+  top: -2px !important;
+}
+
+.react-flow__handle-bottom {
+  bottom: -2px !important;
+}
+
+/* ========================================
+   REACT FLOW CANVAS CUSTOMIZATION
+   ======================================== */
+
+/* Canvas surface + dot grid — both painted by React Flow's own <Background>
+   layer. The surface fill MUST live on that layer (--xy-background-color),
+   not on `.react-flow__pane`: the Background SVG stacks at z -1 and the pane
+   at z 1, so a pane background-color opaquely covers the dots (they never
+   rendered while the old pane rule existed). Token-level knobs only; a
+   Background passing its own `color`/`bgColor` props (e.g. the deployment
+   preview) sets the higher-priority -props vars and is unaffected. */
+.react-flow {
+  --xy-background-color: var(--canvas-bg);
+  --xy-background-pattern-color: var(--canvas-dot);
+}
+
+/* Edge strokes (samples): quiet neutral lines with rounded elbows; selection
+   promotes to the interactive blue. Inline styles (loop edges) still win. */
+.react-flow__edge-path {
+  stroke: var(--edge-stroke);
+}
+.react-flow__edge.selected .react-flow__edge-path,
+.react-flow__edge:focus .react-flow__edge-path {
+  stroke: var(--accent-blue);
+}
+.react-flow__connection-path {
+  stroke: var(--edge-stroke);
+}
+
+/* Suppress React Flow's built-in node selection box-shadow / focus outline —
+   the accent selection ring is painted on the inner .node-container instead. */
+.react-flow__node.selected,
+.react-flow__node:focus,
+.react-flow__node:focus-visible {
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.react-flow__pane {
+  cursor: default !important;
+}
+
+/* Canvas Controls buttons — theme-aware via React Flow's own CSS vars.
+   Under Tailwind v4 the Controls component's utility overrides land in
+   @layer utilities and lose to React Flow's unlayered defaults (white),
+   so drive the colors through the documented --xy-controls-button-* vars. */
+.react-flow__controls-button {
+  --xy-controls-button-background-color: var(--background);
+  --xy-controls-button-background-color-hover: var(--accent);
+  --xy-controls-button-color: var(--foreground);
+  --xy-controls-button-color-hover: var(--foreground);
+  --xy-controls-button-border-color: var(--border);
+}
+
+/* ========================================
+   WORKFLOW NODE — Figma llm-node frames (3:5184/3:5144) at ÷3.857 → 280px.
+   White / near-black card, 9px radius, hairline border, soft two-layer
+   shadow. Type color is carried by the detached pill badge ABOVE the card
+   (NodeTypeBadge), not by the card itself. Selection + execution states are
+   box-shadow rings (never Tailwind ring-* utilities — the :focus-visible
+   kill block above zeroes --tw-ring-*, but leaves box-shadow untouched).
+   ======================================== */
+.node-container {
+  position: relative;
+  background-color: var(--node-bg);
+  border: 1px solid var(--node-border);
+  /* Figma llm-node r34 ÷3.857 → 8.8 ≈ 9px @280 */
+  border-radius: 9px;
+  box-shadow: var(--node-shadow);
+  transition:
+    box-shadow 200ms var(--motion-ease-out),
+    border-color 120ms var(--motion-ease-out),
+    opacity 150ms var(--motion-ease-out);
+}
+
+/* Hover = one elevation tier up (affordance for a draggable card); the state
+   rules below come later in the file so their overrides win on ties. */
+.node-container:hover {
+  box-shadow: var(--node-shadow-hover);
+}
+
+/* Unconfigured node (integration chosen but no credential, etc.): dashed
+   frame per node_without_credential.png; fill and radius unchanged. */
+.node-container[data-node-incomplete="true"] {
+  border-style: dashed;
+}
+
+/* Figma zoning (mock pad 41 x / 51 y ÷3.857 → 10.5 x / 13 y @280): no
+   hairline between header and body — content blocks carry their own surfaces
+   (inset panels, rows, chips) and their own top spacing; the footer holds the
+   run-meta row / status chip. */
+.node-container > [data-slot="node-header"] {
+  padding: 13px 10.5px 0;
+}
+.node-container > [data-slot="node-body"] {
+  padding: 0 10.5px;
+}
+/* Footer-less cards (idle, no run data — no footer chip row per the mock)
+   close with the card's own 13px bottom pad. */
+.node-container > [data-slot="node-body"]:last-child {
+  padding-bottom: 13px;
+}
+.node-container > [data-slot="node-footer"] {
+  padding: 10px 10.5px 13px;
+}
+
+/* Compact canvas chrome; width is chosen by the node presentation. */
+.node-container[data-compact="true"] {
+  border-radius: 7px;
+}
+.node-container[data-compact="true"] > [data-slot="node-header"] {
+  padding: 10px 8px 0;
+}
+.node-container[data-compact="true"] > [data-slot="node-body"] {
+  padding: 0 8px;
+}
+.node-container[data-compact="true"] > [data-slot="node-body"]:last-child {
+  padding-bottom: 10px;
+}
+.node-container[data-compact="true"] > [data-slot="node-footer"] {
+  padding: 8px 8px 10px;
+}
+
+/* Selection = interactive blue ring. The physical border never leaves the
+   base --node-border (one border color across all node states — QA ruling);
+   selection is carried by the ring alone, at the same 1.5px weight as the
+   execution rings — the blue hue plus the base shadow stack keep it read-
+   able without a heavier edge. */
+.node-container[data-node-state="selected"] {
+  box-shadow: 0 0 0 1.5px var(--accent-blue), var(--node-shadow);
+}
+
+/* Execution states — status-token rings (running = info blue per the sampled
+   status system; completed/error/interrupt = success/danger/warning). */
+.node-container[data-node-state="running"] {
+  box-shadow: 0 0 0 1.5px var(--accent-blue), var(--node-shadow);
+}
+.node-container[data-node-state="completed"] {
+  box-shadow: 0 0 0 1.5px var(--status-success-1), var(--node-shadow);
+}
+.node-container[data-node-state="error"] {
+  box-shadow: 0 0 0 1.5px var(--status-danger-1), var(--node-shadow);
+}
+.node-container[data-node-state="invalid"] {
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--status-danger-1) 70%, transparent), var(--node-shadow);
+}
+.node-container[data-node-state="interrupt"] {
+  box-shadow: 0 0 0 1.5px var(--status-warning-1), var(--node-shadow);
+}
+
+/* Running / interrupt breathe; static ring under reduced-motion */
+@media (prefers-reduced-motion: no-preference) {
+  .node-container[data-node-state="running"] {
+    animation: node-run-pulse 1.5s ease-in-out infinite;
+  }
+  .node-container[data-node-state="interrupt"] {
+    animation: node-interrupt-pulse 1.6s ease-in-out infinite;
+  }
+}
+@keyframes node-run-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1.5px var(--accent-blue), var(--node-shadow);
+  }
+  50% {
+    box-shadow: 0 0 0 3.5px color-mix(in oklab, var(--accent-blue) 30%, transparent), var(--node-shadow);
+  }
+}
+@keyframes node-interrupt-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1.5px var(--status-warning-1), var(--node-shadow);
+  }
+  50% {
+    box-shadow: 0 0 0 3.5px color-mix(in oklab, var(--status-warning-1) 30%, transparent), var(--node-shadow);
+  }
+}
+
+/* ========================================
+   FULL-BLEED ESCAPE HATCH (oauth callback)
+   Unwraps the three-layer shell: hides the nav rail, flattens the tier-2
+   wrapper to a chrome-less full-viewport surface. Toggled by
+   LayoutVisibilityController via body.hide-app-chrome.
+   ======================================== */
+body.hide-app-chrome .app-shell {
+  padding: 0;
+  gap: 0;
+}
+body.hide-app-chrome .app-nav-rail {
+  display: none;
+}
+body.hide-app-chrome .app-shell-wrapper {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+body.hide-app-chrome .app-shell-wrapper::before {
+  display: none;
+}
+
+/* ========================================
+   Install tool dialog z-index stacking
+   (consumed by <InstallToolDialog />)
+   ======================================== */
+body[data-install-tool-dialog-open="true"] [data-radix-dialog-overlay] {
+  z-index: 99998;
+  position: fixed;
+  inset: 0;
+}
+body[data-install-tool-dialog-open="true"] [data-radix-dialog-content] {
+  z-index: 99999;
+  position: fixed;
+}
+body[data-install-tool-dialog-open="true"] [data-radix-popper-content-wrapper] {
+  z-index: 99997;
+}
+
+/* ========================================
+   Inspector panel: keep resize handle below
+   floating action buttons so clicks pass through.
+   ======================================== */
+.inspector-panel [data-panel-resize-handle-enabled],
+.inspector-panel [data-panel-resize-handle-enabled]::after {
+  z-index: 5;
+}
+
+/* ====================================================================
+   GLOBAL FOCUS — SHARP STATE GRAMMAR (spec §3.3, §7.3)
+   Supersedes the focus-mirrors-hover model (approved ruling #7).
+   - The native outline is suppressed on interactive elements; keyboard
+     focus is expressed as the two-layer --shadow-focus ring, applied
+     per component via `focus-visible:shadow-focus`.
+   - Plain `focus:` carries the fill-ladder rung (mouse gets the fill,
+     keyboard gets fill + ring).
+   - FORM FIELDS are the exception (spec Input/Textarea have no ring):
+     input/textarea/select keep the border-only focus signal
+     (fill-3 → text-tier-3 via --border-strong), no halo.
+   The former --tw-ring-* zeroing is removed — ring/shadow utilities
+   are live again.
+   ==================================================================== */
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible,
+[role="menuitem"]:focus-visible,
+[role="menuitemcheckbox"]:focus-visible,
+[role="menuitemradio"]:focus-visible,
+[role="option"]:focus-visible,
+[role="tab"]:focus-visible,
+[role="treeitem"]:focus-visible,
+[role="switch"]:focus-visible,
+[role="checkbox"]:focus-visible,
+[role="radio"]:focus-visible,
+[tabindex="0"]:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[contenteditable="true"]:focus-visible {
+  outline: none;
+}
+
+/* ====================================================================
+   .surface-trigger — universal interactive-trigger contract
+   Single source of truth for buttons / triggers / select-triggers that
+   look like the Workspace Switcher (bg-surface tier in passive,
+   bg-overlay tier on hover/focus/open, scale(0.99) on press).
+   Consumers may add their own size/spacing/text-color utilities; this
+   class only owns bg, border, outline, transition, and the press
+   transform. Apply via `className="surface-trigger ..."` or via
+   Button's variant="secondary" (which threads through this class).
+   ==================================================================== */
+.surface-trigger {
+  /* Sharp soft-button rungs (§3.1): rest fill-2 → hover/open/focus fill-1.
+     Keyboard focus adds the two-layer ring. Press-scale removed (ruling #8);
+     disabled = the single Sharp convention (ruling: Button-style). Border
+     kept at 1px transparent so consumers' box metrics don't shift. */
+  background: var(--fill-2);
+  border: 1px solid transparent;
+  outline: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--motion-ease-out),
+    border-color 150ms var(--motion-ease-out),
+    color 150ms var(--motion-ease-out),
+    box-shadow 150ms var(--motion-ease-out);
+}
+.surface-trigger:hover:not(:disabled),
+.surface-trigger:focus:not(:disabled),
+.surface-trigger[data-state="open"]:not(:disabled) {
+  background: var(--fill-1);
+}
+.surface-trigger:focus-visible:not(:disabled) {
+  box-shadow: var(--shadow-focus);
+}
+.surface-trigger:disabled {
+  color: var(--text-tier-3);
+  pointer-events: none;
+}
+
+.menu-item {
+  /* Sharp menu-row rungs (§3.1): rest transparent tier-2 → highlighted
+     fill-2 tier-1 → selected/open fill-1 tier-1. */
+  color: var(--text-secondary);
+  outline: none;
+  transition:
+    background-color 150ms var(--motion-ease-out),
+    color 150ms var(--motion-ease-out);
+}
+.menu-item:hover:not(:disabled):not([aria-disabled='true']),
+.menu-item:focus-visible:not(:disabled):not([aria-disabled='true']),
+.menu-item[data-highlighted] {
+  background-color: var(--fill-2);
+  color: var(--text-primary);
+}
+.menu-item[data-state='open'],
+.menu-item[data-state='checked'],
+.menu-item[data-selected='true'],
+.menu-item[aria-selected='true'] {
+  background-color: var(--fill-1);
+  color: var(--text-primary);
+}
+.menu-item[aria-pressed='true'] {
+  color: var(--text-primary);
+}
+
+/* ====================================================================
+   .choice-option — HITL ask-user option-row contract
+   Sibling to .surface-trigger / .menu-item. Owns background + border +
+   transition for the selectable rows in the composer/assistant "ask
+   user" widgets (single/multi choice, free-text option). Selection is
+   keyed off the row's [data-selected] attribute so hover never fights
+   the selected fill (controlled specificity, source-order independent).
+   The selected tint reads as a refined monochrome contrast because
+   --primary has chroma 0 in this theme; it auto-picks up any future
+   brand accent. Radius / padding / flex stay per-consumer (like
+   .surface-trigger). Text colors live on the row's child spans.
+   ==================================================================== */
+.choice-option {
+  border: 1px solid transparent;
+  outline: none;
+  transition:
+    background-color 120ms var(--motion-ease-out),
+    border-color 120ms var(--motion-ease-out),
+    color 120ms var(--motion-ease-out);
+}
+.choice-option:hover:not([data-selected]),
+.choice-option:has(:focus-visible):not([data-selected]) {
+  background-color: var(--bg-elevated);
+}
+.choice-option[data-selected] {
+  background-color: color-mix(in oklch, var(--primary) 9%, transparent);
+  border-color: color-mix(in oklch, var(--primary) 32%, transparent);
+}
+.choice-option[data-selected]:hover,
+.choice-option[data-selected]:has(:focus-visible) {
+  background-color: color-mix(in oklch, var(--primary) 14%, transparent);
+}
+
+/* ====================================================================
+   REFERENCE MENTION TOKENS
+   `{{nodeId.path}}` tokens painted by the mention overlay in workflow
+   param fields (components/ui/mention + ReferenceField). While complete
+   tokens exist the input's own text is transparent (caret kept) and the
+   position:absolute overlay owns every glyph — plain segments in
+   foreground, tokens tinted per below. One text layer, no ghosting.
+   [data-state="unknown"] marks references whose root doesn't resolve to
+   a connected upstream node.
+   ==================================================================== */
+.reference-tokens [data-tag] {
+  border-radius: 4px;
+  background-color: color-mix(in oklch, var(--color-blue-500) 14%, transparent);
+  color: var(--color-blue-600);
+}
+.dark .reference-tokens [data-tag],
+.midnight .reference-tokens [data-tag] {
+  color: var(--color-blue-400);
+}
+.reference-tokens [data-tag][data-state='unknown'] {
+  background-color: color-mix(
+    in oklch,
+    var(--color-amber-500) 16%,
+    transparent
+  );
+  color: var(--color-amber-600);
+}
+.dark .reference-tokens [data-tag][data-state='unknown'],
+.midnight .reference-tokens [data-tag][data-state='unknown'] {
+  color: var(--color-amber-400);
+}
+
+/* ====================================================================
+   USER FOOTER + ACCOUNT POPOVER + DIALOG PRIMITIVE
+   Implements USER_FOOTER_SPEC.md §1 trigger card, §3 popover panel,
+   §4 Dialog primitive. Bound to the existing Radix DropdownMenu /
+   Dialog primitives; this section only re-skins them.
+   ==================================================================== */
+
+/* ── §1.2 Trigger card ─────────────────────────────────────────────── */
+/* Sharp soft rungs (the fills self-theme — the former .dark fork is
+   obsolete). !important still needed to beat SidebarMenuButton's cva. */
+.user-footer-card {
+  background: var(--fill-2) !important;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+}
+.user-footer-card:hover,
+.user-footer-card[data-state="open"] {
+  background: var(--fill-1) !important;
+}
+.user-footer-card:focus-visible {
+  outline: none;
+  background: var(--fill-1) !important;
+  box-shadow: var(--shadow-focus);
+}
+
+/* ── §1.3 Avatar ───────────────────────────────────────────────────── */
+.user-footer-avatar {
+  /* Sharp fallback grammar (ruling #21): fill-2 well + fill-3 hairline —
+     the identity gradient is retired */
+  border-radius: var(--radius-md);
+  background: var(--fill-2);
+  box-shadow: inset 0 0 0 1px var(--fill-3);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.user-footer-avatar [data-radix-avatar-image],
+.user-footer-avatar img {
+  border-radius: var(--radius-md);
+}
+.user-footer-avatar-fallback {
+  background: transparent !important;
+  color: var(--text-primary);
+  font-size: var(--fs-body-md);
+  font-weight: var(--fw-semibold);
+  border-radius: var(--radius-md);
+}
+.user-footer-avatar-fallback--sm {
+  font-size: var(--fs-caption);
+}
+
+/* ── §1.4 Name + email column ──────────────────────────────────────── */
+.user-footer-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  min-width: 0;
+  line-height: 1.15;
+}
+.user-footer-name {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.user-footer-email {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: var(--fw-regular);
+  /* caption prose rides tier-2 — tier-3 (0.4) is below AA for text */
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── §1.5 Trailing chevron ─────────────────────────────────────────── */
+.user-footer-chev {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* ── §3 Popover panel ──────────────────────────────────────────────── */
+.user-footer-popover {
+  /* Sharp floating menu: tier 4 + fill-2 hairline + shadow-md + blur —
+     the double frame (outer ink ring + inset border) is retired */
+  width: 220px !important;
+  min-width: 220px !important;
+  padding: 6px !important;
+  background: var(--bg-overlay) !important;
+  border: 1px solid var(--fill-2) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-md) !important;
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+  font-family: var(--font-sans);
+  color: var(--text-secondary);
+  transform-origin: bottom center;
+}
+.user-footer-popover[data-state="open"] {
+  animation: ufPopEnter 150ms var(--motion-ease-out);
+}
+.user-footer-popover[data-side="top"] {
+  transform-origin: bottom center;
+}
+.user-footer-popover[data-side="right"],
+.user-footer-popover[data-side="left"],
+.user-footer-popover[data-side="bottom"] {
+  transform-origin: top center;
+}
+@keyframes ufPopEnter {
+  0%   { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0)    scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .user-footer-popover[data-state="open"] { animation: none; }
+}
+
+/* ── §3.2 Menu header — retired (QA 2026-07-17): the eyebrow email header
+      was replaced by the reference identity header (avatar + name + email),
+      styled with utilities in rail-avatar-menu.tsx. ─────────────────── */
+
+/* ── §3.3 Menu items ───────────────────────────────────────────────── */
+.user-footer-menu-item {
+  /* Sharp menu-row grammar: 14px/20 regular tier-1-on-highlight; the
+     former 12px font-light density is retired with the popover skin */
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  height: 30px;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--text-primary) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 14px !important;
+  line-height: 20px;
+  font-weight: var(--fw-regular) !important;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 150ms var(--motion-ease-out),
+    color 150ms var(--motion-ease-out);
+}
+.user-footer-menu-item:hover,
+.user-footer-menu-item:focus,
+.user-footer-menu-item[data-highlighted],
+.user-footer-menu-item[data-state="open"] {
+  background: var(--fill-2) !important;
+  color: var(--text-primary) !important;
+}
+.user-footer-popover .user-footer-menu-item > svg,
+.user-footer-popover .user-footer-menu-item > .user-footer-menu-icon,
+.user-footer-popover .user-footer-menu-item > span > svg,
+.user-footer-menu-item.user-footer-menu-item > svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+.user-footer-menu-item:hover > svg,
+.user-footer-menu-item[data-highlighted] > svg {
+  color: var(--text-primary);
+}
+.user-footer-menu-item > .user-footer-menu-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.user-footer-menu-item.is-danger {
+  color: var(--status-danger-1) !important;
+}
+.user-footer-menu-item.is-danger > svg { color: var(--status-danger-1); }
+.user-footer-menu-item.is-danger:hover,
+.user-footer-menu-item.is-danger[data-highlighted] {
+  background: color-mix(in srgb, var(--status-danger-1) 14%, transparent) !important;
+  color: var(--status-danger-1) !important;
+}
+.user-footer-menu-item.is-danger:hover > svg,
+.user-footer-menu-item.is-danger[data-highlighted] > svg { color: var(--status-danger-1); }
+
+/* Active menu row (filled bg, primary text, medium weight). Used by the
+   workspace switcher to mark the currently-selected workspace. */
+.user-footer-menu-item.is-active {
+  background: var(--fill-1) !important;
+  color: var(--text-primary) !important;
+  font-weight: var(--fw-medium) !important;
+}
+.user-footer-menu-item.is-active > svg {
+  color: var(--text-primary);
+}
+
+/* ── §3.3 Menu divider ─────────────────────────────────────────────── */
+.user-footer-menu-divider {
+  height: 1px;
+  background: var(--fill-2);
+  margin: 4px 2px;
+  border: 0;
+}
+
+/* Trailing badge inside a menu row (notifications count etc.) */
+.user-footer-menu-badge {
+  margin-left: auto;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: var(--accent-primary);
+  color: var(--accent-primary-text);
+  font-size: 10px;
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ====================================================================
+   WORKSPACE SWITCHER (WORKSPACE_SWITCHER_SPEC.md §1)
+   Sits below the brand header. Trigger is a 32px-tall pill; the
+   popover it opens reuses .user-footer-popover but anchors below.
+   Pseudo-element hairline (§2) intentionally omitted — modulex-ui's
+   sidebar has no matching topbar border to align against.
+   ==================================================================== */
+.workspace-switcher-trigger {
+  /* Sharp soft rungs: rest fill-2 → hover/open fill-1; keyboard focus =
+     two-layer ring; press-scale removed (ruling #8) */
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 6px 12px;
+  background: var(--fill-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  transition:
+    background 150ms var(--motion-ease-out),
+    color 150ms var(--motion-ease-out),
+    box-shadow 150ms var(--motion-ease-out);
+}
+.workspace-switcher-trigger:hover,
+.workspace-switcher-trigger[data-state="open"] {
+  background: var(--fill-1);
+}
+.workspace-switcher-trigger:focus-visible {
+  outline: none;
+  background: var(--fill-1);
+  box-shadow: var(--shadow-focus);
+}
+.workspace-switcher-icon  { color: var(--text-secondary); flex-shrink: 0; }
+.workspace-switcher-label {
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.workspace-switcher-chev  { color: var(--text-muted); flex-shrink: 0; }
+
+
+/* Modifier on .user-footer-popover for the workspace switcher dropdown:
+   relax the fixed 220px width so longer org names don't truncate, but
+   keep 220px as a minimum (matches spec §3.2). */
+.workspace-switcher-popover {
+  width: auto !important;
+  min-width: 220px !important;
+  max-width: 320px !important;
+}
+
+/* ====================================================================
+   §4 Dialog primitive re-skin
+   Targets components/ui/dialog.tsx via the .uf-dialog-* classes
+   used by Dialog* exports. Backdrop blur, double border, spring
+   entrance, sm/md/lg sizes, header/body/footer rhythm.
+   ==================================================================== */
+
+/* Modal scrim stays nearly invisible. Light keeps the Sharp fill-2 ink;
+   the dark family uses a lower-alpha white veil through --dialog-scrim. */
+.uf-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--dialog-scrim);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+/* Sharp modal surface: opaque modal tier, semantic hairline, r-12, shadow-lg.
+   Enter/exit animation is applied by dialog.tsx via tailwindcss-animate
+   (fade + zoom-95, 200ms). */
+.uf-dialog-surface {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1001;
+  width: calc(100% - 48px);
+  background: var(--dialog-surface);
+  border: 1px solid var(--dialog-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  font-family: var(--font-sans);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 96px);
+}
+
+.uf-dialog-surface.sm { max-width: 400px; }
+.uf-dialog-surface.md { max-width: 480px; }
+.uf-dialog-surface.lg { max-width: 560px; }
+.uf-dialog-surface.xl { max-width: 720px; }
+
+.uf-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 12px 12px 16px;
+  border-bottom: 1px solid var(--fill-2);
+  flex-shrink: 0;
+}
+.uf-dialog-title {
+  /* Sharp dialog title = sm-medium (14/20/500) tier-1 */
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
+  letter-spacing: 0;
+  margin: 0;
+}
+.uf-dialog-description {
+  margin: 4px 0 0 0;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  color: var(--text-secondary);
+}
+.uf-dialog-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background 120ms var(--motion-ease-out),
+    color 120ms var(--motion-ease-out);
+}
+.uf-dialog-close:hover,
+.uf-dialog-close:focus {
+  background: var(--fill-2);
+  color: var(--text-primary);
+}
+.uf-dialog-close:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.uf-dialog-body {
+  padding: 18px 20px 22px 20px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--fill-1) transparent;
+}
+.uf-dialog-body::-webkit-scrollbar { width: 6px; }
+.uf-dialog-body::-webkit-scrollbar-thumb {
+  background: var(--fill-1);
+  border-radius: 9999px;
+}
+
+.uf-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--fill-2);
+  background: var(--fill-3);
+  flex-shrink: 0;
+}
+
+/* ====================================================================
+   ACCESSIBILITY GLOBALS
+   - Skip-to-content link: visually hidden until keyboard-focused.
+   - prefers-reduced-motion: collapse CSS animations/transitions to
+     near-zero (events still fire). JS-driven motion/react animations
+     are gated separately via MotionConfig reducedMotion="user".
+   ==================================================================== */
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: var(--bg-overlay);
+  border: 1px solid var(--fill-2);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: var(--fw-medium);
+  /* bg-overlay is a translucent veil in the default dark — blur keeps
+     the floating grammar legible over arbitrary content */
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+}
+.skip-link:focus-visible {
+  top: 8px;
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ====================================================================
+   BRAND SPINNER (components/ui/brand-spinner.tsx)
+   Four "modules" pulsing clockwise — the ModuleX loading glyph.
+   Reduced motion: animation never starts; the static 4-module glyph at
+   resting opacity still reads as activity.
+   ==================================================================== */
+.brand-spinner rect {
+  opacity: 0.3;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brand-spinner rect {
+    animation: brand-spinner-pulse 1.2s infinite;
+    animation-timing-function: ease-in-out;
+  }
+  .brand-spinner rect:nth-child(2) { animation-delay: 0.15s; }
+  .brand-spinner rect:nth-child(3) { animation-delay: 0.3s; }
+  .brand-spinner rect:nth-child(4) { animation-delay: 0.45s; }
+}
+@keyframes brand-spinner-pulse {
+  0%, 60%, 100% {
+    opacity: 0.3;
+    transform: scale(0.85);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

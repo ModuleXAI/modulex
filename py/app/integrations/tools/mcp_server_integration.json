@@ -1,0 +1,123 @@
+{
+  "integration_type": "tool",
+  "name": "mcp_server",
+  "display_name": "MCP Server",
+  "description": "Connect to external Model Context Protocol (MCP) servers to use their tools in your workflows. Each credential represents a connection to a different MCP server.",
+  "version": "1.0.0",
+  "author": "ModuleX",
+  "logo": "modulex:mcp-server-themed",
+  "app_url": "https://modelcontextprotocol.io",
+  "docs_url": "https://modelcontextprotocol.io/docs",
+  "categories": ["External Integrations", "AI Tools", "Developer Tools & Infrastructure"],
+
+  "actions": [
+    {
+      "name": "dynamic",
+      "description": "Tools are discovered dynamically from the connected MCP server. Add a credential to see available tools.",
+      "is_dynamic": true,
+      "parameters": {}
+    }
+  ],
+
+  "auth_schemas": [
+    {
+      "auth_type": "custom",
+      "display_name": "MCP Server Connection",
+      "description": "Connect to a remote MCP server. Headers can include authentication (e.g., Authorization: Bearer token)",
+      "setup_environment_variables": [
+        {
+          "name": "server_url",
+          "display_name": "Server URL",
+          "description": "MCP Server endpoint URL",
+          "required": true,
+          "sensitive": false,
+          "sample_format": "https://my-mcp-server.com/sse"
+        },
+        {
+          "name": "headers",
+          "display_name": "Headers (JSON)",
+          "description": "HTTP headers including authentication (e.g., {\"Authorization\": \"Bearer token\"})",
+          "required": false,
+          "sensitive": true,
+          "sample_format": "{\"Authorization\": \"Bearer your-token\"}"
+        }
+      ],
+      "test_endpoint": null,
+      "notes": "After adding the credential, the system will connect to the MCP server to discover available tools. You can refresh the tool list at any time."
+    }
+  ],
+
+  "features": {
+    "dynamic_tool_discovery": true,
+    "supports_refresh": true,
+    "credential_is_server": true
+  },
+
+  "metadata_schema": {
+    "type": "object",
+    "description": "Schema for credentials_metadata field when using MCP Server",
+    "properties": {
+      "discovered_at": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the tools were first discovered"
+      },
+      "last_refreshed_at": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the tools were last refreshed"
+      },
+      "refresh_count": {
+        "type": "integer",
+        "description": "Number of times the tool list has been refreshed"
+      },
+      "server_info": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "MCP server name"
+          },
+          "version": {
+            "type": "string",
+            "description": "MCP server version"
+          },
+          "protocol_version": {
+            "type": "string",
+            "description": "MCP protocol version"
+          }
+        }
+      },
+      "tools": {
+        "type": "array",
+        "description": "List of discovered tools",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Tool name"
+            },
+            "description": {
+              "type": "string",
+              "description": "Tool description"
+            },
+            "input_schema": {
+              "type": "object",
+              "description": "JSON Schema for tool input parameters"
+            }
+          },
+          "required": ["name"]
+        }
+      },
+      "resources": {
+        "type": "array",
+        "description": "List of discovered resources (optional)"
+      },
+      "prompts": {
+        "type": "array",
+        "description": "List of discovered prompts (optional)"
+      }
+    }
+  }
+}

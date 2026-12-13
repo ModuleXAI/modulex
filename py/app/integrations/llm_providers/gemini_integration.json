@@ -1,0 +1,129 @@
+{
+  "integration_type": "llm_provider",
+  "name": "gemini",
+  "display_name": "Gemini",
+  "description": "Google's Gemini models for advanced reasoning, multimodal tasks, and long-context processing",
+  "version": "1.0.0",
+  "author": "ModuleX",
+  "logo": "modulex:gemini-themed",
+  "app_url": "https://ai.google.dev",
+  "docs_url": "https://ai.google.dev/docs",
+  "categories": ["AI & LLM Providers", "ai", "chat", "reasoning", "multimodal"],
+
+  "models": [
+    {
+      "id": "gemini-2.5-flash",
+      "display_name": "Gemini 2.5 Flash",
+      "provider": "Gemini",
+      "provider_id": "gemini",
+      "max_input_tokens": 1048576,
+      "max_output_tokens": 65536,
+      "body_extra": { "model": "gemini-2.5-flash" },
+      "headers_extra": {},
+      "description": "Google's reasoning-enhanced fast AI: Uses thinking budget for deeper analysis on complex tasks. Balances speed, cost & quality. Excels at math/logic problems requiring thought. Best for devs needing controllable, accurate reasoning",
+      "data_freshness": "2025-01-01",
+      "intelligence": 3,
+      "speed": 3,
+      "supports_vision": true,
+      "input_usd_per_1m_tokens": 0.30,
+      "output_usd_per_1m_tokens": 2.50
+    },
+    {
+      "id": "gemini-2.5-flash-lite",
+      "display_name": "Gemini 2.5 Flash Lite",
+      "provider": "Gemini",
+      "provider_id": "gemini",
+      "max_input_tokens": 1048576,
+      "max_output_tokens": 65536,
+      "body_extra": { "model": "gemini-2.5-flash-lite" },
+      "headers_extra": {},
+      "description": "Google's reasoning-enhanced fast AI: Uses thinking budget for deeper analysis on complex tasks. Balances speed, cost & quality. Excels at math/logic problems requiring thought. Best for devs needing controllable, accurate reasoning",
+      "data_freshness": "2025-01-01",
+      "intelligence": 2,
+      "speed": 4,
+      "supports_vision": true,
+      "input_usd_per_1m_tokens": 0.10,
+      "output_usd_per_1m_tokens": 0.40
+    },
+    {
+      "id": "gemini-2.5-pro",
+      "display_name": "Gemini 2.5 Pro",
+      "provider": "Gemini",
+      "provider_id": "gemini",
+      "max_input_tokens": 1048576,
+      "max_output_tokens": 65536,
+      "body_extra": { "model": "gemini-2.5-pro" },
+      "headers_extra": {},
+      "description": "Google's leading reasoning AI: a thinking model at the forefront of AI. Processes up to 1 million words, topping benchmarks like LMArena and Humanity's Last Exam. Enhanced to 66K-word outputs excelling in complex problem-solving and agentic code applications.",
+      "data_freshness": "2025-01-01",
+      "intelligence": 5,
+      "speed": 2,
+      "supports_vision": true,
+      "input_usd_per_1m_tokens": 2.50,
+      "output_usd_per_1m_tokens": 15.00
+    }
+  ],
+
+  "auth_schemas": [
+    {
+      "auth_type": "api_key",
+      "display_name": "API Key Authentication",
+      "description": "Connect using Google AI API Key",
+      "setup_instructions": [
+        "Go to https://aistudio.google.com/app/apikey",
+        "Click 'Create API Key'",
+        "Select a Google Cloud project or create a new one",
+        "Click 'Create API key in existing project'",
+        "Copy the API key",
+        "Paste it below"
+      ],
+      "setup_environment_variables": [
+        {
+          "name": "api_key",
+          "display_name": "API Key",
+          "description": "Your Google AI API key",
+          "required": true,
+          "sensitive": true,
+          "sample_format": "AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+          "validation_regex": "^AIza[0-9A-Za-z\\-_]{35}$",
+          "about_url": "https://aistudio.google.com/app/apikey"
+        },
+        {
+          "name": "base_url",
+          "display_name": "Base URL",
+          "description": "Custom HTTPS endpoints require approval in this installation’s model settings.",
+          "required": false,
+          "sensitive": false,
+          "default": "https://generativelanguage.googleapis.com/v1beta",
+          "sample_format": "https://generativelanguage.googleapis.com/v1beta",
+          "validation_regex": "^https?://.*"
+        }
+      ],
+      "test_endpoint": {
+        "url": "https://generativelanguage.googleapis.com/v1beta/models",
+        "method": "GET",
+        "headers": {
+          "x-goog-api-key": "{api_key}"
+        },
+        "success_indicators": {
+          "status_codes": [
+            200
+          ],
+          "response_fields": [
+            "models"
+          ]
+        },
+        "cost_level": "none",
+        "description": "Check access to the provider model list."
+      }
+    }
+  ],
+
+  "metadata": {
+    "created_at": "2025-01-23",
+    "updated_at": "2025-01-23",
+    "status": "active",
+    "recommended": true,
+    "popularity_score": 88
+  }
+}

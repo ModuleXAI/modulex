@@ -1,0 +1,2 @@
+export const SERVER_WORKFLOW_LAYOUT_ENABLED =
+  process.env.NEXT_PUBLIC_WORKFLOW_SERVER_LAYOUT === "true";

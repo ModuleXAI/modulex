@@ -1,0 +1,129 @@
+{
+  "integration_type": "llm_provider",
+  "name": "xai",
+  "display_name": "xAI",
+  "description": "xAI's Grok models for advanced reasoning, coding, and real-time information access",
+  "version": "1.0.0",
+  "author": "ModuleX",
+  "logo": "modulex:xai-themed",
+  "app_url": "https://console.x.ai",
+  "docs_url": "https://docs.x.ai",
+  "categories": ["AI & LLM Providers", "ai", "chat", "reasoning", "coding"],
+
+  "models": [
+    {
+      "id": "grok-4-0709",
+      "display_name": "Grok 4",
+      "provider": "xAI",
+      "provider_id": "xai",
+      "max_input_tokens": 256000,
+      "max_output_tokens": 256000,
+      "body_extra": { "model": "grok-4-0709" },
+      "headers_extra": {},
+      "description": "xAI's latest intelligent model: Excels in coding, especially web development. Available with Grok Code for agentic coding tasks. State-of-the-art on SWE-bench Verified and TAU-bench. Best for real-world coding, complex problem-solving, and tasks benefiting from deeper reasoning.",
+      "data_freshness": "2024-10-01",
+      "intelligence": 5,
+      "speed": 3,
+      "supports_vision": true,
+      "input_usd_per_1m_tokens": 3.00,
+      "output_usd_per_1m_tokens": 15.00
+    },
+    {
+      "id": "grok-code-fast-1",
+      "display_name": "Grok Code Fast",
+      "provider": "xAI",
+      "provider_id": "xai",
+      "max_input_tokens": 256000,
+      "max_output_tokens": 10000,
+      "body_extra": { "model": "grok-code-fast-1" },
+      "headers_extra": {},
+      "description": "xAI's reasoning-enhanced fast AI: Uses thinking budget for deeper analysis on complex tasks. Balances speed, cost & quality. Excels at math/logic problems requiring thought. Best for devs needing controllable, accurate reasoning",
+      "data_freshness": "2024-10-01",
+      "intelligence": 4,
+      "speed": 3,
+      "supports_vision": false,
+      "input_usd_per_1m_tokens": 0.20,
+      "output_usd_per_1m_tokens": 1.50
+    },
+    {
+      "id": "grok-4-fast",
+      "display_name": "Grok 4 Fast",
+      "provider": "xAI",
+      "provider_id": "xai",
+      "max_input_tokens": 2000000,
+      "max_output_tokens": 30000,
+      "body_extra": { "model": "grok-4-fast" },
+      "headers_extra": {},
+      "description": "xAI's reasoning-enhanced fast AI: Uses thinking budget for deeper analysis on complex tasks. Balances speed, cost & quality. Excels at math/logic problems requiring thought. Best for devs needing controllable, accurate reasoning",
+      "data_freshness": "2024-10-01",
+      "intelligence": 3,
+      "speed": 4,
+      "supports_vision": true,
+      "input_usd_per_1m_tokens": 0.20,
+      "output_usd_per_1m_tokens": 0.50
+    }
+  ],
+
+  "auth_schemas": [
+    {
+      "auth_type": "api_key",
+      "display_name": "API Key Authentication",
+      "description": "Connect using xAI API Key",
+      "setup_instructions": [
+        "Go to https://console.x.ai/team",
+        "Navigate to 'API Keys' section",
+        "Click 'Create new API key'",
+        "Give it a descriptive name",
+        "Copy the API key (starts with 'xai-')",
+        "Paste it below"
+      ],
+      "setup_environment_variables": [
+        {
+          "name": "api_key",
+          "display_name": "API Key",
+          "description": "Your xAI API key",
+          "required": true,
+          "sensitive": true,
+          "sample_format": "xai-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "validation_regex": "^xai-[a-zA-Z0-9\\-_]{20,}$",
+          "about_url": "https://console.x.ai/team"
+        },
+        {
+          "name": "base_url",
+          "display_name": "Base URL",
+          "description": "Custom HTTPS endpoints require approval in this installation’s model settings.",
+          "required": false,
+          "sensitive": false,
+          "default": "https://api.x.ai/v1",
+          "sample_format": "https://api.x.ai/v1",
+          "validation_regex": "^https?://.*"
+        }
+      ],
+      "test_endpoint": {
+        "url": "https://api.x.ai/v1/models",
+        "method": "GET",
+        "headers": {
+          "Authorization": "Bearer {api_key}"
+        },
+        "success_indicators": {
+          "status_codes": [
+            200
+          ],
+          "response_fields": [
+            "data"
+          ]
+        },
+        "cost_level": "none",
+        "description": "Check access to the provider model list."
+      }
+    }
+  ],
+
+  "metadata": {
+    "created_at": "2025-01-23",
+    "updated_at": "2025-01-23",
+    "status": "active",
+    "recommended": true,
+    "popularity_score": 85
+  }
+}

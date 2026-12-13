@@ -1,0 +1,12 @@
+# Production targets
+[production]
+> 0.5%
+last 2 versions
+not dead
+not Safari < 15.4
+
+# Development targets
+[development]
+last 1 chrome version
+last 1 firefox version
+last 1 safari version

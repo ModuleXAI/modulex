@@ -1,0 +1,301 @@
+{
+  "_description": "Per-scenario max output tokens for LLM calls. Resolution order: models[<integration:model_id>][scenario] -> defaults[scenario] -> null (provider default). Backend-only; never exposed to frontend.",
+  "_scenarios": [
+    "simple_chat",
+    "chat_with_knowledge",
+    "workflow_llm_node",
+    "workflow_agent_node",
+    "composer_main",
+    "composer_subagent"
+  ],
+  "defaults": {
+    "simple_chat": 8000,
+    "chat_with_knowledge": 10000,
+    "workflow_llm_node": 4000,
+    "workflow_agent_node": 12000,
+    "composer_main": 32000,
+    "composer_subagent": 4000
+  },
+  "models": {
+    "anthropic:claude-opus-4.6": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "anthropic:claude-opus-4.7": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "anthropic:claude-sonnet-4.6": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "anthropic:claude-haiku-4.5": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "bedrock:bedrock-claude-sonnet-4.6": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "bedrock:bedrock-claude-opus-4.6": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "bedrock:bedrock-claude-opus-4.7": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "bedrock:bedrock-claude-haiku-4.5": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "gemini:gemini-2.5-flash": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "gemini:gemini-2.5-flash-lite": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "gemini:gemini-2.5-pro": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "openai:gpt-5.1": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "openai:gpt-5.4": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "openai:gpt-5.4-pro": {
+      "simple_chat": 12000,
+      "chat_with_knowledge": 16000,
+      "workflow_llm_node": 8000,
+      "workflow_agent_node": 20000,
+      "composer_main": 48000,
+      "composer_subagent": 8000
+    },
+    "openai:gpt-5.2": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "openai:gpt-5.2-pro": {
+      "simple_chat": 12000,
+      "chat_with_knowledge": 16000,
+      "workflow_llm_node": 8000,
+      "workflow_agent_node": 20000,
+      "composer_main": 48000,
+      "composer_subagent": 8000
+    },
+    "openai:gpt-5": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "openai:gpt-5-mini": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "openai:gpt-5-nano": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "openai:gpt-5-chat-latest": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 16384,
+      "composer_subagent": 4000
+    },
+    "openai:gpt-5-codex": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "openai:gpt-4.1": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "openai:gpt-4.1-mini": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "openai:gpt-4.1-nano": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "openai:o1": {
+      "simple_chat": 12000,
+      "chat_with_knowledge": 16000,
+      "workflow_llm_node": 8000,
+      "workflow_agent_node": 20000,
+      "composer_main": 48000,
+      "composer_subagent": 8000
+    },
+    "openai:o1-pro": {
+      "simple_chat": 12000,
+      "chat_with_knowledge": 16000,
+      "workflow_llm_node": 8000,
+      "workflow_agent_node": 20000,
+      "composer_main": 48000,
+      "composer_subagent": 8000
+    },
+    "openai:o3-pro": {
+      "simple_chat": 12000,
+      "chat_with_knowledge": 16000,
+      "workflow_llm_node": 8000,
+      "workflow_agent_node": 20000,
+      "composer_main": 48000,
+      "composer_subagent": 8000
+    },
+    "openai:o3": {
+      "simple_chat": 12000,
+      "chat_with_knowledge": 16000,
+      "workflow_llm_node": 8000,
+      "workflow_agent_node": 20000,
+      "composer_main": 48000,
+      "composer_subagent": 8000
+    },
+    "openai:o3-deep-research": {
+      "simple_chat": 12000,
+      "chat_with_knowledge": 16000,
+      "workflow_llm_node": 8000,
+      "workflow_agent_node": 20000,
+      "composer_main": 48000,
+      "composer_subagent": 8000
+    },
+    "openai:o4-mini": {
+      "simple_chat": 12000,
+      "chat_with_knowledge": 16000,
+      "workflow_llm_node": 8000,
+      "workflow_agent_node": 20000,
+      "composer_main": 48000,
+      "composer_subagent": 8000
+    },
+    "openai:o4-mini-deep-research": {
+      "simple_chat": 12000,
+      "chat_with_knowledge": 16000,
+      "workflow_llm_node": 8000,
+      "workflow_agent_node": 20000,
+      "composer_main": 48000,
+      "composer_subagent": 8000
+    },
+    "openai:o3-mini": {
+      "simple_chat": 12000,
+      "chat_with_knowledge": 16000,
+      "workflow_llm_node": 8000,
+      "workflow_agent_node": 20000,
+      "composer_main": 48000,
+      "composer_subagent": 8000
+    },
+    "xai:grok-4-0709": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 32000,
+      "composer_subagent": 4000
+    },
+    "xai:grok-code-fast-1": {
+      "simple_chat": 4096,
+      "chat_with_knowledge": 6144,
+      "workflow_llm_node": 2048,
+      "workflow_agent_node": 8192,
+      "composer_main": 8192,
+      "composer_subagent": 2048
+    },
+    "xai:grok-4-fast": {
+      "simple_chat": 8000,
+      "chat_with_knowledge": 10000,
+      "workflow_llm_node": 4000,
+      "workflow_agent_node": 12000,
+      "composer_main": 30000,
+      "composer_subagent": 4000
+    }
+  }
+}

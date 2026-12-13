@@ -1,0 +1,42 @@
+# Security policy
+
+## Report a concern privately
+
+This is a local candidate with no published support channel or stable release. Share a private report with the maintainer who supplied this checkout. If you cannot identify the maintainer, keep the report private until a contact is verified. For a public release, maintainers must first publish and test a confidential reporting channel. [GitHub private vulnerability reporting](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability) is one option.
+
+Include the affected revision or image digest, operating system, installation mode, expected behavior, observed impact and a minimal reproduction using synthetic data on your own isolated test instance. Omit production URLs, identifiers, credentials, request captures, screenshots of real workspaces, logs and backups. Never post a suspected vulnerability or a real key in a public issue.
+
+## Who to trust
+
+- The operator controls the host, image, database, volume and installation keys. Anyone with operating system or Docker administration rights can access sensitive data. Use a dedicated account, encrypted disks and private backups. Keep the laptop and VM patched.
+- A workspace owner controls invitations and membership. Invite only trusted collaborators. The original workspace model grants invitees administrator capabilities, including authoring workflows and using shared connections. There is no read-only invitation role. Give mutually untrusted users separate installations.
+- An application, project or MCP client can invoke the operations granted to it. Outputs can disclose data from credentials or tools it is allowed to use. Give each consumer a separate key and the smallest required set of workflows and tools. Use restricted provider accounts.
+- A workflow, retrieved document or model response can contain untrusted instructions. Review generated workflows before deployment, especially tool parameters, outbound requests, webhook triggers, scheduled jobs and operations with side effects. A real test run can change external systems.
+
+## Protect the installation
+
+**Setup and sessions.** Only the first owner can use the installation code. Later accounts need an invitation matching the email address. Keep setup codes and invitation links private. The local login uses Argon2id password hashes. The browser receives an HttpOnly, SameSite=Lax session cookie with a seven-day lifetime. HTTPS origins also set Secure. Session records hold digests. Logout and [password reset](docs/recovery.md#lost-account-password) invalidate sessions. Login, invitations and administrative recovery do not depend on email delivery.
+
+**Browser.** The [Next.js request proxy](web/proxy.ts) creates a fresh nonce for scripts on each dynamic page. The browser connects to this installation for HTTP and WebSocket calls. Opening a video result can contact the embedded video service. The interface needs inline styles. Test file editing, streaming and themes when changing the [content security policy](https://nextjs.org/docs/app/guides/content-security-policy). Never cache authenticated pages at a shared proxy.
+
+**Secrets.** Installations generate independent random keys. Provider credentials use authenticated encryption with per-credential key derivation. This protects stored credential values while the master key remains private. The running backend can decrypt authorized credentials. Database records, documents, prompts, workflow inputs, outputs and history can contain plain user content. Keep passwords and tokens in credential fields. Do not put them in chat, source, node text, URLs, shared shell history or example files. Keep encryption keys with their matching data when restoring. See [OWASP secrets management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html).
+
+**Network.** Compose publishes one loopback port. The native launcher binds locally and runs under your account. For a VM, keep the default binding, terminate TLS at a trusted proxy, set the exact `PUBLIC_URL`, preserve Host, limit inbound traffic and disable sensitive request logging. Prefer a private network. The bundled proxy listens on plain HTTP within its network boundary. Protect the service network and avoid untrusted containers on the same network. Never publish PostgreSQL, Valkey or the internal service ports. Never give workflows access to Docker administration.
+
+**Outbound access.** After the build, core workflows and local document search need no internet access. Selected integrations, identity providers, remote JWKS, hosted model inference and optional hosted Code execution can contact external services. Data can leave the installation through these features. Apply outbound firewall restrictions, including restrictions on cloud metadata, internal networks and control planes. The HTTP node's destination checks do not cover every SDK, database driver or third-party tool. Review the installation-wide allowlist and model endpoints before enabling them. Avoid machine credentials with broad privileges.
+
+**Code nodes.** The default Python and JavaScript interpreters run as WebAssembly guests in a separate process with memory, time, computation and byte limits. Guests receive explicit inputs. Avoid supplying secrets. Keep the interpreter, standard library and Wasmtime versions current. Disable Code with `MODULEX_CODE_PROVIDER=disabled` if it is unnecessary. Read the [execution limits](docs/deployment.md#workflows-and-integrations) before enabling a remote execution provider.
+
+**Files.** Workspace and knowledge objects use separate storage. A signed, time-limited upload authorization binds staged bytes to the caller, workspace, purpose and size. An interrupted upload can remain until its authorization expires and cleanup succeeds. Authenticated downloads check the current workspace and a live metadata record. Treat file contents as untrusted. Preview restrictions do not scan documents for malware. Archiving a record does not guarantee physical erasure. Remember storage snapshots and backups when handling a deletion request.
+
+**OAuth.** A connection must return to the signed-in browser that started the authorization. The installation stores encrypted, state-bound data in Valkey for at most five minutes, consumes it once and checks that the active user still administers the workspace. The external provider sees its own client ID and callback address. Clear pending authorization by waiting for expiry or restarting the installation.
+
+## Diagnostics and incident response
+
+The launchers set `ORT_DISABLE_TELEMETRY=1` before ONNX Runtime initializes. This also covers its import check during the image build. The [runtime privacy guide](https://github.com/microsoft/onnxruntime/blob/v1.32.0/docs/Privacy.md#disabling-telemetry) explains why a later API call would be insufficient. The offline installation test checks for device and event cache files after document indexing and retrieval.
+
+The packaged launcher emits fixed lifecycle messages. It suppresses child process output and disables proxy and API access logs. Workspace history and the audit view are application data. They have separate access controls and can identify activity. External proxies, cloud services, database tools, debugging builds and browser developer tools can collect additional data. Limit retention and review those settings before exposing any service. Follow [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html).
+
+If exposure is suspected, isolate the installation, pause external work and preserve access-restricted evidence. Revoke affected provider, project, MCP and application credentials at their issuers. Invalidate sessions and review workspace members. Treat access to the volume or installation settings as possible exposure of all recoverable credentials. Coordinate a clean recovery and re-entry of affected secrets. Replacing the encryption key in place can destroy access to stored credentials.
+
+Use the [release checklist](docs/release.md) before redistribution. Automated checks have limited coverage. A clean scan alone cannot establish that an application is secure.

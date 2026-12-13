@@ -1,0 +1,1017 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "version": "1.0.0",
+  "description": "AI Knowledge Base for Workflow Generation - Static schema information",
+
+  "workflow_schema": {
+    "node_types": [
+      {
+        "type": "llm",
+        "description": "Single LLM call for text generation, analysis, or structured output",
+        "description_tr": "Tek LLM çağrısı - metin üretimi, analiz veya yapılandırılmış çıktı için",
+        "config_key": "llm_config",
+        "required_fields": ["llm"],
+        "optional_fields": ["system_prompt", "prompt_template", "structured_output_schema"],
+        "config_schema": {
+          "llm": {
+            "type": "LLMConfig",
+            "required": true,
+            "description": "LLM configuration (integration_name, provider_id, model_id, temperature)"
+          },
+          "system_prompt": {
+            "type": "string",
+            "required": false,
+            "description": "System prompt to set LLM behavior"
+          },
+          "prompt_template": {
+            "type": "string",
+            "required": false,
+            "description": "User message template with {{nodeId.path}} references"
+          },
+          "structured_output_schema": {
+            "type": "object",
+            "required": false,
+            "description": "JSON schema for structured output (forces JSON mode)"
+          }
+        },
+        "usage_examples": [
+          "Text analysis and summarization",
+          "Content classification",
+          "Data extraction",
+          "Translation",
+          "Structured data generation"
+        ],
+        "when_to_use": "Use for single LLM calls where you need text generation or analysis without tool access",
+        "when_not_to_use": "Don't use when LLM needs to call tools autonomously - use agent node instead"
+      },
+      {
+        "type": "tool",
+        "description": "Deterministic tool execution with explicit parameter control",
+        "description_tr": "Deterministik tool çağrısı - parametreler açıkça kontrol edilir",
+        "config_key": "tool_config",
+        "required_fields": ["tool", "input_mapping"],
+        "optional_fields": [],
+        "config_schema": {
+          "tool": {
+            "type": "ToolDefinition",
+            "required": true,
+            "description": "Tool to execute (integration_name, service_name, credential_id, parameter_defaults, parameter_overrides)"
+          },
+          "input_mapping": {
+            "type": "object",
+            "required": true,
+            "description": "Maps tool parameters to values. Use {{nodeId.path}} for dynamic references"
+          }
+        },
+        "usage_examples": [
+          "Web search with specific query",
+          "API calls to external services",
+          "Database operations",
+          "File operations",
+          "Sending messages to Slack/Email"
+        ],
+        "mcp_servers": {
+          "how": "To call a tool on an external MCP server, use THIS node with integration_name='mcp_server'. The credential_id picks which server (one credential = one MCP server), and service_name is the tool on it. There is no separate mcp node type - this is it.",
+          "discovery": "Call get_organization_credentials to list the org's mcp_server credentials; the tools each one offers are discovered from the server itself."
+        },
+        "when_to_use": "Use when you need a specific tool call with known parameters",
+        "when_not_to_use": "Don't use when LLM should decide which tool to use or what parameters to pass"
+      },
+      {
+        "type": "agent",
+        "description": "Autonomous agent with LLM + tools in a loop",
+        "description_tr": "Otonom ajan - LLM ve tool'ları döngüde kullanır",
+        "config_key": "agent_config",
+        "required_fields": ["llm", "system_prompt"],
+        "optional_fields": ["tools", "prompt_template", "input_mapping", "max_iterations"],
+        "config_schema": {
+          "llm": {
+            "type": "LLMConfig",
+            "required": true,
+            "description": "LLM configuration for the agent"
+          },
+          "tools": {
+            "type": "array<ToolDefinition>",
+            "required": false,
+            "default": [],
+            "description": "List of tools available to the agent"
+          },
+          "system_prompt": {
+            "type": "string",
+            "required": true,
+            "description": "System prompt defining agent behavior. Can use {{nodeId.path}} references"
+          },
+          "prompt_template": {
+            "type": "string",
+            "required": false,
+            "description": "User message template with {{nodeId.path}} references"
+          },
+          "input_mapping": {
+            "type": "object",
+            "required": false,
+            "description": "Maps input parameters for the agent"
+          },
+          "max_iterations": {
+            "type": "integer",
+            "required": false,
+            "default": 10,
+            "description": "Maximum number of tool call iterations"
+          }
+        },
+        "usage_examples": [
+          "Research tasks requiring multiple searches",
+          "Complex data gathering",
+          "Multi-step problem solving",
+          "Tasks requiring tool selection decisions"
+        ],
+        "when_to_use": "Use when LLM needs to autonomously decide which tools to call and iterate",
+        "when_not_to_use": "Don't use for simple, single-tool calls - use tool node instead for efficiency"
+      },
+      {
+        "type": "function",
+        "description": "Execute predefined functions like HTTP requests, validation, webhooks",
+        "description_tr": "Öntanımlı fonksiyonlar - HTTP, doğrulama, webhook",
+        "config_key": "function_config",
+        "required_fields": ["function_name"],
+        "optional_fields": ["input_mapping", "parameters"],
+        "config_schema": {
+          "function_name": {
+            "type": "string",
+            "required": true,
+            "description": "Name of predefined function to execute",
+            "allowed_values": ["http_request", "validate_schema", "send_webhook", "validate_workflow_schema"]
+          },
+          "input_mapping": {
+            "type": "object",
+            "required": false,
+            "description": "Maps function parameters to workflow state values"
+          },
+          "parameters": {
+            "type": "object",
+            "required": false,
+            "description": "Static parameters for the function"
+          }
+        },
+        "available_functions": [
+          {
+            "name": "http_request",
+            "display_name": "HTTP Request",
+            "description": "Make HTTP requests to external APIs (GET, POST, PUT, PATCH, DELETE)",
+            "category": "integration",
+            "parameters": [
+              {"name": "url", "type": "string", "required": true, "description": "Target URL"},
+              {"name": "method", "type": "select", "options": ["GET", "POST", "PUT", "PATCH", "DELETE"], "default": "GET"},
+              {"name": "headers", "type": "object", "required": false, "description": "Custom headers"},
+              {"name": "body", "type": "object", "required": false, "description": "Request body"},
+              {"name": "timeout", "type": "number", "default": 30, "description": "Timeout in seconds"},
+              {"name": "auth_type", "type": "select", "options": ["none", "bearer", "basic", "api_key"], "default": "none"}
+            ]
+          },
+          {
+            "name": "validate_schema",
+            "display_name": "Validate JSON Schema",
+            "description": "Validate data against a JSON schema",
+            "category": "validation",
+            "parameters": [
+              {"name": "data", "type": "object", "required": true, "description": "Data to validate"},
+              {"name": "schema", "type": "object", "required": true, "description": "JSON schema to validate against"}
+            ]
+          },
+          {
+            "name": "send_webhook",
+            "display_name": "Send Webhook",
+            "description": "Send data to a webhook URL",
+            "category": "integration",
+            "parameters": [
+              {"name": "url", "type": "string", "required": true, "description": "Webhook URL"},
+              {"name": "data", "type": "object", "required": true, "description": "Data to send"},
+              {"name": "headers", "type": "object", "required": false, "description": "Custom headers"}
+            ]
+          },
+          {
+            "name": "validate_workflow_schema",
+            "display_name": "Validate Workflow Schema",
+            "description": "Validate a workflow definition against the schema",
+            "category": "validation",
+            "parameters": [
+              {"name": "workflow", "type": "object", "required": true, "description": "Workflow definition to validate"}
+            ]
+          }
+        ],
+        "usage_examples": [
+          "Calling external REST APIs",
+          "Sending notifications via webhooks",
+          "Validating data formats",
+          "Custom integrations"
+        ],
+        "when_to_use": "Use for HTTP calls, webhooks, and validations that don't require LLM",
+        "when_not_to_use": "Don't use when you need integration-specific features - use tool node instead"
+      },
+      {
+        "type": "if_else",
+        "description": "Branch on a comparison - the first matching branch wins",
+        "description_tr": "Karşılaştırmaya göre dallanma - eşleşen ilk dal kazanır",
+        "config_key": "if_else_config",
+        "required_fields": ["expression_branches"],
+        "optional_fields": ["default_target"],
+        "config_schema": {
+          "expression_branches": {
+            "type": "array<ExpressionBranch>",
+            "required": true,
+            "description": "Ordered branches, evaluated top to bottom; the first match wins and nothing after it is checked. Each is {id, source, operator, value, target}",
+            "item_schema": {
+              "id": {"type": "string", "required": false, "description": "Label for this branch in run logs; generated when omitted"},
+              "source": {"type": "string", "required": true, "description": "What to look at - a {{nodeId.field}} reference or an input name"},
+              "operator": {
+                "type": "enum",
+                "required": true,
+                "allowed_values": ["equals", "not_equals", "contains", "not_contains", "greater_than", "less_than", "greater_than_or_equal", "less_than_or_equal", "starts_with", "ends_with", "is_empty", "is_not_empty", "matches_regex", "is_true", "is_false"],
+                "description": "How to compare source against value"
+              },
+              "value": {"type": "string", "required": false, "description": "What to compare against. Omitted for the unary operators is_empty, is_not_empty, is_true, is_false. Also accepts a {{nodeId.path}} reference for a dynamic comparison"},
+              "target": {"type": "string", "required": true, "description": "Node ID to run when this branch matches. It must already exist - it becomes a real outgoing edge"}
+            }
+          },
+          "default_target": {
+            "type": "string",
+            "required": false,
+            "description": "Node ID to run when no branch matches. The run ends here if omitted"
+          }
+        },
+        "output_schema": {
+          "matched_target": "{nodeId: {matched_target: '<the node ID this run branched to>'}} - written for observability; the routing itself is wired by the graph builder, so you never reference this"
+        },
+        "usage_examples": [
+          "Send scores at or above a threshold to review, the rest to the archive",
+          "Branch on an approval status field",
+          "Skip a step when an upstream field came back empty (is_empty)",
+          "Route by a structured-output field from an LLM node"
+        ],
+        "when_to_use": "Use when the branch follows from a value you can compare - a number, a status, a present/absent field",
+        "when_not_to_use": "Don't use when the decision needs judgement (intent, sentiment, topic) - use llm_router. Don't use for simple linear flows"
+      },
+      {
+        "type": "llm_router",
+        "description": "Branch on an LLM's decision - it answers with one of the route keys",
+        "description_tr": "LLM kararına göre dallanma - model route anahtarlarından biriyle yanıt verir",
+        "config_key": "llm_router_config",
+        "required_fields": ["llm", "routes"],
+        "optional_fields": ["prompt_template", "default_target"],
+        "config_schema": {
+          "llm": {
+            "type": "LLMConfig",
+            "required": true,
+            "description": "The model that makes the decision. Resolved from the organization's credentials by add_llm_router_node"
+          },
+          "routes": {
+            "type": "object",
+            "required": true,
+            "description": "{'answer the LLM may give': 'node ID to run'}. The keys are matched against the model's reply, so name them the words you asked it to answer with"
+          },
+          "prompt_template": {
+            "type": "string",
+            "required": false,
+            "description": "The decision instruction; supports {{nodeId.path}} references. List the allowed answers verbatim. Without it the model is handed the raw state and answers unpredictably"
+          },
+          "default_target": {
+            "type": "string",
+            "required": false,
+            "description": "Node ID to run when the reply matches no route key. The run ends there if omitted"
+          }
+        },
+        "output_schema": {
+          "matched_target": "{nodeId: {matched_target: '<the node ID this run branched to>'}} - written for observability; the routing itself is wired by the graph builder, so you never reference this"
+        },
+        "usage_examples": [
+          "Send a support message to the team that handles it (intent classification)",
+          "Split incoming feedback by sentiment",
+          "Pick a specialist prompt based on the topic of a question"
+        ],
+        "when_to_use": "Use when the branch needs judgement over free text - intent, sentiment, topic, tone",
+        "when_not_to_use": "Don't use when a comparison would do - if_else is deterministic, instant and costs no tokens"
+      },
+      {
+        "type": "loop",
+        "description": "Repeat part of the workflow - a fixed count, once per list item, or while a condition holds",
+        "description_tr": "Workflow'un bir bölümünü tekrarla - sabit sayıda, liste elemanı başına veya koşul sağlandığı sürece",
+        "config_key": "loop_config",
+        "required_fields": ["loop_id", "mode"],
+        "optional_fields": ["iterations", "iterations_ref", "collection", "condition", "exit_target", "max_iterations", "accumulate", "accumulate_from"],
+        "container": {
+          "how_to_add_body": "Give every body node parent_id='<this loop node id>'. Connect the body nodes to each other normally.",
+          "do_not_author": ["an edge from the loop to its first body node", "an edge from the body back to the loop"],
+          "why": "Both are derived from membership. Under the old body_target/body_end pair, a body containing an if_else could only wire ONE branch back and the other silently left the loop."
+        },
+        "config_schema": {
+          "loop_id": {
+            "type": "string",
+            "required": true,
+            "description": "Prefix for this loop's state fields - it is what {{<loop_id>_item}} and {{<loop_id>_results}} are named after"
+          },
+          "mode": {
+            "type": "enum",
+            "required": true,
+            "allowed_values": ["for", "foreach", "while"],
+            "description": "for = a fixed number of passes; foreach = one pass per list item; while = keep going while an expression is true"
+          },
+          "iterations": {"type": "integer", "required_for": ["for"], "description": "Number of passes (for mode)"},
+          "iterations_ref": {"type": "string", "required_for": ["for"], "description": "Reference holding the number of passes, e.g. '{{num_items}}' (for mode; use instead of iterations)"},
+          "collection": {"type": "string", "required_for": ["foreach"], "description": "Reference to the list to walk, e.g. '{{listFiles.files}}' (foreach mode)"},
+          "condition": {"type": "string", "required_for": ["while"], "description": "Python expression over state, e.g. \"state.get('score', 0) < 80\" (while mode)"},
+          "body_target": {"type": "string", "required": false, "deprecated": true, "description": "DEPRECATED - declare the body with parent_id on the body nodes instead"},
+          "body_end": {"type": "string", "required": false, "deprecated": true, "description": "DEPRECATED - the body's last node is derived, and a branching body has several"},
+          "exit_target": {"type": "string", "required": false, "description": "Node to run once the loop finishes. Defaults to '__end__', which ends the run there"},
+          "max_iterations": {"type": "integer", "default": 100, "description": "Safety limit against an infinite loop"},
+          "accumulate": {"type": "boolean", "default": true, "description": "Collect each pass's result into {{<loop_id>_results}}"},
+          "accumulate_from": {"type": "string", "required": false, "description": "Reference to the value to accumulate, e.g. '{{summarize}}'. The whole body output is accumulated when omitted"}
+        },
+        "output_schema": {
+          "item": "{{<loop_id>_item}} - the current item, foreach mode only",
+          "iteration": "{{<loop_id>_iteration}} - the 0-based pass number",
+          "results": "{{<loop_id>_results}} - every accumulated result; read it AFTER the loop, from exit_target onwards",
+          "completed": "{{<loop_id>_completed}} - true once the loop has finished"
+        },
+        "usage_examples": [
+          "Summarize every file a files/list node returned (foreach)",
+          "Retry a refinement step until a score passes (while)",
+          "Generate a fixed number of variations (for)"
+        ],
+        "when_to_use": "Use when the same nodes must run more than once - per item of a list, until a quality bar is met, or a fixed number of times",
+        "when_not_to_use": "Don't use to branch between different paths - that is if_else or llm_router. Don't use when a single tool call already handles the whole batch"
+      },
+      {
+        "type": "workflow",
+        "description": "Run another workflow of this organization as a single step",
+        "description_tr": "Bu organizasyonun baska bir workflow'unu tek bir adim olarak calistir",
+        "config_key": "sub_workflow_config",
+        "required_fields": ["workflow_id"],
+        "optional_fields": ["input_mapping", "max_depth", "timeout_seconds"],
+        "config_schema": {
+          "workflow_id": {"type": "string", "required": true, "description": "Id of the workflow to run. Must be in the same organization and must have a live deployment"},
+          "input_mapping": {"type": "object", "required": false, "description": "Maps values into the CHILD's declared input parameters, e.g. {{nodeId.field}}"},
+          "max_depth": {"type": "integer", "required": false, "default": 5, "max": 10, "description": "How deep a chain of sub-workflows may go"},
+          "timeout_seconds": {"type": "integer", "required": false, "default": 600, "description": "How long to wait for the child run"}
+        },
+        "output_schema": {
+          "status": "{{<node_id>.status}}",
+          "output": "{{<node_id>.output}} - what the child returned",
+          "run_id": "{{<node_id>.run_id}}"
+        },
+        "usage_examples": [
+          "Reuse one enrichment workflow from several others instead of copying its nodes",
+          "Split a large workflow into a parent that orchestrates and children that do the work"
+        ],
+        "when_to_use": "When another workflow already does this and should stay the one place it is defined. The child runs its DEPLOYED version, so editing it does not silently change every caller",
+        "when_not_to_use": "Never call a workflow that can reach back to this one - a cycle is refused, but it is a design mistake before it is an error. Don't use it for a step that is only a few nodes; inline them"
+      },
+      {
+        "type": "manual_trigger",
+        "description": "Start a run by hand - from the builder or an API key",
+        "description_tr": "Bir calistirmayi elle baslat - builder'dan veya API anahtariyla",
+        "config_key": "manual_trigger_config",
+        "category": "trigger",
+        "required_fields": [],
+        "optional_fields": ["input_mapping", "enabled"],
+        "config_schema": {"input_mapping": {"type": "object", "required": false, "description": "Maps this trigger's event onto the workflow's declared input parameters. Reference the event with {{event.<path>}}"}, "enabled": {"type": "boolean", "required": false, "default": true, "description": "A disabled trigger stays on the canvas but cannot start a run"}},
+        "usage_examples": ["The default way in for a workflow someone runs themselves"],
+        "when_to_use": "The ordinary entry point. Every workflow needs at least one way in, and this is it unless the run should start on its own",
+        "when_not_to_use": "Don't add it alongside another trigger unless a person really can also start this workflow by hand"
+      },
+      {
+        "type": "schedule_trigger",
+        "description": "Start a run on a timer - every N seconds, or on a cron expression",
+        "description_tr": "Bir calistirmayi zamanlayiciyla baslat - her N saniyede veya cron ifadesiyle",
+        "config_key": "schedule_trigger_config",
+        "category": "trigger",
+        "required_fields": [],
+        "optional_fields": ["input_mapping", "enabled", "schedule_type", "interval_seconds", "cron_expression", "timezone"],
+        "config_schema": {"input_mapping": {"type": "object", "required": false, "description": "Maps this trigger's event onto the workflow's declared input parameters. Reference the event with {{event.<path>}}"}, "enabled": {"type": "boolean", "required": false, "default": true, "description": "A disabled trigger stays on the canvas but cannot start a run"}, "schedule_type": {"type": "enum", "required": true, "allowed_values": ["interval", "cron"]}, "interval_seconds": {"type": "integer", "required_for": ["interval"], "min": 60, "description": "Seconds between runs. Minimum 60"}, "cron_expression": {"type": "string", "required_for": ["cron"], "description": "Standard 5-field cron expression"}, "timezone": {"type": "string", "required": false, "default": "UTC"}},
+        "usage_examples": ["Run a report every weekday at 08:00", "Poll a source every 15 minutes"],
+        "when_to_use": "When the run should happen on its own, with nobody asking. The schedule's runtime state - next run, last status, counters - lives outside the workflow document and survives edits to it",
+        "when_not_to_use": "Don't use it for a delay inside a run; that is the wait node"
+      },
+      {
+        "type": "webhook_trigger",
+        "description": "Start a run when something calls a URL we give you",
+        "description_tr": "Birisi bize verdigimiz URL'i cagirdiginda calistirmayi baslat",
+        "config_key": "webhook_trigger_config",
+        "category": "trigger",
+        "required_fields": [],
+        "optional_fields": ["input_mapping", "enabled", "verification", "signature_header", "max_body_bytes", "allowed_methods"],
+        "config_schema": {"input_mapping": {"type": "object", "required": false, "description": "Maps this trigger's event onto the workflow's declared input parameters. Reference the event with {{event.<path>}}"}, "enabled": {"type": "boolean", "required": false, "default": true, "description": "A disabled trigger stays on the canvas but cannot start a run"}, "verification": {"type": "enum", "required": false, "allowed_values": ["hmac_sha256", "none"], "default": "hmac_sha256", "description": "none means the URL token is the ONLY thing protecting this run"}, "signature_header": {"type": "string", "required": false, "default": "X-Signature"}, "max_body_bytes": {"type": "integer", "required": false, "default": 1048576, "description": "A larger body is rejected outright, never truncated"}, "allowed_methods": {"type": "array", "required": false, "default": ["POST"], "description": "GET is never allowed - a run is not idempotent"}},
+        "usage_examples": ["Start a run when a form is submitted", "React to a provider's event callback"],
+        "when_to_use": "When something outside should be able to start this workflow. The URL token and signing secret are minted at deploy and are never stored in the workflow itself",
+        "when_not_to_use": "Don't use it to SEND a request during a run - that is the api node, which is the opposite direction"
+      },
+      {
+        "type": "api_trigger",
+        "description": "Start a run by calling the deployment's endpoint directly",
+        "description_tr": "Deployment'in endpoint'ini dogrudan cagirarak calistirmayi baslat",
+        "config_key": "api_trigger_config",
+        "category": "trigger",
+        "required_fields": [],
+        "optional_fields": ["input_mapping", "enabled"],
+        "config_schema": {"input_mapping": {"type": "object", "required": false, "description": "Maps this trigger's event onto the workflow's declared input parameters. Reference the event with {{event.<path>}}"}, "enabled": {"type": "boolean", "required": false, "default": true, "description": "A disabled trigger stays on the canvas but cannot start a run"}},
+        "usage_examples": ["Document that this workflow is meant to be called as an API and map the request onto its inputs"],
+        "when_to_use": "When a workflow is deliberately an API. It documents the entry point and maps the request onto the declared inputs",
+        "when_not_to_use": "It does not currently grant callability - every deployed workflow is already callable - so adding it changes documentation and mapping, not access"
+      },
+      {
+        "type": "evaluator",
+        "description": "Score something against named criteria and get numbers back",
+        "description_tr": "Bir şeyi isimlendirilmiş kriterlere göre puanla ve sayı olarak al",
+        "config_key": "evaluator_config",
+        "required_fields": ["source", "criteria", "llm"],
+        "optional_fields": ["scale_max", "reference_material"],
+        "config_schema": {
+          "source": {"type": "reference", "required": true, "description": "What to score, e.g. '{{draft.text}}'"},
+          "criteria": {"type": "array", "required": true, "description": "Each item is {name, description, weight}. 'name' is what you reference the score by"},
+          "llm": {"type": "object", "required": true, "description": "Model that performs the scoring - same shape as an llm node's llm field"},
+          "scale_max": {"type": "integer", "required": false, "default": 10, "description": "Top of the score range. Keep it the same across a workflow or comparisons change meaning"},
+          "reference_material": {"type": "reference", "required": false, "description": "Optional source to judge against, e.g. the original text a summary came from"}
+        },
+        "output_schema": {
+          "scores": "{{<node_id>.scores.<criterion_name>}} - one number per criterion",
+          "overall": "{{<node_id>.overall}} - weighted average",
+          "reasoning": "{{<node_id>.reasoning}} - why those scores"
+        },
+        "usage_examples": [
+          "Score a draft for accuracy and tone, then loop while overall < 8",
+          "Grade a summary against the source text and branch on the score",
+          "Reject a generated answer that scores under a bar before it reaches a user"
+        ],
+        "when_to_use": "When a decision needs a NUMBER from a judgement - especially feeding an if_else comparison or a while loop, which cannot be written against free text",
+        "when_not_to_use": "Don't use it just to ask an LLM a question - that is the llm node. Don't use it for a deterministic check like 'is this field empty' - that is if_else or guardrails"
+      },
+      {
+        "type": "wait",
+        "description": "Pause for a number of seconds before continuing",
+        "description_tr": "Devam etmeden önce belirli saniye kadar bekle",
+        "config_key": "wait_config",
+        "required_fields": ["seconds"],
+        "optional_fields": ["reason"],
+        "config_schema": {
+          "seconds": {"type": "number", "required": true, "max": 300, "description": "How long to pause, up to 300 seconds. The run stays alive for the whole pause"},
+          "reason": {"type": "string", "required": false, "description": "Why the pause exists, e.g. 'provider rate limit'"}
+        },
+        "usage_examples": [
+          "Back off between calls to a provider that rate-limits",
+          "Give an external job a moment before polling it again inside a loop"
+        ],
+        "when_to_use": "Short, bounded pauses - a rate-limit backoff, or a beat before re-checking something inside a loop",
+        "when_not_to_use": "Never for long delays. The run is held open and charged for the whole pause, and anything over 300 seconds is rejected. To wait for a person, use interrupt"
+      },
+      {
+        "type": "memory",
+        "description": "Remember something across runs - the only state that survives past this run",
+        "description_tr": "Çalıştırmalar arasında bir şey hatırla - bu çalıştırmadan sonra da yaşayan tek durum",
+        "config_key": "memory_config",
+        "required_fields": ["operation", "key"],
+        "optional_fields": ["scope", "value", "ttl_seconds"],
+        "config_schema": {
+          "operation": {"type": "enum", "required": true, "allowed_values": ["get", "set", "delete", "claim"], "description": "claim = take this key only if nobody has; it is the one that answers 'did I already handle this?'"},
+          "key": {"type": "string", "required": true, "max_length": 512, "description": "Entry key. Supports {{nodeId.path}}, e.g. 'seen:{{item.id}}'"},
+          "scope": {"type": "enum", "required": false, "allowed_values": ["workflow", "organization"], "default": "workflow", "description": "workflow = this workflow's runs only; organization = every workflow in the org"},
+          "value": {"type": "any", "required": false, "description": "Value to store. Required for set"},
+          "ttl_seconds": {"type": "integer", "required": false, "description": "Expire the entry after this long. Kept forever if unset"}
+        },
+        "output_schema": {
+          "get": "{{<node_id>.found}} and {{<node_id>.value}}",
+          "claim": "{{<node_id>.claimed}} - true for the first run to take it, false for every other; also {{<node_id>.times_seen}}"
+        },
+        "usage_examples": [
+          "claim 'processed:{{item.id}}' and stop the branch when claimed is false, so an item is never handled twice",
+          "set a last-seen timestamp so the next run only fetches what changed",
+          "get a cached lookup before paying for the API call again"
+        ],
+        "when_to_use": "When the workflow must know something from a PREVIOUS run - deduplication, incremental sync, or a cache. Use claim rather than get-then-set: only claim is atomic, and two runs checking at the same time both see nothing",
+        "when_not_to_use": "Don't use it to pass data between nodes in the same run - that is what {{nodeId.field}} references are for. Don't store large blobs; use files"
+      },
+      {
+        "type": "note",
+        "description": "A comment pinned to the canvas. Never runs, connects to nothing",
+        "description_tr": "Canvas'a iliştirilmiş bir not. Hiç çalışmaz, hiçbir şeye bağlanmaz",
+        "config_key": "note_config",
+        "required_fields": [],
+        "optional_fields": ["text", "color"],
+        "config_schema": {
+          "text": {"type": "string", "required": false, "max_length": 4000, "description": "The annotation. Free prose - it is never resolved, templated or executed"},
+          "color": {"type": "string", "required": false, "description": "Canvas colour hint, e.g. '#f5a623'"}
+        },
+        "usage_examples": [
+          "Warn that a branch is load-bearing for a customer integration before someone rearranges it",
+          "Record why a threshold is the number it is",
+          "Leave the next person the reason a step exists"
+        ],
+        "when_to_use": "To record intent that the graph itself cannot express - especially a reason or a warning that would otherwise live only in someone's memory",
+        "when_not_to_use": "Don't use it to carry data between nodes; it has no output and nothing can reference it. Use the node's own description field for a one-line label",
+        "does_not_execute": true
+      },
+      {
+        "type": "response",
+        "description": "Declare what this workflow returns - status, headers and a named body",
+        "description_tr": "Bu workflow'un ne döndüreceğini belirle - durum, header ve isimlendirilmiş bir gövde",
+        "config_key": "response_config",
+        "required_fields": [],
+        "optional_fields": ["status_code", "headers", "body", "passthrough_state"],
+        "config_schema": {
+          "status_code": {"type": "integer", "required": false, "default": 200, "description": "HTTP status for callers that speak HTTP"},
+          "headers": {"type": "object", "required": false, "description": "Response headers; values may be {{nodeId.path}} references"},
+          "body": {"type": "object", "required": false, "description": "The response body as a mapping of names to {{nodeId.path}} references or literals"},
+          "passthrough_state": {"type": "boolean", "required": false, "default": false, "description": "Also include the whole run state alongside the declared body"}
+        },
+        "output_schema": {
+          "response": "{{<node_id>.status_code}}, {{<node_id>.headers}}, {{<node_id>.body}}"
+        },
+        "usage_examples": [
+          "Return only the summary and its confidence, not the whole run state",
+          "Answer 404 with a message on the not-found branch and 200 with the record on the other",
+          "Give a workflow published as an API a stable, documented response shape"
+        ],
+        "when_to_use": "When something outside calls this workflow - a project endpoint, an MCP tool, or another workflow - and needs a stable answer instead of the entire state",
+        "when_not_to_use": "Not needed for a workflow only run from the builder. A run that never reaches a response node returns what it always did, so adding one is opt-in",
+        "terminates_the_run": true
+      },
+      {
+        "type": "interrupt",
+        "description": "Pause workflow for human input/approval",
+        "description_tr": "İnsan onayı için workflow'u durdur",
+        "config_key": "interrupt_config",
+        "required_fields": ["message"],
+        "optional_fields": ["resume_schema", "examples"],
+        "config_schema": {
+          "message": {
+            "type": "string",
+            "required": true,
+            "description": "Message to display to the user. Can use {{nodeId.path}} references"
+          },
+          "resume_schema": {
+            "type": "object",
+            "required": false,
+            "description": "JSON Schema defining expected resume value structure"
+          },
+          "examples": {
+            "type": "object",
+            "required": false,
+            "description": "Example resume values (e.g., {'approve': {...}, 'reject': {...}})"
+          }
+        },
+        "usage_examples": [
+          "Manager approval for high-value purchases",
+          "Content review before publishing",
+          "Human verification of AI decisions",
+          "Collecting additional user input"
+        ],
+        "when_to_use": "Use when human review, approval, or input is required",
+        "when_not_to_use": "Don't use for fully automated workflows"
+      },
+      {
+        "type": "transformer",
+        "description": "Data transformation without LLM (deterministic operations)",
+        "description_tr": "LLM olmadan veri dönüşümü - deterministik operasyonlar",
+        "config_key": "transformer_config",
+        "required_fields": ["operations"],
+        "optional_fields": ["source"],
+        "config_schema": {
+          "source": {
+            "type": "string",
+            "required": false,
+            "description": "Source reference using {{nodeId.path}} syntax"
+          },
+          "operations": {
+            "type": "array<TransformOperation>",
+            "required": true,
+            "description": "List of transformation operations to apply in order"
+          }
+        },
+        "usage_examples": [
+          "Extract specific fields from API response",
+          "Filter array items by condition",
+          "Format data for next node",
+          "Combine data from multiple sources",
+          "Convert data types"
+        ],
+        "when_to_use": "Use for data manipulation that doesn't require AI understanding",
+        "when_not_to_use": "Don't use when semantic understanding is needed - use LLM node instead"
+      },
+      {
+        "type": "guardrails",
+        "description": "Validation, safety checks, and data quality assurance",
+        "description_tr": "Doğrulama, güvenlik kontrolleri ve veri kalitesi",
+        "config_key": "guardrails_config",
+        "required_fields": ["source"],
+        "optional_fields": ["json_validation", "regex_validation", "pii_detection", "hallucination_check", "on_failure", "failure_route"],
+        "config_schema": {
+          "source": {
+            "type": "string",
+            "required": true,
+            "description": "Source data reference using {{nodeId.path}} syntax"
+          },
+          "json_validation": {
+            "type": "JsonValidationConfig",
+            "required": false,
+            "description": "JSON Schema validation configuration"
+          },
+          "regex_validation": {
+            "type": "RegexValidationConfig",
+            "required": false,
+            "description": "Regex pattern validation"
+          },
+          "pii_detection": {
+            "type": "PIIDetectionConfig",
+            "required": false,
+            "description": "PII detection and handling"
+          },
+          "hallucination_check": {
+            "type": "HallucinationCheckConfig",
+            "required": false,
+            "description": "Hallucination detection"
+          },
+          "on_failure": {
+            "type": "enum",
+            "allowed_values": ["block", "warn", "transform", "route"],
+            "default": "block",
+            "description": "Action when validation fails"
+          },
+          "failure_route": {
+            "type": "string",
+            "required": false,
+            "description": "Target node when on_failure='route'"
+          }
+        },
+        "pii_types": ["email", "phone", "credit_card", "ssn", "ip_address", "mac_address", "iban", "url", "date_of_birth", "passport", "drivers_license", "tax_id", "custom"],
+        "usage_examples": [
+          "Validate LLM output format",
+          "Mask PII before storage",
+          "Block harmful content",
+          "Check for hallucinations",
+          "Ensure data quality"
+        ],
+        "when_to_use": "Use for validation, safety, and compliance requirements",
+        "when_not_to_use": "Don't use as primary logic - use for checks and gates"
+      },
+      {
+        "type": "knowledge",
+        "description": "Retrieve information from ModuleX knowledge bases for RAG workflows",
+        "description_tr": "RAG için bilgi tabanından bilgi çekme",
+        "config_key": "knowledge_config",
+        "required_fields": ["credential_id", "query"],
+        "optional_fields": ["provider_type", "top_k", "min_score", "max_tokens", "output_format", "document_ids"],
+        "config_schema": {
+          "credential_id": {
+            "type": "string",
+            "required": true,
+            "description": "Credential ID for the knowledge base"
+          },
+          "provider_type": {
+            "type": "enum",
+            "allowed_values": ["modulexdb"],
+            "default": "modulexdb",
+            "description": "Knowledge provider type (native ModuleX knowledge bases only)"
+          },
+          "query": {
+            "type": "string",
+            "required": true,
+            "description": "Search query. Supports {{nodeId.path}} references"
+          },
+          "top_k": {
+            "type": "integer",
+            "default": 5,
+            "min": 1,
+            "max": 50,
+            "description": "Number of results to retrieve"
+          },
+          "min_score": {
+            "type": "float",
+            "default": 0.3,
+            "min": 0,
+            "max": 1,
+            "description": "Minimum similarity score threshold"
+          },
+          "max_tokens": {
+            "type": "integer",
+            "default": 2000,
+            "description": "Maximum tokens in formatted context"
+          },
+          "output_format": {
+            "type": "enum",
+            "allowed_values": ["chunks", "context", "both"],
+            "default": "context",
+            "description": "Output format for retrieved knowledge"
+          }
+        },
+        "usage_examples": [
+          "Document Q&A systems",
+          "Customer support with knowledge base",
+          "Contextual responses from company docs",
+          "Grounded AI responses"
+        ],
+        "when_to_use": "Use when you need to augment LLM with specific knowledge",
+        "when_not_to_use": "Don't use for general web search or external vector databases (Qdrant, Pinecone, Weaviate, MongoDB Atlas) - use a tool node with the relevant integration"
+      },
+      {
+        "type": "files",
+        "description": "Read, create, or append to the organization's stored files during a run",
+        "description_tr": "Çalışma sırasında organizasyonun dosyalarını okuma, oluşturma veya dosyaya ekleme",
+        "config_key": "files_config",
+        "required_fields": ["operation"],
+        "optional_fields": ["file_id", "file_name", "content", "folder_id", "limit"],
+        "config_schema": {
+          "operation": {
+            "type": "enum",
+            "allowed_values": ["read", "list", "get_content", "write", "append"],
+            "required": true,
+            "description": "read = one file's metadata + URL (no content); list = metadata for every file in a folder (discovery, iterable); get_content = the file's text; write = create a NEW file; append = add text to the end of an existing file"
+          },
+          "file_id": {
+            "type": "string",
+            "required_for": ["read", "get_content", "append"],
+            "description": "Target file id. Supports {{nodeId.path}} references, e.g. '{{writeStep.id}}' to act on a file created earlier in the same run"
+          },
+          "file_name": {
+            "type": "string",
+            "required_for": ["write"],
+            "description": "Display name for the new file. A duplicate name is auto-suffixed ('report (1).md'), never overwritten. Supports {{nodeId.path}} references"
+          },
+          "content": {
+            "type": "string",
+            "required_for": ["write", "append"],
+            "description": "Text to write or append. Supports {{nodeId.path}} references, e.g. '{{summarize}}'. An empty string is allowed"
+          },
+          "folder_id": {
+            "type": "string",
+            "description": "Optional folder — destination for write, target for list. Omit for the top level in both cases"
+          },
+          "limit": {
+            "type": "string",
+            "required_for": [],
+            "description": "Optional max files to return for list. Defaults to 50, capped at 200. Supports {{nodeId.path}} references"
+          }
+        },
+        "output_schema": {
+          "read": "{nodeId: {files: [{id, name, url, size, type}]}} - reference as {{nodeId.files[0].url}}",
+          "list": "{nodeId: {files: [{id, name, url, size, type}], total: n}} - same item shape as read; {{nodeId.files}} is ITERABLE, so a loop edge can take it directly to process every file",
+          "get_content": "{nodeId: {contents: [text]}} - reference as {{nodeId.contents[0]}}",
+          "write": "{nodeId: {id, name, size, url}} - reference as {{nodeId.id}} or {{nodeId.url}}",
+          "append": "{nodeId: {id, name, size, url}} - reference as {{nodeId.id}} or {{nodeId.url}}"
+        },
+        "usage_examples": [
+          "Read a stored document into an LLM prompt (get_content)",
+          "Find out which files are in a folder, then loop over them (list)",
+          "Save an agent's report as a file the user can open later (write)",
+          "Append each loop iteration's result to a running log (append)",
+          "Pass a stored file's URL to a downstream integration (read)"
+        ],
+        "when_to_use": "Use when a workflow must read the organization's own stored files, discover which files exist in a folder, or persist its output as a durable file",
+        "when_not_to_use": "Don't use for semantic search over documents - use a knowledge node. Don't use for files on an external service (Google Drive, S3) - use a tool node with that integration. It cannot fetch a file from a URL"
+      }
+    ],
+
+    "transformer_operations": {
+      "string": {
+        "uppercase": {"description": "Convert string to uppercase", "params": null},
+        "lowercase": {"description": "Convert string to lowercase", "params": null},
+        "trim": {"description": "Remove leading/trailing whitespace", "params": null},
+        "concat": {"description": "Concatenate strings", "params": {"separator": "string to join with"}},
+        "split": {"description": "Split string into array", "params": {"separator": "string to split on"}},
+        "replace": {"description": "Replace substring", "params": {"old": "string to find", "new": "replacement"}},
+        "template": {"description": "Apply template with variables", "params": {"template": "template string with {var}"}},
+        "substring": {"description": "Extract substring", "params": {"start": "start index", "end": "end index (optional)"}}
+      },
+      "object": {
+        "pick": {"description": "Select specific fields", "params": {"fields": "array of field names"}},
+        "omit": {"description": "Remove specific fields", "params": {"fields": "array of field names"}},
+        "rename": {"description": "Rename fields", "params": {"mapping": "object {oldName: newName}"}},
+        "merge": {"description": "Merge multiple objects", "params": {"sources": "array of source references"}},
+        "flatten": {"description": "Flatten nested object", "params": {"separator": "key separator (default: .)"}},
+        "nest": {"description": "Create nested structure", "params": {"path": "dot notation path"}},
+        "default": {"description": "Set default values", "params": {"defaults": "object with default values"}},
+        "set": {"description": "Set a specific field", "params": {"path": "field path", "value": "value to set"}}
+      },
+      "array": {
+        "map": {"description": "Transform each item", "params": {"transform": "transformation to apply"}},
+        "filter": {"description": "Filter items by condition", "params": {"condition": "filter expression"}},
+        "sort": {"description": "Sort items", "params": {"field": "field to sort by", "order": "asc or desc"}},
+        "first": {"description": "Get first item", "params": null},
+        "last": {"description": "Get last item", "params": null},
+        "count": {"description": "Count items", "params": null},
+        "sum": {"description": "Sum numeric values", "params": {"field": "field to sum (optional)"}},
+        "avg": {"description": "Calculate average", "params": {"field": "field to average (optional)"}},
+        "group_by": {"description": "Group items by field", "params": {"field": "field to group by"}},
+        "unique": {"description": "Remove duplicates", "params": {"field": "field to check (optional)"}},
+        "reverse": {"description": "Reverse array order", "params": null},
+        "slice": {"description": "Get subset of array", "params": {"start": "start index", "end": "end index"}}
+      },
+      "type_conversion": {
+        "to_string": {"description": "Convert to string", "params": null},
+        "to_number": {"description": "Convert to number", "params": null},
+        "to_boolean": {"description": "Convert to boolean", "params": null},
+        "to_array": {"description": "Wrap in array if not already", "params": null},
+        "parse_json": {"description": "Parse JSON string to object", "params": null},
+        "to_json": {"description": "Convert to JSON string", "params": null}
+      },
+      "date": {
+        "format_date": {"description": "Format date to string", "params": {"format": "date format string"}},
+        "parse_date": {"description": "Parse string to date", "params": {"format": "input format (optional)"}}
+      },
+      "math": {
+        "math": {"description": "Mathematical expression", "params": {"expression": "math expression"}},
+        "round": {"description": "Round number", "params": {"decimals": "decimal places"}},
+        "abs": {"description": "Absolute value", "params": null},
+        "min": {"description": "Minimum of values", "params": null},
+        "max": {"description": "Maximum of values", "params": null}
+      }
+    },
+
+    "state_field_types": [
+      {"type": "string", "description": "Text values"},
+      {"type": "integer", "description": "Whole numbers"},
+      {"type": "float", "description": "Decimal numbers"},
+      {"type": "boolean", "description": "True/false values"},
+      {"type": "object", "description": "Nested objects/dictionaries"},
+      {"type": "array", "description": "Lists of values"},
+      {"type": "messages", "description": "Special type for chat message arrays"}
+    ],
+
+    "reducer_types": [
+      {"type": "none", "description": "Replace value (default)"},
+      {"type": "add", "description": "Append to list"},
+      {"type": "update", "description": "Merge dictionaries"}
+    ],
+
+    "reference_syntax": {
+      "description": "Use {{nodeId}} or {{nodeId.path}} to reference previous node outputs in prompts, input_mapping, and other dynamic fields",
+      "patterns": [
+        {"pattern": "{{nodeId}}", "description": "Full output of a node", "example": "{{research_agent}}"},
+        {"pattern": "{{nodeId.field}}", "description": "Specific field from node output", "example": "{{analyzer.summary}}"},
+        {"pattern": "{{nodeId.arr[0]}}", "description": "Array element access", "example": "{{results.items[0]}}"},
+        {"pattern": "{{nodeId.arr[0].field}}", "description": "Field from array element", "example": "{{search.results[0].title}}"},
+        {"pattern": "{{stateField}}", "description": "Input state field", "example": "{{query}}"}
+      ],
+      "usage_contexts": [
+        "prompt_template in LLM and Agent nodes",
+        "input_mapping in Tool, Function, and Agent nodes",
+        "source in Transformer and Guardrails nodes",
+        "message in Interrupt nodes",
+        "query in Knowledge nodes",
+        "source and value in if_else branches",
+        "prompt_template in llm_router nodes",
+        "collection, iterations_ref and accumulate_from in loop nodes"
+      ]
+    },
+
+    "edge_definitions": {
+      "simple_edge": {
+        "description": "Direct connection from one node to another",
+        "schema": {
+          "source": "string (node ID or '__start__')",
+          "target": "string (node ID)"
+        }
+      },
+      "branch_edge": {
+        "description": "There is no such thing as a conditional edge. An edge only says a branch EXISTS; which branch is taken is decided inside the routing node's own config (if_else expression_branches, llm_router routes, loop body_target/exit_target). Every declared target still needs a plain source/target edge, and add_if_else_node / add_llm_router_node / add_loop_node create those for you - a routing node with no outgoing edges is auto-detected as terminal and wired straight to the end",
+        "schema": {
+          "source": "string (the routing node's ID)",
+          "target": "string (one node ID named by that node's config)"
+        }
+      },
+      "auto_termination": {
+        "description": "Nodes without outgoing edges automatically terminate the workflow"
+      }
+    },
+
+    "workflow_config": {
+      "metadata": {
+        "name": {"type": "string", "required": true, "description": "Workflow name"},
+        "description": {"type": "string", "required": false, "description": "What the workflow does"},
+        "version": {"type": "string", "default": "1.0", "description": "Workflow version"},
+        "author": {"type": "string", "required": false, "description": "Creator name"},
+        "tags": {"type": "array<string>", "required": false, "description": "Categorization tags"}
+      },
+      "config": {
+        "default_llm": {"type": "LLMConfig", "required": false, "description": "Default LLM for nodes without specific config"},
+        "default_tools": {"type": "array<ToolDefinition>", "required": false, "description": "Tools available to all agent nodes"},
+        "recursion_limit": {"type": "integer", "default": 25, "description": "Maximum recursion depth"}
+      }
+    },
+
+    "llm_config_schema": {
+      "integration_name": {"type": "string", "required": true, "description": "Integration name (e.g., 'local_model', 'anthropic', 'openai')"},
+      "provider_id": {"type": "string", "required": true, "description": "Provider ID (e.g., 'anthropic', 'openai')"},
+      "model_id": {"type": "string", "required": true, "description": "Model ID (e.g., 'claude-haiku-3.5', 'gpt-4o-mini')"},
+      "temperature": {"type": "float", "default": 0.4, "min": 0, "max": 2, "description": "Generation temperature"},
+      "credential_id": {"type": "string", "required": false, "description": "Specific credential ID (optional, uses org default if not set)"}
+    },
+
+    "tool_definition_schema": {
+      "integration_name": {"type": "string", "required": true, "description": "Integration name (e.g., 'tavily', 'github', 'slack')"},
+      "service_name": {"type": "string", "required": true, "description": "Service/action name (e.g., 'web_search', 'create_issue')"},
+      "credential_id": {"type": "string", "required": false, "description": "Specific credential ID (optional)"},
+      "parameter_defaults": {"type": "object", "required": false, "description": "Default parameter values"},
+      "parameter_overrides": {"type": "object", "required": false, "description": "Override values (Tool Node only, ignored by Agent)"}
+    }
+  },
+
+  "workflow_patterns": [
+    {
+      "name": "simple_llm_chain",
+      "description": "Sequential LLM calls for multi-step text processing",
+      "description_tr": "Çok adımlı metin işleme için ardışık LLM çağrıları",
+      "node_sequence": ["llm", "llm", "llm"],
+      "use_cases": ["Research → Analyze → Report", "Draft → Review → Polish", "Extract → Transform → Summarize"],
+      "example_workflow": "research_workflow.json"
+    },
+    {
+      "name": "tool_then_llm",
+      "description": "Fetch data with tool, then process with LLM",
+      "description_tr": "Tool ile veri çek, LLM ile işle",
+      "node_sequence": ["tool", "llm"],
+      "use_cases": ["Search → Summarize", "API call → Analyze", "Fetch → Generate"],
+      "example_workflow": "content_alert_workflow.json"
+    },
+    {
+      "name": "agent_research",
+      "description": "Autonomous agent with tools for research tasks",
+      "description_tr": "Araştırma görevleri için tool'lu otonom ajan",
+      "node_sequence": ["agent"],
+      "use_cases": ["Complex research", "Multi-source data gathering", "Iterative problem solving"],
+      "example_workflow": "research_workflow.json"
+    },
+    {
+      "name": "comparison_routing",
+      "description": "Branch on a value an upstream node produced",
+      "description_tr": "Önceki bir node'un ürettiği değere göre dallanma",
+      "node_sequence": ["llm", "if_else", "llm/llm"],
+      "use_cases": ["Score thresholds", "Priority handling", "Approval status"],
+      "note": "Add both destination nodes FIRST (no connect_from), then the if_else node with their IDs as branch targets",
+      "example_workflow": "conditional_expression_workflow.json"
+    },
+    {
+      "name": "intent_routing",
+      "description": "Let an LLM decide which path free text should take",
+      "description_tr": "Serbest metnin hangi yoldan gideceğine LLM karar versin",
+      "node_sequence": ["llm_router", "llm/llm"],
+      "use_cases": ["Support vs sales triage", "Sentiment routing", "Topic-specific prompts"],
+      "note": "Same ordering rule as comparison_routing: destinations first, router second",
+      "example_workflow": "conditional_expression_workflow.json"
+    },
+    {
+      "name": "iterate_over_items",
+      "description": "Run the same steps once per item of a list, then use the collected results",
+      "description_tr": "Bir listenin her elemanı için aynı adımları çalıştır, sonra toplanan sonuçları kullan",
+      "node_sequence": ["tool", "loop", "llm", "llm"],
+      "use_cases": ["Summarize every file in a folder", "Enrich each search result", "Message every recipient"],
+      "note": "Build the body nodes first, then the loop node pointing at them; read the collected output as {{<loop_id>_results}} from exit_target onwards",
+      "example_workflow": "loop_workflow.json"
+    },
+    {
+      "name": "human_in_loop",
+      "description": "Workflow with human approval gate",
+      "description_tr": "İnsan onayı kapısı olan workflow",
+      "node_sequence": ["llm", "interrupt", "llm"],
+      "use_cases": ["Purchase approval", "Content review", "Decision confirmation"],
+      "example_workflow": "interrupt_node_workflow.json"
+    },
+    {
+      "name": "rag_workflow",
+      "description": "Knowledge retrieval followed by LLM generation",
+      "description_tr": "Bilgi çekme ve ardından LLM ile üretim",
+      "node_sequence": ["knowledge", "llm"],
+      "use_cases": ["Document Q&A", "Support chatbot", "Contextual responses"],
+      "example_workflow": "rag_workflow_with_knowledge_node.json"
+    },
+    {
+      "name": "data_transformation",
+      "description": "Transform data without LLM processing",
+      "description_tr": "LLM olmadan veri dönüşümü",
+      "node_sequence": ["tool", "transformer", "function"],
+      "use_cases": ["API integration", "Data pipeline", "Format conversion"],
+      "example_workflow": "transformer_node_workflow.json"
+    },
+    {
+      "name": "parallel_branching",
+      "description": "Multiple parallel paths merging to single output",
+      "description_tr": "Paralel yollar birleşerek tek çıktı",
+      "node_sequence": ["llm", "agent/agent", "llm"],
+      "use_cases": ["Multi-perspective analysis", "Parallel research", "Competitive analysis"],
+      "example_workflow": "parallel_branching_workflow.json"
+    },
+    {
+      "name": "validated_output",
+      "description": "LLM output with guardrails validation",
+      "description_tr": "Guardrails doğrulamalı LLM çıktısı",
+      "node_sequence": ["llm", "guardrails", "llm"],
+      "use_cases": ["PII protection", "Content safety", "Format validation"],
+      "example_workflow": "guardrails_node_workflow.json"
+    }
+  ],
+
+  "best_practices": {
+    "node_naming": "Use descriptive, snake_case IDs (e.g., 'analyze_sentiment', 'fetch_data')",
+    "coordinates": "X increases left-to-right (flow direction), Y varies for parallel branches",
+    "state_schema": "Define all expected input fields with types and descriptions",
+    "references": "Always use {{nodeId}} to reference previous outputs instead of hardcoding",
+    "error_handling": "Use retry_config for nodes that may fail (API calls, external services)",
+    "guardrails": "Add guardrails nodes after LLM outputs for sensitive workflows"
+  }
+}

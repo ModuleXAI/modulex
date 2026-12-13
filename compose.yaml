@@ -1,0 +1,22 @@
+services:
+  modulex:
+    build: .
+    image: modulex-community:local
+    environment:
+      MODULEX_MODEL_BASE_URLS: ${MODULEX_MODEL_BASE_URLS:-}
+      HTTP_EGRESS_ALLOWLIST: ${HTTP_EGRESS_ALLOWLIST:-}
+      LOCAL_MODEL_ID: ${LOCAL_MODEL_ID:-}
+      LOCAL_MODEL_BASE_URL: ${LOCAL_MODEL_BASE_URL:-}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:${MODULEX_PORT:-8080}}
+      MODULEX_CODE_PROVIDER: ${MODULEX_CODE_PROVIDER:-local}
+    ports:
+      - "127.0.0.1:${MODULEX_PORT:-8080}:8080"
+    volumes:
+      - modulex-data:/data
+    stop_grace_period: 60s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, SETUID, SETGID, FOWNER, KILL]
+volumes:
+  modulex-data:

@@ -1,0 +1,45 @@
+# ModuleX Community decisions
+
+Updated 13 December 2026 · Local release candidate
+
+The owner selected a free, self-hosted community edition, one repository, one running application container, the original ModuleX interface, user-managed credentials and the MIT license. The implementation choices below describe this checkout. Publication remains a separate decision.
+
+## 1. Who operates the software
+
+Each installation belongs to its operator. ModuleX runs no account service, API, database, file store, model gateway, licensing service, analytics collector, telemetry or update endpoint for it. Core startup and operation work with network access disabled after the build. There is no subscription, managed API key, credit balance or paid feature tier.
+
+The build downloads dependencies, two WebAssembly interpreters, an embedding model and tokenizer assets. Model providers, external tools, OAuth providers, webhooks, remote public keys and optional hosted code execution can require network access at runtime. The operator selects those destinations and pays any associated third-party charges. A server or a cloud database chosen by the operator belongs to that deployment.
+
+## 2. Preserve the product
+
+Keep the Next.js and React client, the workflow canvas, original themes, FastAPI, the Python workflow engine, the Node.js Socket.IO service and the existing integration contracts. Import selected source trees without private history. Keep changes focused on routing, identity, data storage, local execution, privacy and removal of commercial dependencies. The integration catalog is part of the repository. A release build never needs a private package registry.
+
+The sign-in flow uses a local account. The owner creates the first account using a private installation code. Workspace administrators issue single-use invitations. Provider keys continue to live in Tools. Workspace membership and credential scope must be checked by the server. See the [security model](../SECURITY.md).
+
+## 3. One running container
+
+`docker compose up --build -d --wait` starts one service. Its image contains the web client, API, realtime service, worker, PostgreSQL, pgvector, Valkey, proxy, local model assets and code runtimes. A small init process and a [supervisor](../deploy/runtime.py) handle startup order, service failure and shutdown. Only port 8080 is published, on loopback by default. The browser uses one origin.
+
+This choice keeps setup small for desktop users. Upgrades replace the whole image. Every service shares the container's resource limit and network namespace. Run one instance per installation. Do not attach a second replica to the same storage. The [Docker guide on multiple processes](https://docs.docker.com/engine/containers/multi-service_container/) describes the supervision responsibility.
+
+Native mode uses the same source, schema, processes and browser routes under an unprivileged operating system account. [Deployment options](deployment.md) cover local development, offline operation and a VM.
+
+## 4. Data and search
+
+Use PostgreSQL 15 with [pgvector](https://github.com/pgvector/pgvector) and `pg_trgm`. One database holds application data, vectors, checkpoints, durable jobs and schedules. Valkey holds temporary cache and realtime coordination state. Its contents can be lost on restart. Files and installation secrets use the same [persistent volume](https://docs.docker.com/engine/storage/volumes/) as the local database, in separate protected directories.
+
+Default embeddings use [multilingual MiniLM](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2) on the CPU. Ingestion and search use the same normalized 384-dimensional representation, padded with zeros to fit the original 1,536-dimensional column. Padding preserves cosine similarity within this model. Never mix results from different models in one collection. Re-index original documents when changing models. Pin and verify the tokenizer and architecture-specific ONNX file at build time. Disable ONNX Runtime telemetry before its first import to prevent device identifiers from entering image layers or local data. Check the finished image and a working installation for telemetry state.
+
+For platforms with disposable container filesystems, a single app container can instead use an operator-controlled PostgreSQL database with verified TLS. This mode keeps file contents in PostgreSQL and mounts persistent installation keys as a secret. A database lease prevents simultaneous instances. See the [Container Apps guide](container-apps.md). The local Docker path needs no external database.
+
+## 5. Execution and credentials
+
+Local Code nodes run Python or JavaScript in a fresh [Wasmtime](https://docs.wasmtime.dev/security.html) process using bounded guest memory, time, fuel and output. The guest receives only selected input values. Python has read-only access to its standard library. There is no application filesystem mount, inherited deployment environment or network access. External execution requires an explicit operator choice.
+
+Assistant, Composer and model nodes use a configured local OpenAI-compatible endpoint or the user's selected provider. The four direct chat provider checks request the provider's model list. Custom endpoints for those providers require explicit operator approval and use the same credential routing as execution. Remote integrations and model providers have their own data retention policies.
+
+## 6. Licensing and release authority
+
+Apply [MIT](../LICENSE) to first-party work for which the contributors can grant those rights. Retain the web client's [Apache 2.0 license](../web/LICENSE), notices and change markers, the integration library's [MIT notice](../py/integrations/LICENSE) and all third-party obligations. The current [asset register](../THIRD_PARTY.md) includes artwork that needs explicit redistribution clearance. Do not publish a source archive, Git history or image before those rights and the [release checklist](release.md) have been reviewed and the owner has authorized publication.
+
+Future decisions should record the date, owner decision, implementation, consequences and evidence. Keep deployment-specific names, account information, secrets and private repository references out of this document.

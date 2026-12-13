@@ -1,0 +1,162 @@
+{
+  "integration_type": "llm_provider",
+  "name": "bedrock",
+  "display_name": "AWS Bedrock",
+  "description": "Amazon Bedrock provides access to foundation models from leading AI companies through a unified API",
+  "version": "1.0.0",
+  "author": "ModuleX",
+  "logo": "logos:aws",
+  "app_url": "https://console.aws.amazon.com/bedrock",
+  "docs_url": "https://docs.aws.amazon.com/bedrock/latest/userguide",
+  "categories": ["AI & LLM Providers", "ai", "chat", "cloud", "aws"],
+
+  "models": [
+    {
+      "id": "bedrock-claude-sonnet-4.6",
+      "display_name": "Claude Sonnet 4.6 (Bedrock)",
+      "provider": "AWS Bedrock",
+      "provider_id": "bedrock",
+      "max_input_tokens": 200000,
+      "max_output_tokens": 64000,
+      "body_extra": { "model": "anthropic.claude-sonnet-4-6", "max_tokens": 64000 },
+      "headers_extra": {},
+      "description": "Anthropic's Claude Sonnet 4.6 via AWS Bedrock. Excellent balance of intelligence and speed. Best for everyday coding, analysis, and complex problem-solving.",
+      "data_freshness": "2026-01-01",
+      "intelligence": 4,
+      "speed": 3,
+      "supports_vision": true,
+      "input_usd_per_1m_tokens": 3.00,
+      "output_usd_per_1m_tokens": 15.00
+    },
+    {
+      "id": "bedrock-claude-opus-4.6",
+      "display_name": "Claude Opus 4.6 (Bedrock)",
+      "provider": "AWS Bedrock",
+      "provider_id": "bedrock",
+      "max_input_tokens": 200000,
+      "max_output_tokens": 128000,
+      "body_extra": { "model": "anthropic.claude-opus-4-6-v1", "max_tokens": 128000 },
+      "headers_extra": {},
+      "description": "Anthropic's Claude Opus 4.6 via AWS Bedrock. Excels in coding, complex reasoning, and advanced analysis. Best for demanding tasks requiring deep intelligence.",
+      "data_freshness": "2025-08-01",
+      "intelligence": 5,
+      "speed": 1,
+      "supports_vision": true,
+      "input_usd_per_1m_tokens": 5.00,
+      "output_usd_per_1m_tokens": 25.00
+    },
+    {
+      "id": "bedrock-claude-opus-4.7",
+      "display_name": "Claude Opus 4.7 (Bedrock)",
+      "provider": "AWS Bedrock",
+      "provider_id": "bedrock",
+      "max_input_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "body_extra": { "model": "anthropic.claude-opus-4-7", "max_tokens": 128000 },
+      "headers_extra": {},
+      "description": "Anthropic's Claude Opus 4.7 via AWS Bedrock. Excels in coding, complex reasoning, and advanced analysis. Best for demanding tasks requiring deep intelligence.",
+      "data_freshness": "2026-01-01",
+      "intelligence": 5,
+      "speed": 1,
+      "supports_vision": true,
+      "input_usd_per_1m_tokens": 5.00,
+      "output_usd_per_1m_tokens": 25.00
+    },
+    {
+      "id": "bedrock-claude-haiku-4.5",
+      "display_name": "Claude Haiku 4.5 (Bedrock)",
+      "provider": "AWS Bedrock",
+      "provider_id": "bedrock",
+      "max_input_tokens": 200000,
+      "max_output_tokens": 64000,
+      "body_extra": { "model": "anthropic.claude-haiku-4-5-20251001-v1:0", "max_tokens": 64000 },
+      "headers_extra": {},
+      "description": "Anthropic's fastest Claude model via AWS Bedrock. Smart, fast responses with image support. Ideal for quick document analysis and high-throughput tasks.",
+      "data_freshness": "2025-07-01",
+      "intelligence": 2,
+      "speed": 5,
+      "supports_vision": true,
+      "input_usd_per_1m_tokens": 0.80,
+      "output_usd_per_1m_tokens": 4.00
+    }
+  ],
+
+  "auth_schemas": [
+    {
+      "auth_type": "custom",
+      "display_name": "AWS Access Keys",
+      "description": "Connect using AWS Access Key ID and Secret Access Key",
+      "setup_instructions": [
+        "Go to AWS IAM Console: https://console.aws.amazon.com/iam",
+        "Create or select an IAM user with Bedrock access permissions",
+        "Go to Security Credentials tab and create an access key",
+        "Copy the Access Key ID and Secret Access Key",
+        "Make sure the IAM user has 'AmazonBedrockFullAccess' policy attached",
+        "Select the AWS region where Bedrock is enabled"
+      ],
+      "setup_environment_variables": [
+        {
+          "name": "aws_access_key_id",
+          "display_name": "AWS Access Key ID",
+          "description": "Your AWS Access Key ID",
+          "required": true,
+          "sensitive": true,
+          "sample_format": "AKIAIOSFODNN7EXAMPLE",
+          "validation_regex": "^[A-Z0-9]{16,128}$",
+          "about_url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html"
+        },
+        {
+          "name": "aws_secret_access_key",
+          "display_name": "AWS Secret Access Key",
+          "description": "Your AWS Secret Access Key",
+          "required": true,
+          "sensitive": true,
+          "sample_format": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+          "validation_regex": "^[A-Za-z0-9/+=]{20,128}$",
+          "about_url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html"
+        },
+        {
+          "name": "region_name",
+          "display_name": "AWS Region",
+          "description": "AWS region where Bedrock is enabled (e.g., us-east-1, us-west-2, eu-west-1)",
+          "required": true,
+          "sensitive": false,
+          "default": "us-east-1",
+          "sample_format": "us-east-1",
+          "validation_regex": "^[a-z]{2}-[a-z]+-\\d{1}$",
+          "about_url": "https://docs.aws.amazon.com/bedrock/latest/userguide/bedrock-regions.html"
+        },
+        {
+          "name": "aws_session_token",
+          "display_name": "AWS Session Token (Optional)",
+          "description": "Temporary session token - only needed when using temporary credentials (STS)",
+          "required": false,
+          "sensitive": true,
+          "sample_format": "FwoGZXIvYXdzEBYaDH...",
+          "validation_regex": "^.{20,}$"
+        }
+      ],
+      "test_endpoint": {
+        "url": "https://bedrock.{region_name}.amazonaws.com/foundation-models",
+        "method": "GET",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {},
+        "success_indicators": {
+          "status_codes": [200],
+          "response_fields": ["modelSummaries"]
+        },
+        "cost_level": "free",
+        "description": "Lists available foundation models to validate AWS credentials and Bedrock access"
+      }
+    }
+  ],
+  "metadata": {
+    "created_at": "2026-03-01",
+    "updated_at": "2026-03-01",
+    "status": "active",
+    "recommended": false,
+    "popularity_score": 80
+  }
+}
