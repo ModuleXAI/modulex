@@ -2,7 +2,7 @@
 # A new container with an anonymous data volume. No access to the project volume or the internet.
 set -eu
 cd "$(dirname "$0")"
-image=${1:-modulex-community:local}
+image=${1:-modulex:local}
 cid=$(docker run -d --network none --security-opt no-new-privileges:true --cap-drop ALL \
     --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add SETUID --cap-add SETGID --cap-add FOWNER --cap-add KILL \
     -e LOCAL_MODEL_ID=offline-test -e LOCAL_MODEL_BASE_URL=http://127.0.0.1:18093/v1 \

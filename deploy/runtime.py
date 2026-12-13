@@ -19,12 +19,12 @@ import sys
 import time
 from urllib.parse import urlsplit
 
-from volume import data_path, exclusive
+from volume import data_path, exclusive, native_home
 from postgres_config import SECRET_NAMES, connection
 
 NATIVE = sys.argv[1:] == ["native"]
 ROOT = Path(__file__).resolve().parents[1]
-HOME = Path(os.getenv("MODULEX_HOME", "~/.local/share/modulex-community")).expanduser().resolve()
+HOME = native_home().resolve()
 DATA = data_path(NATIVE)
 ASSETS = HOME / "runtime" if NATIVE else ROOT
 WEB = ROOT / "web/.next/standalone" if NATIVE else ROOT / "web"

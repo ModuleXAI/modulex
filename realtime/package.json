@@ -1,5 +1,5 @@
 {
-  "name": "modulex-community-realtime",
+  "name": "modulex-realtime",
   "version": "1.0.0",
   "description": "ModuleX WebSocket Server for Real-time Collaboration",
   "main": "dist/index.js",

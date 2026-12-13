@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 /**
  * Motion Animation Variants Library
  * Reusable animation configurations for consistent, premium UI transitions

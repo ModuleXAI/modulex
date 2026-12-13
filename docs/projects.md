@@ -24,7 +24,7 @@ project_key() {
   docker run --rm --pull=never --network=none --user "$(id -u):$(id -g)" \
     --mount "type=bind,src=$SIGNER_HOME,dst=/out" \
     --entrypoint /opt/modulex/py/.venv/bin/python \
-    modulex-community:local /opt/modulex/deploy/project_key.py "$@"
+    modulex:local /opt/modulex/deploy/project_key.py "$@"
 }
 project_key init /out/issuer.pem
 ```

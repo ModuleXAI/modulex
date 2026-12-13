@@ -1,6 +1,6 @@
 # Licensing and asset register
 
-The [MIT license](LICENSE) covers ModuleX Community code and documentation where the contributors have the right to grant it. Existing third-party material keeps its own terms.
+The [MIT license](LICENSE) covers ModuleX code and documentation where the contributors have the right to grant it. Existing third-party material keeps its own terms.
 
 | Material | Source and terms | Distribution notes |
 | --- | --- | --- |

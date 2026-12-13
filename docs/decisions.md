@@ -1,8 +1,10 @@
-# ModuleX Community decisions
+# ModuleX decisions
 
-Updated 13 December 2026 · Local release candidate
+Updated 13 December 2026 · Private release candidate
 
 The owner selected a free, self-hosted community edition, one repository, one running application container, the original ModuleX interface, user-managed credentials and the MIT license. The implementation choices below describe this checkout. Publication remains a separate decision.
+
+The project is called **ModuleX**. The canonical repository is [ModuleXAI/modulex](https://github.com/ModuleXAI/modulex). It contains the web client, API, workers and realtime service in a single independent history. Community describes how the project is maintained. All features ship together. The local image is `modulex:local`. Existing installations retain their data and keys as described in [deployment](deployment.md#existing-installations).
 
 ## 1. Who operates the software
 

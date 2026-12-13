@@ -35,7 +35,7 @@ export default function Guide() {
       <article className="mx-auto flex max-w-2xl flex-col gap-8 px-6 py-12">
         <header className="space-y-2">
           <Link href="/" className="text-xs font-medium text-muted-foreground hover:underline">
-            ModuleX Community
+            ModuleX
           </Link>
           <h1 className="text-2xl font-semibold tracking-tight">Workspace guide</h1>
         </header>

@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 
 import { publicApi } from '@/lib/backend'
 import { createClientHeaders } from '@/lib/auth/client-utils'

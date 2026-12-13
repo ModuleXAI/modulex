@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 /**
  * Socket.io Client Singleton for Workflow Collaboration
  *

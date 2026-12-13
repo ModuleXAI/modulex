@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 import { describe, test, expect } from "bun:test";
 import {
   extractNodeIdsFromExpression,

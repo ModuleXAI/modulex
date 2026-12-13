@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 import { getCachedAuthToken } from '@/lib/auth/token-cache'
 import { parseDenialEnvelope } from '@/lib/api/limit-error'
 

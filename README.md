@@ -5,11 +5,20 @@
   </picture>
 </p>
 
-# ModuleX Community
+# ModuleX
 
 Build visual workflows, connect your own models and tools, search documents, and collaborate in a workspace you run. ModuleX has no subscription, credit balance, hosted account or central service. The software is free. Your providers and infrastructure may have their own costs.
 
-**Local release candidate.** The [asset register](THIRD_PARTY.md) lists items that still need redistribution clearance. Keep this checkout and its images private until that review is complete.
+**Private release candidate.** The [asset register](THIRD_PARTY.md) lists items that still need redistribution clearance. Keep this checkout and its images private until that review is complete.
+
+## Get the source
+
+```sh
+git clone https://github.com/ModuleXAI/modulex.git
+cd modulex
+```
+
+For existing installations, read the [upgrade notes](docs/deployment.md#existing-installations) before starting from a new checkout.
 
 ## Start in Docker
 
@@ -36,7 +45,7 @@ On macOS or Linux, [install the local dependencies](docs/deployment.md#native-in
 ```sh
 python3 deploy/native.py prepare
 python3 deploy/native.py up
-cat "$HOME/.local/share/modulex-community/data/private/SETUP_TOKEN"
+cat "${MODULEX_HOME:-$HOME/.local/share/modulex}/data/private/SETUP_TOKEN"
 ```
 
 Use the same browser setup as Docker. Run `python3 deploy/native.py status` to check readiness or `python3 deploy/native.py stop` to shut down. Docker and native installations use separate data and keys. Stop one before using the other on the same port.
@@ -74,4 +83,4 @@ Read the [architecture decisions](docs/decisions.md), [security model](SECURITY.
 
 ## License
 
-ModuleX Community contributions are released under the [MIT license](LICENSE). The existing web client retains its [Apache 2.0 license](web/LICENSE) and [notice](web/NOTICE). See [third-party material](THIRD_PARTY.md) for asset and dependency terms.
+ModuleX contributions are released under the [MIT license](LICENSE). The existing web client retains its [Apache 2.0 license](web/LICENSE) and [notice](web/NOTICE). See [third-party material](THIRD_PARTY.md) for asset and dependency terms.

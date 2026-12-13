@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 "use client";
 
 import { memo, useCallback, useMemo, useState } from "react";

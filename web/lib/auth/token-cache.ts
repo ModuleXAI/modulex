@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 /**
  * Client-side JWT token cache with automatic refresh
  * Reduces latency by caching local session tokens and proactively refreshing before expiry

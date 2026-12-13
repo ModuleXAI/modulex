@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 // Project APIs run on this installation. Callers use their own app's identity.
 
 export type ProjectHosting = 'local' | 'subdomain' | 'custom' | 'unconfigured'

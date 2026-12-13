@@ -1,18 +1,39 @@
 """Check manual background startup and shutdown without touching an existing home."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 import socket
 import sys
 import tempfile
+from unittest.mock import patch
 
 import httpx
 
-from native_install import use_private_tools
+from native_install import native_home, use_private_tools
 from recovery import execute, installation
+from volume import data_path
+
+
+def check_home_selection():
+    with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"HOME": folder}):
+        os.environ.pop("MODULEX_HOME", None)
+        base = Path(folder) / ".local/share"
+        current, previous = base / "modulex", base / "modulex-community"
+        assert native_home() == current
+        assert data_path(False) == Path("/data")
+        previous.mkdir(parents=True)
+        assert native_home() == previous
+        assert data_path(True) == previous.resolve() / "data"
+        current.mkdir()
+        assert native_home() == current
+        os.environ["MODULEX_HOME"] = "~/custom"
+        assert native_home() == Path(folder) / "custom"
+        assert data_path(True) == Path(folder).resolve() / "custom/data"
 
 
 def check():
+    check_home_selection()
     use_private_tools()
     with tempfile.TemporaryDirectory(prefix="mx-lifecycle-") as folder:
         root = Path(folder).resolve()

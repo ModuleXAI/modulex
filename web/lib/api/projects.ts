@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 import { parseDenialEnvelope } from '@/lib/api/limit-error'
 import { buildSchemaPreviewParams } from '@/lib/projects/endpoint-schema'
 import { getSelectedOrganizationId } from '@/lib/utils/organization'

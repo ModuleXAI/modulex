@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 import { cpSync } from 'node:fs'
 
 // Match the editor worker files to the locked package, including on native builds.

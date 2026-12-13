@@ -2,7 +2,7 @@
 
 ## Report a concern privately
 
-This is a local candidate with no published support channel or stable release. Share a private report with the maintainer who supplied this checkout. If you cannot identify the maintainer, keep the report private until a contact is verified. For a public release, maintainers must first publish and test a confidential reporting channel. [GitHub private vulnerability reporting](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability) is one option.
+This is a private release candidate with no published support channel or stable release. Share a private report with the maintainer who supplied this checkout. If you cannot identify the maintainer, keep the report private until a contact is verified. For a public release, maintainers must first publish and test a confidential reporting channel. [GitHub private vulnerability reporting](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability) is one option.
 
 Include the affected revision or image digest, operating system, installation mode, expected behavior, observed impact and a minimal reproduction using synthetic data on your own isolated test instance. Omit production URLs, identifiers, credentials, request captures, screenshots of real workspaces, logs and backups. Never post a suspected vulnerability or a real key in a public issue.
 

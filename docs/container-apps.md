@@ -42,7 +42,7 @@ docker run --name modulex-external --detach --pull=never \
   -p 127.0.0.1:8092:8080 -e PUBLIC_URL=http://localhost:8092 \
   -e MODULEX_DATABASE_CONFIG=/opt/modulex/private/settings.json \
   --mount "type=bind,src=$HOME/.config/modulex/settings.json,dst=/opt/modulex/private/settings.json,readonly" \
-  modulex-community:local
+  modulex:local
 docker inspect --format '{{.State.Health.Status}}' modulex-external
 ```
 
@@ -78,7 +78,7 @@ template:
           path: settings.json
   containers:
     - name: modulex
-      image: registry.example.org/modulex-community:replace-with-reviewed-image
+      image: registry.example.org/modulex:replace-with-reviewed-image
       resources:
         cpu: 2
         memory: 4Gi

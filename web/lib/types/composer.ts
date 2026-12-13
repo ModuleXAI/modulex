@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 /**
  * Composer Types
  * Types for the Composer AI assistant feature in workflow builder

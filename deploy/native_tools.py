@@ -1,10 +1,11 @@
 """Add optional, owner-only tools for an unprivileged native installation."""
 import os
-from pathlib import Path
+
+from volume import native_home
 
 
 def use_private_tools():
-    root = Path(os.getenv("MODULEX_HOME", "~/.local/share/modulex-community")).expanduser()
+    root = native_home()
     tools = root / "tools"
     if not tools.exists():
         return

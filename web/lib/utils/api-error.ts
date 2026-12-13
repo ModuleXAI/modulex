@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 export async function getApiErrorMessage(response: Response, fallback: string = 'Request failed'): Promise<string> {
   try {
     const data = await response.clone().json().catch(() => null)

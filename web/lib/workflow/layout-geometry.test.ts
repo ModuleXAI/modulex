@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "bun:test";
 import * as frontendGeometry from "./layout-geometry";

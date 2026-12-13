@@ -10,10 +10,10 @@ import sys
 
 import native_control
 from native_tools import use_private_tools
-from volume import exclusive
+from volume import exclusive, native_home
 
 ROOT = Path(__file__).resolve().parents[1]
-HOME = Path(os.getenv("MODULEX_HOME", "~/.local/share/modulex-community")).expanduser().resolve()
+HOME = native_home().resolve()
 ASSETS = HOME / "runtime"
 
 

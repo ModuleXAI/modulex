@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 export type AuthType = 'oauth2' | 'api_key' | 'bearer_token' | 'custom' | 'internal'
 export type IntegrationType = 'tool' | 'llm_provider' | 'knowledge_provider'
 

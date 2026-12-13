@@ -14,7 +14,7 @@ import tempfile
 
 import httpx
 
-from native_install import ROOT, started, use_private_tools
+from native_install import ROOT, native_home, started, use_private_tools
 
 
 def execute(env, *command, expect_success=True):
@@ -42,7 +42,7 @@ def installation(root, name, native):
                COMPOSE_DISABLE_ENV_FILE="1", COMPOSE_FILE=str(ROOT / "compose.yaml"),
                COMPOSE_PROJECT_NAME="mxrecovery" + secrets.token_hex(12))
     if native:
-        assets = Path(os.getenv("MODULEX_HOME", "~/.local/share/modulex-community")).expanduser() / "runtime"
+        assets = native_home() / "runtime"
         if not (assets / "wasi/python.wasm").is_file():
             raise SystemExit("Prepare native mode before the recovery test")
         (home / "runtime").symlink_to(assets.resolve(), target_is_directory=True)

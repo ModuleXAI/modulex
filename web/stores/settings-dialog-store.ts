@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 import { create } from 'zustand'
 
 export const SETTINGS_TABS = ['general', 'team', 'api-keys', 'modulex-mcp'] as const

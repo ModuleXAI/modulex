@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 
 import { internalApi } from '@/lib/backend'
 import { getApiErrorMessage } from '@/lib/utils/api-error'

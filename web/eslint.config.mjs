@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 // Flat config (ESLint 9/10 + eslint-config-next 16). Replaces .eslintrc.json
 // ("extends": "next/core-web-vitals"), which `next lint` consumed before Next 16
 // removed that command.

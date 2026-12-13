@@ -21,6 +21,7 @@ from installation import verify, verify_persistence
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "deploy"))
 from native_tools import use_private_tools  # noqa: E402
+from volume import native_home  # noqa: E402
 
 
 @contextmanager
@@ -116,7 +117,7 @@ def verify_invitations(client, home, owner, member, org):
 
 def main():
     use_private_tools()
-    assets = Path(os.getenv("MODULEX_HOME", "~/.local/share/modulex-community")).expanduser() / "runtime"
+    assets = native_home() / "runtime"
     if not (assets / "wasi/python.wasm").is_file():
         raise SystemExit("Prepare the native installation first")
     with socket.socket() as probe:

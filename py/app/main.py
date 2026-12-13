@@ -1,5 +1,5 @@
 """
-ModuleX Community Version
+ModuleX API
 """
 from fastapi import FastAPI, Request
 from fastapi.exception_handlers import http_exception_handler
@@ -124,7 +124,7 @@ async def lifespan(app: FastAPI):
 
 _is_prod = normalize_environment() == "production"
 app = FastAPI(
-    title="ModuleX Community",
+    title="ModuleX",
     description="Simple tool authentication and execution server",
     version="0.1.2",
     docs_url=None if _is_prod else "/docs",
@@ -289,7 +289,7 @@ app.include_router(onboarding_api.router)
 
 @app.get("/")
 async def index():
-    return {"service": "ModuleX Community"}
+    return {"service": "ModuleX"}
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 import { useCallback, useRef, useState, MutableRefObject, Dispatch, SetStateAction } from 'react'
 import type { Node as FlowNode, Edge as FlowEdge } from '@xyflow/react'
 import { workflowsAPI } from '@/lib/api/workflows'

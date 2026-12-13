@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 /**
  * Resolve the model vendor from the routed slug before trying the integration
  * name. An OpenAI-compatible gateway can route to another vendor's model.

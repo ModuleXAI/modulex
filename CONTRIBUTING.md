@@ -1,4 +1,4 @@
-# Contributing to ModuleX Community
+# Contributing to ModuleX
 
 The project is being prepared locally. The owner has deferred publication. Keep this checkout, the build outputs and any screenshots private until the [release review](docs/release.md) is complete.
 
@@ -29,7 +29,7 @@ For a complete environment, follow [native setup](docs/deployment.md#native-inst
 Run with a local `valkey-server` on your executable search path. A fixture starts a private cache on a temporary Unix socket. Use the interpreters from a prepared installation, or download the pinned versions once.
 
 ```sh
-export MODULEX_WASI_DIR="${MODULEX_HOME:-$HOME/.local/share/modulex-community}/runtime/wasi"
+export MODULEX_WASI_DIR="${MODULEX_HOME:-$HOME/.local/share/modulex}/runtime/wasi"
 test -f "$MODULEX_WASI_DIR/qjs.wasm" || python3 deploy/download_wasi.py "$MODULEX_WASI_DIR"
 (cd py && .venv/bin/python -m pytest tests/unit --tb=short)
 (cd realtime && npm run typecheck && npm test)

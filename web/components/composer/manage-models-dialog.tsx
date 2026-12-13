@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 'use client'
 
 import { Check, ChevronRight, ExternalLink, Loader2, Plus, Search } from 'lucide-react'

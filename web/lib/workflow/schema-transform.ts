@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 import type { Edge as FlowEdge, Node as FlowNode } from "@xyflow/react";
 import type { Workflow } from "@/lib/api/workflows";
 import type { JoinedEvent } from "@/lib/websocket/types";

@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 import { AuthScreen } from '@/components/auth/auth-screen'
 import { LocalSignIn } from '@/components/auth/local-sign-in'
 import { getUserIdSafe } from '@/lib/auth/safe-auth'

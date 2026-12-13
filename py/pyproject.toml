@@ -3,7 +3,7 @@ requires = [ "setuptools>=61.0", "wheel",]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "modulex-community"
+name = "modulex"
 version = "0.1.0"
 description = "Self-hosted ModuleX workflow automation"
 requires-python = ">=3.12"

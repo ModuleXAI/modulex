@@ -1,7 +1,7 @@
 services:
   modulex:
     build: .
-    image: modulex-community:local
+    image: modulex:local
     environment:
       MODULEX_MODEL_BASE_URLS: ${MODULEX_MODEL_BASE_URLS:-}
       HTTP_EGRESS_ALLOWLIST: ${HTTP_EGRESS_ALLOWLIST:-}

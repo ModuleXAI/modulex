@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 /**
  * Integration-themed conversation starters for the assistant's new-chat landing.
  *

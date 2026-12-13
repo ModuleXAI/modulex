@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 /** Remember only the current chat ID and focus preference for each workspace member. */
 function getOrganizationId(): string | null {
   if (typeof window === 'undefined') return null

@@ -9,7 +9,7 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parent
-IMAGE = sys.argv[1] if len(sys.argv) > 1 else "modulex-community:local"
+IMAGE = sys.argv[1] if len(sys.argv) > 1 else "modulex:local"
 PYTHON = "/opt/modulex/py/.venv/bin/python"
 
 

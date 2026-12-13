@@ -5,10 +5,22 @@ import os
 from pathlib import Path
 
 
+def native_home() -> Path:
+    """Keep earlier installations on their existing data and private keys."""
+    if home := os.getenv("MODULEX_HOME"):
+        return Path(home).expanduser()
+    base = Path.home() / ".local" / "share"
+    current = base / "modulex"
+    previous = base / "modulex-community"
+    if not current.exists() and previous.is_dir():
+        return previous
+    return current
+
+
 def data_path(native: bool) -> Path:
     if not native:
         return Path("/data")
-    return Path(os.getenv("MODULEX_HOME", "~/.local/share/modulex-community")).expanduser().resolve() / "data"
+    return native_home().resolve() / "data"
 
 
 @contextlib.contextmanager

@@ -1,6 +1,6 @@
 # Private release review
 
-This checklist covers a local candidate. Publication of the repository, archives, screenshots and images remains a separate owner decision. Do not publish while the [asset register](../THIRD_PARTY.md) has unresolved distribution rights.
+This checklist covers a private release candidate. Publication of the repository, archives, screenshots and images remains a separate owner decision. Do not publish while the [asset register](../THIRD_PARTY.md) has unresolved distribution rights.
 
 ## Review the source
 
@@ -64,7 +64,7 @@ Build for each intended CPU separately. Include a build from a source archive ex
 ```sh
 umask 077
 review=$(mktemp -d)
-docker image save -o "$review/modulex.tar" modulex-community:local
+docker image save -o "$review/modulex.tar" modulex:local
 python3 tests/image_review.py "$review/modulex.tar"
 syft "docker-archive:$review/modulex.tar" -o "cyclonedx-json=$review/sbom.json"
 trivy image --input "$review/modulex.tar" --scanners vuln --format json --output "$review/findings.json"
@@ -80,4 +80,4 @@ Use an up-to-date advisory database. [Syft](https://github.com/anchore/syft) and
 
 Record test platforms, residual risks, attribution, restore evidence, checksums and compatibility in the private review note. Verify a fresh import of the exact image without network access. Check the [backup and rollback procedure](recovery.md) using a separate destination. Never distribute a data volume, signing identity, setup code, recipient identity, local override or provider settings.
 
-Obtain the owner's decision for the exact material and visibility before creating a public repository, publishing a container or sharing binaries. Update the local candidate statements only after all release conditions are resolved.
+Obtain the owner's decision for the exact material and visibility before making the repository public, publishing a container or sharing binaries. Update the local candidate statements only after all release conditions are resolved.

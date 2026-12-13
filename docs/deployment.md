@@ -33,6 +33,12 @@ The local address becomes `http://localhost:8090`. To stop and restart the exist
 
 Use a recent Docker Engine with BuildKit and Compose v2. The first build fetches the pinned Dockerfile frontend, public packages and verified assets. For a disconnected machine, build on a trusted machine with the target CPU architecture, export with `docker image save`, transfer the private archive over a trusted channel, verify its checksum, load with `docker image load` and run `docker compose up --no-build -d --wait` with the same Compose file. Never ship a populated volume with the image.
 
+## Existing installations
+
+A fresh checkout uses the directory name `modulex`. Changing a Compose project name can select a new, empty volume. Before upgrading, back up the installation, check the existing project with `docker compose ls` and stop the old instance. Keep the same project name for every Compose command. For example, if the existing project is `modulex-community`, run `export COMPOSE_PROJECT_NAME=modulex-community` in the new checkout before starting it. Compare the resolved volume name in `docker compose config --format json | python3 -c 'import json, sys; print(json.load(sys.stdin)["volumes"]["modulex-data"]["name"])'` with `docker volume ls`. Keep the original volume and installation keys together.
+
+Native installations use `~/.local/share/modulex` by default. If this directory is absent and `~/.local/share/modulex-community` exists, the launcher keeps using the older directory. To select it explicitly, set `MODULEX_HOME` to that path before running any commands, including backup and restore. Keep the same setting in any existing launchers. When both directories exist, the new path has priority unless you set `MODULEX_HOME`.
+
 ## Native installation
 
 Use an unprivileged account on macOS or Linux. These versions match the build environment.
@@ -48,7 +54,7 @@ Use an unprivileged account on macOS or Linux. These versions match the build en
 Install executables from trusted packages. Check that `pg_config --sharedir` points at the matching server installation. The launcher starts its own processes on loopback with dedicated data. No global PostgreSQL or Valkey service is required. Use local storage with POSIX file locks.
 
 ```sh
-export MODULEX_HOME="$HOME/.local/share/modulex-community"
+export MODULEX_HOME="${MODULEX_HOME:-$HOME/.local/share/modulex}"  # For a new installation
 python3 deploy/native.py prepare
 python3 deploy/native.py up
 python3 deploy/native.py status
@@ -57,7 +63,7 @@ cat "$MODULEX_HOME/data/private/SETUP_TOKEN"
 
 The browser URL and initial steps match Docker. Keep your setup code private. The `up` command starts ModuleX in the background and waits for it to become ready. It does not install a startup service. Use `python3 deploy/native.py stop` for a clean shutdown. The launcher controls only this installation over a private Unix socket. For troubleshooting, use `python3 deploy/native.py start` to see foreground startup stages and press Ctrl+C to stop it.
 
-Use the same `MODULEX_HOME` for all commands. It defaults to `~/.local/share/modulex-community`. You may place trusted runtime executables in `$MODULEX_HOME/tools/bin` for this installation alone. Keep that directory, its parent and the installation home owned by your account and protected from writes by other users. Wait for all processes to exit before backing up or preparing an upgrade. Keep `MODULEX_HOME` outside the repository. `runtime/` holds reproducible assets, while `data/` is unique to the installation. Native processes share your operating system account. Use a dedicated account on shared machines.
+Use the same `MODULEX_HOME` for all commands. It defaults to `~/.local/share/modulex`. You may place trusted runtime executables in `$MODULEX_HOME/tools/bin` for this installation alone. Keep that directory, its parent and the installation home owned by your account and protected from writes by other users. Wait for all processes to exit before backing up or preparing an upgrade. Keep `MODULEX_HOME` outside the repository. `runtime/` holds reproducible assets, while `data/` is unique to the installation. Native processes share your operating system account. Use a dedicated account on shared machines.
 
 ## Local models
 

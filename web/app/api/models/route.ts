@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 import { NextResponse } from 'next/server'
 import { internalApi } from '@/lib/backend'
 import { AuthErrors, createBackendHeaders, getAuthContext } from '@/lib/auth/utils'

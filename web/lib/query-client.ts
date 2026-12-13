@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 import { MutationCache, QueryClient, isServer } from '@tanstack/react-query'
 import { isWorkspaceLimitError } from '@/lib/api/limit-error'
 import { handleWorkspaceLimit } from '@/lib/limits/notice'

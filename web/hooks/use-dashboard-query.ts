@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getQueryClient } from '@/lib/query-client'
 import { getSelectedOrganizationId } from '@/lib/utils/organization'

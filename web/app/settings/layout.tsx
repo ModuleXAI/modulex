@@ -1,4 +1,4 @@
-// Modified for ModuleX Community.
+// Modified for the self-hosted version of ModuleX.
 import { ContentScreen } from '@/components/shell/content-screen'
 import { SectionShell } from '@/components/shell/section-shell'
 import type { Metadata } from 'next'
