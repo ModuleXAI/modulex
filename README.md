@@ -9,6 +9,10 @@
 
 Build visual workflows, connect your own models and tools, search documents, and collaborate in a workspace you run. ModuleX has no subscription, credit balance, hosted account or central service. The software is free. Your providers and infrastructure may have their own costs.
 
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/modulex)
+
+The [Railway template](https://railway.com/deploy/modulex) opens a deployment for review in your account. It includes HTTPS and 5 GiB of persistent storage. Railway bills for hosting. After deployment, use the [first-account instructions](docs/hosting.md#railway).
+
 **Preview release.** Build from the current source for local use or [install on Railway](docs/hosting.md#railway). Neither path needs access to the private container registry. Review [what changed](CHANGELOG.md) and the [security policy](SECURITY.md) before deploying.
 
 **Invite only trusted administrators.** Invited members can create workflows and use shared connections. Use a separate installation for people who should not have this access. Review [what is stored and sent](SECURITY.md#who-to-trust) before adding real provider keys.
@@ -17,7 +21,8 @@ Build visual workflows, connect your own models and tools, search documents, and
 
 | Goal | Start here |
 | --- | --- |
-| Run the source without a ModuleX account or registry credentials | [Build locally with Docker](#start-in-docker) |
+| Run on your computer with Git, Python and Docker | [Quick start](#quick-start) or [Docker Compose](#start-in-docker) |
+| Host a workspace in your Railway account | [Deploy on Railway](https://railway.com/new/template/modulex) and [create the first account](docs/hosting.md#railway) |
 | Manage start, setup, encrypted backup and upgrades | [CLI and Homebrew](docs/install.md) |
 | Develop on the host | [Native dependencies](docs/deployment.md#native-installation) |
 | Run on a server you control | [VM and Docker](docs/deployment.md) or [Railway, Render and Azure](docs/hosting.md) |
@@ -50,7 +55,7 @@ docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.2 
 
 Read the [first-account instructions for Compose](docs/install.md#compose-package). Pick one installation method per workspace. The test release includes [downloadable images](docs/install.md#load-an-archive) for Linux AMD64 and ARM64.
 
-For Homebrew, run `./distribution/install-homebrew.sh` from a trusted main checkout with GitHub CLI access. Then use `modulex doctor`, `modulex start` and `modulex setup`. See the [private installation instructions](docs/install.md#homebrew) for registry access and offline images.
+For Homebrew, run `./distribution/install-homebrew.sh` from a trusted main checkout with GitHub CLI access. Then use `modulex doctor`, `modulex start` and `modulex setup`. See the [installation instructions](docs/install.md#homebrew) for registry access and offline images.
 
 ## Start in Docker
 

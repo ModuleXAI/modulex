@@ -2,7 +2,7 @@
 
 Choose one method for a given installation. All Docker methods run the UI, API, workers, collaboration, PostgreSQL with pgvector and Valkey in **one Linux container**. You supply the machine and any model credentials. The initial download or build needs internet access. The core workspace runs locally.
 
-This is a **private test release** for authorized collaborators. The [release page](https://github.com/ModuleXAI/modulex/releases/tag/v0.1.0-rc.2) contains the CLI, Compose file, image archives, inventories and SHA-256 checksums. Keep the downloads private. Use a trusted checkout and operator terminal.
+Build from the [public source](#source) or [deploy on Railway](hosting.md#railway) without signing in to GHCR. The [release page](https://github.com/ModuleXAI/modulex/releases/tag/v0.1.0-rc.2) contains the CLI, Compose file, image archives, inventories and SHA-256 checksums. Use a trusted checkout and private operator terminal. Prebuilt images pulled from GHCR require registry access.
 
 | Situation | Start here |
 | --- | --- |
@@ -30,12 +30,14 @@ A registry credential downloads the software. Enter model provider keys only in 
 
 ## Source
 
-From the repository root, run
+From the [repository root](../README.md#get-the-source), run
 
 ```sh
 ./bin/modulex start
 ./bin/modulex setup
 ```
+
+Open [localhost on port 8080](http://localhost:8080) and use the code from your terminal to [create the first account](#first-account). If port 8080 is busy, use `./bin/modulex start --port 8091` for a new installation and open the address printed by the CLI.
 
 The first command builds the checkout if the project is new. For an existing project it starts the existing container. To use the prebuilt image on the first start instead, run `./bin/modulex start --image ghcr.io/modulexai/modulex:0.1.0-rc.2`. The [plain Compose instructions](deployment.md#docker-installation) work without the CLI.
 
@@ -55,13 +57,13 @@ docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.2 
 
 Set `MODULEX_PORT=8091` before the first command if port 8080 is occupied. This package accepts only the loopback port. Use the repository Compose setup for provider overrides, custom origins or a [VM with HTTPS](deployment.md#vm-with-https).
 
-For Compose versions without OCI support, download `compose.yaml` from the private release to its own directory, verify its checksum and run `docker compose -p modulex -f compose.yaml up -d --wait` there. This file is for the prebuilt image. The repository's [Compose file](../compose.yaml) also supports building from source.
+For Compose versions without OCI support, download `compose.yaml` from the release to its own directory, verify its checksum and run `docker compose -p modulex -f compose.yaml up -d --wait` there. This file is for the prebuilt image. The repository's [Compose file](../compose.yaml) also supports building from source.
 
 ## Homebrew
 
-This repository is a [Homebrew tap with an explicit URL](https://docs.brew.sh/Taps). Use a Git configuration with read access and an authenticated GitHub CLI. While releases are private, prefetch the small launcher with `gh` into Homebrew's download cache. Homebrew checks it against the formula's pinned SHA-256 before installation.
+This repository is a [Homebrew tap with an explicit URL](https://docs.brew.sh/Taps). Use a Git configuration with read access and an authenticated GitHub CLI. The installer uses GitHub CLI to prefetch the small launcher into Homebrew's download cache. Homebrew checks it against the formula's pinned SHA-256 before installation.
 
-From a trusted checkout of **main**, use the [private installer](../distribution/install-homebrew.sh). It checks the tap origin and the generated formula in `Formula/modulex.rb` from the [release template](../distribution/modulex.rb.in), grants Homebrew trust to that one formula, primes the download cache and runs Homebrew. It does not start the application.
+From a trusted checkout of **main**, use the [installer](../distribution/install-homebrew.sh). It checks the tap origin and the generated formula in `Formula/modulex.rb` from the [release template](../distribution/modulex.rb.in), grants Homebrew trust to that one formula, primes the download cache and runs Homebrew. It does not start the application.
 
 ```sh
 ./distribution/install-homebrew.sh

@@ -14,7 +14,7 @@ All three serve the UI and backend from the **same application container** on po
 
 ## Before you deploy
 
-- Use a dedicated project or subscription scope. Grant the provider access only to the required repository or image. The current repository and package are private.
+- Use a dedicated project or subscription scope. Grant the provider access only to the required repository or image. The source repository is public. Railway builds from source and needs no GHCR credentials. The prebuilt GHCR package requires separate access.
 - Use a new volume or a dedicated empty database. Do not share an installation between environments or create a template from a configured workspace.
 - Ensure the provider supports WebSockets, adequate memory, graceful shutdown and TLS. Restrict dashboard, secret, shell and log access to trusted operators. Disable platform request logging of query strings, cookies, headers and request bodies where available.
 - Choose a strong, unique owner password. Claim the workspace from a private terminal and browser. Never print the whole environment. Do not put a setup code in source, a build argument, a URL or a CI log.
@@ -23,7 +23,22 @@ All three serve the UI and backend from the **same application container** on po
 
 ## Railway
 
-Use an **empty project** for each installation. The [installer](../.railway/install.py) runs the [Railway configuration](../.railway/railway.ts) from your checkout. One service runs ModuleX, PostgreSQL with pgvector and Valkey. Railway provides the HTTPS address and a persistent 5 GiB volume at `/data`. [Railway usage](https://docs.railway.com/pricing/plans) can incur charges.
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/modulex)
+
+The [ModuleX template](https://railway.com/deploy/modulex) builds from the public GitHub repository. One service runs ModuleX, PostgreSQL with pgvector and Valkey. Railway provides an HTTPS address and a persistent 5 GiB volume at `/data`. Choose a [Railway plan](https://docs.railway.com/pricing/plans) that supports this volume size. Hosting charges apply.
+
+### Deploy from the browser
+
+1. Select **Deploy on Railway**, sign in if prompted and choose your Railway workspace. Review the service, volume and plan pricing before confirming. Leave the generated variables in place. You can set up ModuleX without an API key.
+2. Wait for the build to finish and the `/readyz` health check to pass. Open **modulex → Variables** and reveal only `MODULEX_INITIAL_SETUP_CODE`. Railway generates a new code for every installation.
+3. Open the service's HTTPS address. Enter the code, your email and a unique password of at least 12 characters to create the first account. The code works only on an empty installation. It cannot reset an existing account.
+4. In the volume's **Backups** tab, enable a daily schedule and check retention. Run a sample workflow, redeploy and verify that the account and workflow are still there. Keep one replica and the original volume. Test a restore before entering real provider credentials.
+
+To revisit your workspace, open its existing HTTPS address. The deploy button creates a separate installation. Review the GitHub source and automatic deployment settings before upgrading.
+
+### Deploy with the Railway CLI
+
+For an installation managed from a checkout, use an **empty project**. The [installer](../.railway/install.py) applies the [Railway configuration](../.railway/railway.ts). Skip these steps if you deployed the template above.
 
 1. Install the [Railway CLI](https://docs.railway.com/cli) with `railway config` support, Node.js 22 or newer, and Python 3.11 or newer. Connect Railway to GitHub. The default source tracks `ModuleXAI/modulex` on `main`. If you use a fork, change the GitHub source in the configuration first. Review automatic updates before entering sensitive data.
 2. Create an empty project in the [Railway dashboard](https://railway.com/dashboard) and copy the **project ID** from project settings. From the [repository root](../README.md#get-the-source), replace `YOUR_PROJECT_ID` below.
