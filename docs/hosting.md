@@ -2,11 +2,11 @@
 
 For an installation on a laptop, start with the [local guide](install.md). For a VM, keep the Docker port on loopback and use the [HTTPS proxy example](deployment.md#vm-with-https). No ModuleX-operated service, model proxy or shared database participates in these deployments.
 
-The following templates describe **billable resources and internet-facing HTTPS endpoints**. They were checked locally with synthetic credentials, schema validators and container replacement tests. They have not been provisioned against live accounts. Review the plan, network boundary, restore procedure, costs and available regions with your provider before applying it.
+The following templates describe **billable resources and internet-facing HTTPS endpoints**. They were checked locally with synthetic credentials, schema validators and container replacement tests. Railway also received a live installation test. Render and Azure were validated locally. Review the plan, network boundary, restore procedure, costs and available regions with your provider before applying it.
 
 | Platform | App source | Durable data | Operator setup |
 | --- | --- | --- | --- |
-| [Railway](#railway) | GitHub Dockerfile | One 5 GiB volume with a daily backup schedule | Generated service variable |
+| [Railway](#railway) | Railway Dockerfile from GitHub | One 5 GiB volume. Verify daily backups in the dashboard. | Generated service variable |
 | [Render](#render) | GitHub Dockerfile | One paid instance with a 10 GB disk | Generated service variable |
 | [Azure Container Apps](#azure-container-apps) | Prebuilt GHCR image | Private PostgreSQL Flexible Server and separate installation keys | Private local settings |
 
@@ -23,34 +23,34 @@ All three serve the UI and backend from the **same application container** on po
 
 ## Railway
 
-The [Railway graph](../.railway/railway.ts) uses [Railway Infrastructure as Code](https://docs.railway.com/infrastructure-as-code) with the repository Dockerfile, one service, one [volume](https://docs.railway.com/volumes/reference) at `/data` and an HTTP [health check](https://docs.railway.com/deployments/healthchecks) at `/readyz`. The service uses `RAILWAY_PUBLIC_DOMAIN`. Requests from Railway's health-check hostname can read the health response without gaining workspace access.
+Use an **empty project** for each installation. The [installer](../.railway/install.py) runs the [Railway configuration](../.railway/railway.ts) from your checkout. One service runs ModuleX, PostgreSQL with pgvector and Valkey. Railway provides the HTTPS address and a persistent 5 GiB volume at `/data`. [Railway usage](https://docs.railway.com/pricing/plans) can incur charges.
 
-Install the current Railway CLI with `railway config` support, Node.js 22 or newer and Python 3.11 or newer. Connect the Railway GitHub integration to the repository. For your own fork, update the source in the graph first. The default points at the main branch. Review automatic deployment settings before storing data.
-
-From a checkout, test the graph without a login.
+1. Install the [Railway CLI](https://docs.railway.com/cli) with `railway config` support, Node.js 22 or newer, and Python 3.11 or newer. Connect Railway to GitHub. The default source tracks `ModuleXAI/modulex` on `main`. If you use a fork, change the GitHub source in the configuration first. Review automatic updates before entering sensitive data.
+2. Create an empty project in the [Railway dashboard](https://railway.com/dashboard) and copy the **project ID** from project settings. From the [repository root](../README.md#get-the-source), replace `YOUR_PROJECT_ID` below.
 
 ```sh
 npm ci --prefix .railway --ignore-scripts --no-audit --no-fund
 npm test --prefix .railway
-```
-
-When ready to provision, sign in and create an **empty** Railway project in the intended workspace. Supply its ID and review the plan in the interactive installer.
-
-```sh
 railway login
 python3 .railway/install.py YOUR_PROJECT_ID --environment production
 ```
 
-The [installer](../.railway/install.py) shows the plan, asks you to type the project ID, applies the graph, requests a [service domain](https://docs.railway.com/cli/domain) on port 8080 and redeploys with that domain. It never approves destructive changes or requests decrypted plan output. If a step fails, check the project's existing resources before retrying. The service refuses to initialize without a valid domain and a mounted volume. If the first deployment ran before domain assignment, use the domain command once, then redeploy.
+3. Check that the [plan](https://docs.railway.com/infrastructure-as-code) creates one service and one volume with no changes or deletions. Enter the project ID when prompted. The installer generates a domain on port 8080 and redeploys so the service receives `RAILWAY_PUBLIC_DOMAIN`. Wait for the latest deployment to pass `/readyz`.
+4. In **modulex → Variables**, reveal only `MODULEX_INITIAL_SETUP_CODE`. Open the generated HTTPS address. Enter the code, an email address and a strong password to claim the first account. The setup code works only for the empty installation. Changing it cannot reset an existing owner.
+5. Check **Backups** for an active daily schedule. The configuration requests one, but the first apply can leave the schedule empty. Enable daily backups on a supported plan and verify retention. Test a workflow without a model key before adding credentials.
+
+### Troubleshooting Railway
+
+- A plain import using the root Dockerfile skips the installation settings. Use the committed [Railway Dockerfile](../.railway/Dockerfile) with the build context at the repository root. Keep one replica, port 8080, the original volume at `/data` and the health path `/readyz`.
+- For an existing project, check the current deployment and volume first. To upgrade an earlier installation, set **Dockerfile Path** to `.railway/Dockerfile` and redeploy from the updated source. Keep the same region, volume and variables. Do not apply a plan that replaces existing storage.
+- If a deployment started before domain assignment, check the service's networking settings. Only run the first command below when the service has no generated domain. Redeploy after domain assignment.
 
 ```sh
 railway domain --service modulex --port 8080 --project YOUR_PROJECT_ID --environment production
 railway redeploy --service modulex --from-source --project YOUR_PROJECT_ID --environment production
 ```
 
-In the service dashboard, privately reveal **only** `MODULEX_INITIAL_SETUP_CODE`. Open the generated HTTPS address, claim the owner account and restrict administrator access. The value is used on an empty volume. Replacing that variable cannot reset an existing workspace. Check daily backup retention and the plan's disk limit.
-
-The IaC file is usable without a marketplace listing. A hosted Railway button requires a real [template](https://docs.railway.com/templates/create) and its [share URL](https://docs.railway.com/templates/publish-and-share). Keep the template and source private until distribution is authorized. Do not share a live project or its variables.
+For maintainers, run `node .railway/dockerfile.mjs` after changing the root Dockerfile. Commit the generated file and run `npm test --prefix .railway`. Railway's [builder](https://docs.railway.com/builds/dockerfiles) requires service-specific cache IDs and rejects Dockerfile volume declarations and build network flags. The generated file omits those options and enables child process reaping when Railway supplies PID 1. Local Docker builds retain their original settings.
 
 ## Render
 

@@ -9,7 +9,7 @@
 
 Build visual workflows, connect your own models and tools, search documents, and collaborate in a workspace you run. ModuleX has no subscription, credit balance, hosted account or central service. The software is free. Your providers and infrastructure may have their own costs.
 
-**Private release candidate.** For a first test, build the checkout locally. Review [what changed](CHANGELOG.md) and the [security policy](SECURITY.md) before upgrading or exposing an installation. Keep candidate downloads private.
+**Preview release.** Build from the current source for local use or [install on Railway](docs/hosting.md#railway). Neither path needs access to the private container registry. Review [what changed](CHANGELOG.md) and the [security policy](SECURITY.md) before deploying.
 
 **Invite only trusted administrators.** Invited members can create workflows and use shared connections. Use a separate installation for people who should not have this access. Review [what is stored and sent](SECURITY.md#who-to-trust) before adding real provider keys.
 
@@ -95,7 +95,7 @@ You can run ModuleX for yourself or your team without setting up Projects. Use [
 | Goal | Instructions |
 | --- | --- |
 | Use the prebuilt image or manage a local workspace | [Install and upgrade](docs/install.md) |
-| Host on Railway | [IaC and installer](docs/hosting.md#railway) |
+| Host on Railway | [Install one service with persistent storage](docs/hosting.md#railway) |
 | Host on Render | [Blueprint and setup](docs/hosting.md#render) · [Deploy to Render](https://render.com/deploy?repo=https://github.com/ModuleXAI/modulex) |
 | Host on Azure Container Apps | [Azure Developer CLI and Bicep](docs/hosting.md#azure-container-apps) |
 | Run on macOS or Linux without Docker | [Native setup](docs/deployment.md#native-installation) |

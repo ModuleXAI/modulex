@@ -1,5 +1,7 @@
 // Validate the same graph as the Railway CLI without linking a project or applying it.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { railwayDockerfile, target } from "./dockerfile.mjs";
 import { createRailwayContext, project, RAILWAY_GRAPH_VERSION, validateGraph } from "railway/iac";
 import config from "./dist/railway.js";
 
@@ -13,6 +15,9 @@ assert.equal(resources.length, 2);
 const [app, data] = resources;
 assert.equal(app.type, "service");
 assert.equal(app.name, "modulex");
+assert.equal(app.build.builder, "DOCKERFILE");
+assert.equal(app.build.dockerfilePath, ".railway/Dockerfile");
+assert.ok(readFileSync(target, "utf8") === railwayDockerfile(), "Run node .railway/dockerfile.mjs and commit the updated Dockerfile");
 assert.equal(app.deploy.healthcheckPath, "/readyz");
 assert.equal(app.deploy.numReplicas, 1);
 assert.equal(app.deploy.sleepApplication, false);

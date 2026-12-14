@@ -61,8 +61,9 @@ def railway():
     target = str(uuid.uuid4())
     calls = []
 
-    def record(args, *, cwd, check):
+    def record(args, *, cwd, check, env):
         assert cwd == ROOT and check
+        assert "_" not in env and env.get("PATH") == os.environ.get("PATH")
         assert args[-4:] == ["--project", target, "--environment", "production"]
         assert all(arg not in args for arg in ("--confirm-destructive", "--decrypt-variables", "--show-values"))
         calls.append(args[:-4])

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -18,7 +19,11 @@ def install(project, environment, *, execute=subprocess.run, confirm=input):
     target = ["--project", project, "--environment", environment]
 
     def railway(*args):
-        execute(["railway", *args, *target], cwd=ROOT, check=True)
+        # The IaC SDK uses the shell's "_" as the CLI executable. When this
+        # script inherits a Python path there, let the SDK resolve railway on PATH.
+        env = os.environ.copy()
+        env.pop("_", None)
+        execute(["railway", *args, *target], cwd=ROOT, check=True, env=env)
 
     # Use the default redacted plan. Never request variable values or approve deletions.
     railway("config", "plan")

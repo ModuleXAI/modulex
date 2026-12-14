@@ -6,7 +6,7 @@ export default defineRailway(() => {
   const data = volume("modulex-data", { sizeMB: 5120 });
   const app = service("modulex", {
     source: github("ModuleXAI/modulex", { branch: "main" }),
-    build: { builder: "DOCKERFILE", dockerfilePath: "Dockerfile" },
+    build: { builder: "DOCKERFILE", dockerfilePath: ".railway/Dockerfile" },
     replicas: 1,
     deploy: { sleepApplication: false },
     healthcheck: "/readyz",
