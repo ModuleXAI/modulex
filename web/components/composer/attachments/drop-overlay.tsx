@@ -1,13 +1,7 @@
+// Modified for the self-hosted version of ModuleX.
 'use client'
 
-/**
- * In-box drop state (DELIBERATE deviation from the reference's full-page
- * emoji overlay, per QA 2026-07-18): the chat box itself is the drop target,
- * so the affordance renders INSIDE the composer card — a translucent overlay
- * wash + concise indication, while ComposerSurface shifts its inset hairline
- * to the primary accent. Rendered by ComposerSurface; pointer-events-none so
- * the drop lands on the dropzone wrapper.
- */
+/** Keep drag feedback within the active editor. */
 
 import { Paperclip } from 'lucide-react'
 

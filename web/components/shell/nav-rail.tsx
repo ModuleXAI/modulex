@@ -22,7 +22,7 @@ import React from 'react'
 /**
  * The 68px left nav rail — layer 1 of the shell. COMPLETELY TRANSPARENT (it
  * shows the tier-1 app background) and PERMANENTLY FIXED on >=640px: the
- * open value is hardcoded true on desktop, exactly like the reference; only
+ * open value is hardcoded true on desktop; only
  * mobile follows showRail (force-closed on every route change below 640px).
  */
 export function NavRail() {

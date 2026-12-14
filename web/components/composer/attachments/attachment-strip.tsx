@@ -1,10 +1,7 @@
+// Modified for the self-hosted version of ModuleX.
 'use client'
 
-/**
- * Horizontal attachment strip (reference BoxInput attachment row): h-scroll
- * chip rail. In the input it sits above the field with a fill-3 bottom
- * border; on sent messages it renders read-only above the bubble.
- */
+/** Keep files in a horizontally scrollable row in both the editor and the transcript. */
 
 import { Attachment } from '@/lib/attachments/attachment-types'
 import { cn } from '@/lib/utils'

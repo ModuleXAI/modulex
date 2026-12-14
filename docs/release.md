@@ -113,3 +113,20 @@ The owner approved a private GitHub test release and private Container Registry 
 6. Run `python3 distribution/release.py assets "$review/launchers" "$digest"` with the index digest starting with `sha256:`. Test the generated CLI and formula with the real digest. Copy the generated `modulex.rb` into `Formula/` in a follow-up tap commit. The formula pins the launcher archive hash, which is known only after the image is stored.
 7. Place the three generated files beside the two reviewed images and inventories. Run `python3 distribution/release.py checksums "$review"`. Attach the CLI archive, formula, Compose file and SHA256SUMS. Verify the downloaded bytes against the manifest and the source revision. Confirm the private prerelease state, private package linkage, platform digests and clean checkout. Never attach scanner reports, operator configuration, build logs or database state.
 8. Run [Verify private distribution](../.github/workflows/verify-private.yml) on main with the metadata-only option off. This read-only job pulls each platform manifest and verifies the OCI Compose file without executing the image. Use the metadata-only option to check identity and visibility during a partial upload.
+## Independent publication candidate
+
+Keep the existing development repository, old tags, CI logs and container package private. Build the publication candidate from a reviewed tree in a new, empty directory. Use `git archive` or an export of the reviewed index. Initialize a fresh main branch with the project identity. Do not copy an existing `.git` directory or use an object store linked to the development repository. Never merge its history into the publication candidate.
+
+Before connecting a remote, record `git rev-parse 'HEAD^{tree}'` in the reviewed checkout. In the new checkout run the following checks using that tree ID.
+
+```sh
+python3 -B tests/public_history.py "$reviewed_tree"
+python3 -B tests/public_assets.py
+gitleaks git --redact=100 --log-opts=--all .
+gitleaks dir --redact=100 .
+```
+
+- Verify [licenses and trademark terms](../THIRD_PARTY.md), contributor rights and all assets. Inspect the actual static responses. Review the complete history, including authors, email addresses, tags and any unreachable objects.
+- Recheck the private email route with the owner. Before opening contributions, require review of workflow, identity, deployment and storage changes. Configure branch rules for the three [read-only checks](../.github/workflows/checks.yml). Enable and verify [private reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository), dependency alerts and [push protection](https://docs.github.com/en/code-security/concepts/secret-security/push-protection) where supported.
+- Obtain separate owner approval for any repository name change, public visibility, release or registry update. [Changing repository visibility](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility) also affects Actions history. Check [package access](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility) independently.
+- Keep the private workflows restricted. Use fresh release metadata and a separate package for a future public channel. Build again from the final public revision. Verify provenance, signatures or attestations, CLI hashes and cross-platform inventories. Recheck README links, anonymous clone, install, backup and restore in a clean account before advertising downloads.

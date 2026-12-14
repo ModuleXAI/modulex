@@ -1238,7 +1238,7 @@ class OrganizationService:
                 await db.commit()
 
                 if updated_count > 0:
-                    logger.info(f"Updated {updated_count} pending invitations for user {email}")
+                    logger.info("Pending invitations updated")
 
                 return updated_count
 
@@ -1657,7 +1657,7 @@ class OrganizationService:
 
                 await db.commit()
 
-                logger.info(f"✅ INVITATION ACCEPTED - User {user.email} successfully added to org {org.name} ({invitation.organization_id}) as {invitation.role}")
+                logger.info("Workspace invitation accepted")
 
                 await redis_client.delete_org_membership_cache(str(user.id), str(invitation.organization_id))
                 await redis_client.delete_user_organizations_cache(str(user.id))

@@ -81,8 +81,8 @@ Use Railway IaC and a Render Blueprint with a single persistent disk. Use Bicep 
 
 Limit this phase to local [template validation](hosting.md#local-validation), disposable containers and a private GitHub test release. Provider deployments, public template listings and public redistribution require separate decisions.
 
-### Test release evidence
+### Release isolation and review
 
-The [private candidate](https://github.com/ModuleXAI/modulex/releases/tag/v0.1.0-rc.1) uses the application at `51f69705d8777d5fc42c37aa5f0a96197beb16c2`. Later commits on main maintain the release tools, checks and Homebrew tap. The [read-only registry test](https://github.com/ModuleXAI/modulex/actions/runs/49111536337) pulled both Linux architectures and verified the Compose reference against the same image index. The registry returned private visibility and no linked repository field. The publisher checks the organization and package identities, release tag, config hashes and source labels. Repository readers without package access can use the [image archives](install.md#load-an-archive).
+**13 December 2026.** Keep the historical development repository and its earlier packages private. Create an independent publication candidate from a reviewed snapshot. Do not transfer tags, releases, CI logs, forks, remotes, working data or build output. Publishing source, opening a registry package and publishing a release are separate owner decisions.
 
-ARM64 ran natively and AMD64 ran through Rosetta. Both passed offline installation, workflow execution and restart. The CLI passed a first-owner setup, settings-preserving upgrade, encrypted backup, wrong-key refusal and recovery. Provider tests used disposable local disks, synthetic credentials and PostgreSQL with verified TLS. No live Railway, Render or Azure deployment is implied. Keep the [known security findings and asset review](release.md) open before considering a public release.
+Preserve the application design and the upstream licenses. The settings previews now use schematic vectors with no account or browser data. Review approved public files and icon collections on every change. Keep provider credentials out of CI and run application tests against synthetic local services. The [security policy](../SECURITY.md) and [release checklist](release.md) apply to every candidate.

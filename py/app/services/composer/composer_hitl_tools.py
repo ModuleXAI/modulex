@@ -19,9 +19,7 @@ Each tool:
   `POST /composer/chat/{cid}/resume`; the agent decides what to do
   with it next.
 
-Refs MODULEX_COMPOSER_INTERRUPT_PHASE1_PLAN.md PR 1.
-
-Library grounding (`langgraph-human-in-the-loop` skill):
+LangGraph interrupt contract
   - `from langgraph.types import interrupt` — pauses the graph; the
     interrupt payload must be JSON-serializable (hence
     `envelope.model_dump()`).

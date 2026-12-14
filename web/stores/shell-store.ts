@@ -1,8 +1,9 @@
+// Modified for the self-hosted version of ModuleX.
 import { create } from 'zustand'
 
 /**
  * App-shell UI state. Deliberately MEMORY-ONLY (no persistence): the panel
- * resets to open on every reload, matching the reference shell's behavior.
+ * resets to open on every reload.
  *
  * - showPanel: the 240px second panel, desktop (>=640px) only concern.
  * - showRail: the 68px nav rail, mobile (<640px) only concern — on desktop

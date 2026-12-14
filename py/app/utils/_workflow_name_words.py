@@ -1,13 +1,8 @@
-"""Vendored word lists for workflow name generation.
+"""Word lists shared with realtime/src/utils/workflowNameGenerator.ts.
 
-AUTO-GENERATED — do NOT edit by hand. Ported verbatim from modulex-ws so that
-backend-seeded workflows get names from the SAME vocabulary the WebSocket
-"+ new workflow" path uses (modulex-ws src/utils/workflowNameGenerator.ts):
-  - ADJECTIVES: the `adjectives` dictionary from the npm `unique-names-generator`
-    package (the exact list modulex-ws imports).
-  - WORKFLOW_NOUNS: the custom 20-noun list defined in workflowNameGenerator.ts.
-
-If modulex-ws changes its dictionaries, regenerate this file to stay in sync.
+ADJECTIVES comes from unique-names-generator 4.7.1 under MIT.
+See web/third-party/unique-names-generator-4.7.1.txt for the notice.
+Keep changes to either list in sync with the realtime service.
 """
 
 ADJECTIVES = [

@@ -1068,7 +1068,7 @@ def create_composer_tools(
         # Mirrors apply_workflow_changes' publish so WS sees the schema
         # diff. The 'input' field is included so WS can also broadcast
         # the new default values to live frontend sessions (requires
-        # corresponding handling in modulex-ws — see Task #4).
+        # corresponding handling in the realtime service — see realtime/src).
         try:
             from ..redis_event_service import get_redis_service
             redis_service = await get_redis_service()

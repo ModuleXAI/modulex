@@ -1,3 +1,4 @@
+// Modified for the self-hosted version of ModuleX.
 'use client'
 
 import { useEffect, useRef, useState, useCallback } from 'react'
@@ -37,14 +38,15 @@ export function useIdleDetection({
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const tabHiddenTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const isIdleRef = useRef(false)
-  const lastActivityRef = useRef(Date.now())
 
   // Store values in refs to avoid effect re-runs
   const idleTimeoutRef = useRef(idleTimeout)
-  idleTimeoutRef.current = idleTimeout
 
   const onIdleChangeRef = useRef(onIdleChange)
-  onIdleChangeRef.current = onIdleChange
+  useEffect(() => {
+    idleTimeoutRef.current = idleTimeout
+    onIdleChangeRef.current = onIdleChange
+  }, [idleTimeout, onIdleChange])
 
   // Set user as idle
   const setIdleState = useCallback(() => {
@@ -76,11 +78,11 @@ export function useIdleDetection({
     // Activity events to track
     const events = ['mousedown', 'mousemove', 'keydown', 'touchstart', 'scroll']
 
-    // Throttled activity handler
+    let lastActivity = Date.now()
     const handleActivity = () => {
       const now = Date.now()
-      if (now - lastActivityRef.current > ACTIVITY_THROTTLE) {
-        lastActivityRef.current = now
+      if (now - lastActivity > ACTIVITY_THROTTLE) {
+        lastActivity = now
         setActiveState()
       }
     }

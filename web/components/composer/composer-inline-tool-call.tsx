@@ -1,3 +1,4 @@
+// Modified for the self-hosted version of ModuleX.
 'use client'
 
 import { memo, useMemo } from 'react'
@@ -37,8 +38,6 @@ interface ComposerInlineToolCallProps {
 // ----------------------------------------------------------------------------
 
 function formatToolName(tool: string): string {
-  // "add_node" → "add node". Keep lowercase to match the reference's quiet
-  // technical tone; visual emphasis comes from typography weight, not casing.
   return tool.replace(/_/g, ' ')
 }
 

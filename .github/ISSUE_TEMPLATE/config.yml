@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security concern privately
+    url: https://github.com/ModuleXAI/modulex/security/policy
+    about: Email the maintainer address in the security policy. Keep sensitive details out of issues.

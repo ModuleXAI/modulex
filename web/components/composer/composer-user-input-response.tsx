@@ -1,3 +1,4 @@
+// Modified for the self-hosted version of ModuleX.
 'use client'
 
 import { memo } from 'react'
@@ -82,8 +83,7 @@ export const ComposerUserInputResponse = memo(function ComposerUserInputResponse
 /**
  * Compact checklist for multi-select replies. When the request is present,
  * also lists *unselected* options dimmed below the chosen ones so the user
- * can see what they didn't pick — matches the reference's "compact checklist
- * rendered" pattern from event 19.
+ * can see what they didn't pick.
  */
 function MultiChoiceReply({
   selectedValues,

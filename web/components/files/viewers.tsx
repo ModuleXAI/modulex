@@ -1,3 +1,4 @@
+// Modified for the self-hosted version of ModuleX.
 'use client'
 
 import * as React from 'react'
@@ -55,7 +56,6 @@ export function MediaPlayer({ blob, kind }: { blob: Blob; kind: 'audio' | 'video
   }
   return (
     <div className="flex h-full items-center justify-center bg-black/90 p-4">
-      {/* eslint-disable-next-line jsx-a11y/media-has-caption -- user-uploaded media has no track source */}
       <video controls src={url} className="max-h-full max-w-full" />
     </div>
   )

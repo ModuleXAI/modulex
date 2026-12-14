@@ -1,3 +1,4 @@
+// Modified for the self-hosted version of ModuleX.
 import {
   BarChart3,
   Boxes,
@@ -20,14 +21,7 @@ export interface RailItem {
   visibility: RailVisibility
 }
 
-/* The 68px nav rail's items (approved mapping): Workflows→Canvas,
-   Assistant→Chat, Integrations→Tools, Knowledge→KB
-   (rail keeps the short form; panel/page headers say "Knowledge" — owner
-   request 2026-07-18, supersedes the Memory label), Analytics→Stats.
-   Projects returned 2026-07-31 with the admin console (it was removed while the
-   surface was unbuilt). Credentials/Billing/Logs have no rail item: credentials
-   live inside the Tools surface (?view=credentials); Logs lives in the Stats
-   panel; Billing is reached via the credit ring and the avatar menu. */
+/* Credentials live in Tools. Open Logs from the Stats panel. */
 /**
  * Three groups separated by divider pills — build surfaces · resources ·
  * platform (owner ruling 2026-08-03, supersedes the earlier

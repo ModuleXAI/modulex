@@ -1,3 +1,4 @@
+// Modified for the self-hosted version of ModuleX.
 'use client'
 
 import { CreateKBDialog } from '@/components/knowledge/create-kb-dialog'
@@ -12,7 +13,7 @@ import React from 'react'
  * Memory section panel: the knowledge-base list as persistent navigation
  * (shared useKnowledgeBases cache, selection = the page's ?kb= param).
  * QA round: no Overview row — the page auto-selects the first KB; panel
- * search filters the list (reference chats-panel pattern); reference-style
+ * search filters the list (as in the chats panel); shared
  * empty message when nothing exists.
  */
 export function MemoryPanel() {

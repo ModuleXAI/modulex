@@ -2032,7 +2032,7 @@ class CredentialService:
                 return {
                     "is_valid": False,
                     "message": f"No test endpoint defined for {integration_name} {auth_type}. Save credential to test.",
-                    "tested_at": datetime.utcnow().isoformat(),
+                    "tested_at": datetime.now(timezone.utc).isoformat(),
                     "test_method": "none",
                     "integration_name": integration_name,
                     "auth_type": auth_type
@@ -2048,13 +2048,6 @@ class CredentialService:
             headers = test_endpoint.get("headers", {}).copy()
             body = test_endpoint.get("body", {})
             params = test_endpoint.get("params", {})
-
-            # Import logging
-            import logging
-            logger = logging.getLogger(__name__)
-            logger.info(f"[TEST_CREDENTIAL] Testing {integration_name} with auth_type={auth_type}")
-            logger.info(f"[TEST_CREDENTIAL] Original URL: {url}")
-            logger.info(f"[TEST_CREDENTIAL] Auth data keys: {list(auth_data.keys())}")
 
             # Canonicalise the schema's sensitive secret to api_key/token+
             # bearer_token BEFORE the strip-bridge, so a pre-save Test matches
@@ -2122,16 +2115,10 @@ class CredentialService:
 
                     if double_pattern in url:
                         url = url.replace(double_pattern, value)
-                        logger.info(f"[TEST_CREDENTIAL] Replaced {{{{{placeholder}}}}} in URL")
                     elif single_pattern in url:
                         url = url.replace(single_pattern, value)
-                        logger.info(f"[TEST_CREDENTIAL] Replaced {{{placeholder}}} in URL")
 
-            # NOTE: do not log the final URL — after placeholder substitution it
-            # can contain the api_key in the path/query. The per-placeholder
-            # "Replaced ... in URL" lines above preserve the diagnostic signal.
-            logger.info(f"[TEST_CREDENTIAL] Header placeholders: {list(headers.keys())}")
-
+            # Keep all substituted URLs and headers out of diagnostics.
             # Replace placeholders in headers
             # IMPORTANT: Check double braces FIRST (more specific pattern)
             for key, header_value in headers.items():
@@ -2143,13 +2130,9 @@ class CredentialService:
                             if double_pattern in header_value:
                                 headers[key] = header_value.replace(double_pattern, auth_value)
                                 header_value = headers[key]
-                                logger.info(f"[TEST_CREDENTIAL] Replaced {{{{{placeholder}}}}} in header")
                             elif single_pattern in header_value:
                                 headers[key] = header_value.replace(single_pattern, auth_value)
                                 header_value = headers[key]
-                                logger.info(f"[TEST_CREDENTIAL] Replaced {{{placeholder}}} in header")
-
-            logger.info(f"[TEST_CREDENTIAL] Final headers: {list(headers.keys())}")
 
             # Replace placeholders in body
             # IMPORTANT: Check double braces FIRST (more specific pattern)
@@ -2267,7 +2250,7 @@ class CredentialService:
             return {
                 "is_valid": is_valid,
                 "message": message,
-                "tested_at": datetime.utcnow().isoformat(),
+                "tested_at": datetime.now(timezone.utc).isoformat(),
                 "test_method": "api_call",
                 "status_code": response.status_code,
                 "cost_level": test_endpoint.get("cost_level", "unknown"),
@@ -2279,7 +2262,7 @@ class CredentialService:
             return {
                 "is_valid": False,
                 "message": "Test request timed out - API may be unavailable",
-                "tested_at": datetime.utcnow().isoformat(),
+                "tested_at": datetime.now(timezone.utc).isoformat(),
                 "test_method": "api_call",
                 "integration_name": integration_name,
                 "auth_type": auth_type
@@ -2288,7 +2271,7 @@ class CredentialService:
             return {
                 "is_valid": False,
                 "message": "Could not reach the provider. Check connectivity and TLS settings.",
-                "tested_at": datetime.utcnow().isoformat(),
+                "tested_at": datetime.now(timezone.utc).isoformat(),
                 "test_method": "api_call",
                 "integration_name": integration_name,
                 "auth_type": auth_type
@@ -2297,7 +2280,7 @@ class CredentialService:
             return {
                 "is_valid": False,
                 "message": "ModuleX could not complete the credential check.",
-                "tested_at": datetime.utcnow().isoformat(),
+                "tested_at": datetime.now(timezone.utc).isoformat(),
                 "test_method": "api_call",
                 "integration_name": integration_name,
                 "auth_type": auth_type
@@ -2385,7 +2368,7 @@ class CredentialService:
                     "credential_id": credential_id,
                     "is_valid": True,
                     "message": f"Credential data retrieved successfully (no test endpoint defined for {cred_data['integration_name']} {cred_data['auth_type']})",
-                    "tested_at": datetime.utcnow().isoformat(),
+                    "tested_at": datetime.now(timezone.utc).isoformat(),
                     "test_method": "basic"
                 }
 
@@ -2560,7 +2543,7 @@ class CredentialService:
                 "credential_id": credential_id,
                 "is_valid": is_valid,
                 "message": message,
-                "tested_at": datetime.utcnow().isoformat(),
+                "tested_at": datetime.now(timezone.utc).isoformat(),
                 "test_method": "api_call",
                 "status_code": response.status_code,
                 "cost_level": test_endpoint.get("cost_level", "unknown")
@@ -2571,7 +2554,7 @@ class CredentialService:
                 "credential_id": credential_id,
                 "is_valid": False,
                 "message": "Test request timed out - API may be unavailable",
-                "tested_at": datetime.utcnow().isoformat(),
+                "tested_at": datetime.now(timezone.utc).isoformat(),
                 "test_method": "api_call"
             }
         except httpx.HTTPError as e:
@@ -2579,7 +2562,7 @@ class CredentialService:
                 "credential_id": credential_id,
                 "is_valid": False,
                 "message": "Could not reach the provider. Check connectivity and TLS settings.",
-                "tested_at": datetime.utcnow().isoformat(),
+                "tested_at": datetime.now(timezone.utc).isoformat(),
                 "test_method": "api_call"
             }
         except Exception as e:
@@ -2587,7 +2570,7 @@ class CredentialService:
                 "credential_id": credential_id,
                 "is_valid": False,
                 "message": "ModuleX could not complete the credential check.",
-                "tested_at": datetime.utcnow().isoformat()
+                "tested_at": datetime.now(timezone.utc).isoformat()
             }
 
     async def _test_bedrock_credential(
@@ -2619,7 +2602,7 @@ class CredentialService:
             return {
                 "is_valid": True,
                 "message": f"AWS Bedrock credentials valid. {model_count} models available.",
-                "tested_at": datetime.utcnow().isoformat(),
+                "tested_at": datetime.now(timezone.utc).isoformat(),
                 "test_method": "boto3_api_call",
                 "cost_level": "free",
                 "integration_name": "bedrock",
@@ -2630,7 +2613,7 @@ class CredentialService:
             return {
                 "is_valid": False,
                 "message": "AWS Bedrock credential validation failed",
-                "tested_at": datetime.utcnow().isoformat(),
+                "tested_at": datetime.now(timezone.utc).isoformat(),
                 "test_method": "boto3_api_call",
                 "cost_level": "free",
                 "integration_name": "bedrock",
@@ -2640,7 +2623,7 @@ class CredentialService:
             return {
                 "is_valid": False,
                 "message": "boto3 package not installed. Cannot test Bedrock credentials.",
-                "tested_at": datetime.utcnow().isoformat(),
+                "tested_at": datetime.now(timezone.utc).isoformat(),
                 "test_method": "none",
                 "integration_name": "bedrock",
                 "auth_type": "custom"
@@ -2675,7 +2658,7 @@ class CredentialService:
             return {
                 "is_valid": False,
                 "message": "server_url is required for MCP server connection",
-                "tested_at": datetime.utcnow().isoformat(),
+                "tested_at": datetime.now(timezone.utc).isoformat(),
                 "test_method": "mcp_discovery",
                 "integration_name": integration_name,
                 "auth_type": auth_type
@@ -2699,7 +2682,7 @@ class CredentialService:
             return {
                 "is_valid": True,
                 "message": f"Successfully connected to MCP server '{server_name}'. Discovered {tool_count} tools.",
-                "tested_at": datetime.utcnow().isoformat(),
+                "tested_at": datetime.now(timezone.utc).isoformat(),
                 "test_method": "mcp_discovery",
                 "integration_name": integration_name,
                 "auth_type": auth_type,
@@ -2711,7 +2694,7 @@ class CredentialService:
             return {
                 "is_valid": False,
                 "message": "Connection failed",
-                "tested_at": datetime.utcnow().isoformat(),
+                "tested_at": datetime.now(timezone.utc).isoformat(),
                 "test_method": "mcp_discovery",
                 "integration_name": integration_name,
                 "auth_type": auth_type
@@ -2721,7 +2704,7 @@ class CredentialService:
             return {
                 "is_valid": False,
                 "message": "Connection timed out",
-                "tested_at": datetime.utcnow().isoformat(),
+                "tested_at": datetime.now(timezone.utc).isoformat(),
                 "test_method": "mcp_discovery",
                 "integration_name": integration_name,
                 "auth_type": auth_type
@@ -2731,7 +2714,7 @@ class CredentialService:
             return {
                 "is_valid": False,
                 "message": "Discovery failed",
-                "tested_at": datetime.utcnow().isoformat(),
+                "tested_at": datetime.now(timezone.utc).isoformat(),
                 "test_method": "mcp_discovery",
                 "integration_name": integration_name,
                 "auth_type": auth_type
@@ -2741,7 +2724,7 @@ class CredentialService:
             return {
                 "is_valid": False,
                 "message": "Test failed",
-                "tested_at": datetime.utcnow().isoformat(),
+                "tested_at": datetime.now(timezone.utc).isoformat(),
                 "test_method": "mcp_discovery",
                 "integration_name": integration_name,
                 "auth_type": auth_type

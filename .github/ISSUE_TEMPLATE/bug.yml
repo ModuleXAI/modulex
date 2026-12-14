@@ -1,0 +1,35 @@
+name: Bug report
+description: Reproduce an unexpected result in a clean installation.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For security or privacy concerns, email contact@modulex.dev privately.
+        Use a new workspace and fictional examples. Keep raw logs, images, exports, real endpoints and credentials out of this form.
+  - type: input
+    id: version
+    attributes:
+      label: ModuleX release or commit
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Installation method, OS, CPU architecture and browser
+      placeholder: Docker Compose, Linux arm64, Firefox
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include only minimal steps using synthetic data.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true

@@ -10,7 +10,7 @@ param administratorPassword string
 param databaseSettings object
 @secure()
 param registry object = {}
-param image string = 'ghcr.io/modulexai/modulex:0.1.0-rc.1'
+param image string = 'ghcr.io/modulexai/modulex:0.1.0-rc.2'
 
 var tags = { 'azd-env-name': environmentName }
 resource group 'Microsoft.Resources/resourceGroups@2024-03-01' = {

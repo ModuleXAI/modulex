@@ -1,3 +1,4 @@
+// Modified for the self-hosted version of ModuleX.
 'use client'
 
 /**
@@ -17,7 +18,7 @@ import { cn } from '@/lib/utils'
 import { AttachmentDropOverlay } from '../attachments/drop-overlay'
 
 interface ComposerSurfaceProps {
-  /** Attachment strip (reference BoxInput): full-bleed row above the field. */
+  /** Attachment strip: full-bleed row above the field. */
   attachments?: ReactNode
   chips?: ReactNode
   field: ReactNode
@@ -26,7 +27,7 @@ interface ComposerSurfaceProps {
   helper?: ReactNode
   state?: 'idle' | 'focus' | 'running' | 'awaiting' | 'disabled'
   /**
-   * Card chrome variant — both wear the reference chat-box treatment
+   * Card chrome variant — both wear the shared chat styles
    * (fill-3 surface, rounded-16, inset hairline fill-3 → fill-1 on focus).
    * `docked` (assistant chat) sits on the opaque tier-3 screen, so the
    * translucent fill-3 alone is safe. `floating` (side-peek) hovers over

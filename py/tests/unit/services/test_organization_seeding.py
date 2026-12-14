@@ -10,7 +10,7 @@ from app.utils.workflow_name_generator import (
 
 
 # --------------------------------------------------------------------------- #
-# Workflow name + schema parity with modulex-ws
+# Workflow name + schema parity with the realtime service
 # --------------------------------------------------------------------------- #
 
 def test_generated_name_matches_ws_pattern():

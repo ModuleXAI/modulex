@@ -1,6 +1,6 @@
 // Modified for the self-hosted version of ModuleX.
 import { describe, expect, test } from 'bun:test'
-import { readFileSync, statSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 
 import * as settingsConfig from './settings-config'
 
@@ -114,19 +114,16 @@ describe('settings configuration', () => {
     expect(general).not.toContain('Control optional data sharing for this organization.')
   })
 
-  test('keeps dialog theme previews high resolution', () => {
-    for (const preview of ['light.svg', 'dark.svg', 'midnight.svg']) {
-      const asset = new URL(`../../public/${preview}`, import.meta.url)
-      const source = readFileSync(asset, 'utf8')
-      const encodedPng = source.match(/data:image\/png;base64,([^\"]+)/)?.[1]
-
-      expect(statSync(asset).size).toBeLessThan(1_500_000)
-      expect(encodedPng).toBeDefined()
-
-      const png = Buffer.from(encodedPng ?? '', 'base64')
-      expect(png.readUInt32BE(16)).toBeGreaterThanOrEqual(3000)
-      expect(png.readUInt32BE(20)).toBeGreaterThanOrEqual(2000)
-    }
+  test('ships three independent, local vector previews without embedded screen content', () => {
+    const sources = ['light', 'dark', 'midnight'].map(theme => {
+      const svg = readFileSync(new URL(`../../public/${theme}.svg`, import.meta.url), 'utf8')
+      expect(svg).toContain('viewBox="0 0 460 254"')
+      expect(svg).toContain('<path')
+      expect(svg).not.toMatch(/<image|<text|<script|<foreignObject|data:|href=|base64|url\(/i)
+      expect(svg.length).toBeLessThan(8192)
+      return svg
+    })
+    expect(new Set(sources).size).toEqual(3)
   })
 
   test('has no plan or payment entry point', () => {

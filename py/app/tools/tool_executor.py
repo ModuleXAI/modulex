@@ -293,11 +293,11 @@ class ToolExecutor:
 
                 if isinstance(tool_function, BaseTool):
                     # LangChain BaseTool - use ainvoke()
-                    logger.info(f"[TOOL_EXECUTOR] Calling BaseTool.ainvoke() with params: {list(authenticated_params.keys())}")
+                    logger.debug("Invoking registered tool")
                     result = await tool_function.ainvoke(authenticated_params)
                 else:
                     # Regular async function - call directly
-                    logger.info(f"[TOOL_EXECUTOR] Calling function directly with params: {list(authenticated_params.keys())}")
+                    logger.debug("Invoking registered function")
                     result = await tool_function(**authenticated_params)
             except Exception as tool_error:
                 logger.error(
@@ -348,11 +348,11 @@ class ToolExecutor:
             }
 
         except NoCredentialFoundError as e:
-            logger.error(f"No credential found: {str(e)}")
+            logger.error("Missing tool credential")
             raise
 
         except CredentialResolutionError as e:
-            logger.error(f"Credential resolution error: {str(e)}")
+            logger.error("Credential resolution failed")
             raise ToolExecutionError(
                 f"Credential resolution failed: {str(e)}"
             ) from e
@@ -396,7 +396,7 @@ class ToolExecutor:
         # Copy params to avoid modifying original
         authenticated_params = tool_params.copy()
 
-        logger.info(f"[TOOL_EXECUTOR] auth_type={auth_type} auth_data_keys={list(auth_data.keys())}")
+        logger.debug("Preparing tool authentication")
 
         # Always add auth_type and auth_data for tools that need them (e.g., Google Drive)
         authenticated_params["auth_type"] = auth_type
@@ -437,11 +437,11 @@ class ToolExecutor:
 
         else:
             # Unknown auth type - log warning but continue
-            logger.warning(f"Unknown auth_type: {auth_type}")
+            logger.warning("Unsupported authentication type")
             # Add all auth_data as-is
             authenticated_params.update(auth_data)
 
-        logger.info(f"[TOOL_EXECUTOR_DEBUG] Final authenticated_params keys: {list(authenticated_params.keys())}")
+        logger.debug("Tool authentication prepared")
 
         return authenticated_params
 

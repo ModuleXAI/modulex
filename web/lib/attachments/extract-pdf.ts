@@ -1,9 +1,5 @@
-/**
- * Client-side PDF text extraction (approved v1 deviation: the reference
- * extracts documents server-side; we have no such endpoint yet). pdf.js is
- * imported lazily so its bundle only loads when a PDF is actually attached —
- * the reference uses the same code-split trick for its video converter.
- */
+// Modified for the self-hosted version of ModuleX.
+/** Load the PDF reader only when needed and extract text in the browser. */
 export async function extractPdfText(file: File): Promise<string> {
   const pdfjs = await import('pdfjs-dist')
   pdfjs.GlobalWorkerOptions.workerSrc = new URL(

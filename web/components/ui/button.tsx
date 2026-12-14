@@ -1,3 +1,4 @@
+// Modified for the self-hosted version of ModuleX.
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -5,7 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils/index"
 
 /**
- * Sharp button grammar (SHARP-THEME-SPEC.md §5.1, §3.1):
+ * Sharp button grammar:
  * - filled variants (default/destructive) are STATIC — no hover/focus shift
  * - the others move one rung up the fill ladder on hover/focus/open
  * - label ladder: rest tier-2 → active tier-1 → disabled tier-3

@@ -1,12 +1,7 @@
+// Modified for the self-hosted version of ModuleX.
 'use client'
 
-/**
- * Attachment chip — the reference BoxAttachment 1:1 on Sharp tokens:
- * 100×112 card (w-25 h-28), overlay surface, fill-2 inset hairline,
- * image chips render the preview as a cover background; other categories
- * show icon (swaps to an open-glyph on hover) + 2-line name + category
- * badge. Used removable in the input strip, read-only on sent messages.
- */
+/** Full and compact controls share category icons. Sent messages open read-only previews. */
 
 import {
   Attachment,
@@ -28,7 +23,7 @@ import {
 } from 'lucide-react'
 import * as React from 'react'
 
-/** Reference attachmentTypeConfig: category icon + accent (our hue ramp). */
+/** Category icons use the active theme. */
 export const ATTACHMENT_CATEGORY_ICONS: Record<
   AttachmentCategory,
   { Icon: LucideIcon; colorClass: string }

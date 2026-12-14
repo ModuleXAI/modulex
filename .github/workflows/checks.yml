@@ -1,0 +1,103 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  ORT_DISABLE_TELEMETRY: '1'
+
+jobs:
+  source:
+    name: Source and history
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check history for secrets with a verified scanner
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$(mktemp -d)"
+          curl -fsSL --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o "$tools/scanner.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $tools/scanner.tar.gz" | sha256sum -c -
+          tar -C "$tools" -xzf "$tools/scanner.tar.gz" gitleaks
+          "$tools/gitleaks" git --no-banner --redact=100 --log-opts=--all .
+      - name: Review the index, public graphics and release contracts
+        run: |
+          python3 -B tests/source_review.py
+          python3 -B tests/public_assets.py
+          python3 -B tests/distribution.py
+
+  python:
+    name: Python
+    runs-on: ubuntu-24.04
+    needs: source
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Prepare the isolated cache and local Code runtimes
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y redis-server
+          python -m pip install uv==0.7.11
+          python deploy/download_wasi.py "$RUNNER_TEMP/wasi"
+      - name: Verify the lock and run backend tests
+        working-directory: py
+        run: |
+          uv lock --check
+          uv sync --frozen --extra test --no-install-project --python 3.12
+          MODULEX_WASI_DIR="$RUNNER_TEMP/wasi" .venv/bin/python -m pytest tests/unit --tb=short
+
+  client:
+    name: Web and realtime
+    needs: source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.2.16'
+      - name: Check npm lockfiles, test and build realtime
+        run: |
+          for project in realtime tests .railway; do
+            (cd "$project" && npm ci --ignore-scripts --no-audit --no-fund)
+          done
+          cd realtime
+          npm run typecheck
+          npm test
+          npm run build
+      - name: Test and build the web client with local assets and licenses
+        working-directory: web
+        run: |
+          bun install --frozen-lockfile --ignore-scripts
+          bun run typecheck
+          bun test
+          bun run lint --max-warnings 171
+          node node_modules/next/dist/bin/next build
+          node dependency-notices.mjs

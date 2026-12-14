@@ -1,16 +1,16 @@
 """Workflow name + default-schema generation.
 
-Backend mirror of modulex-ws `src/utils/workflowNameGenerator.ts`. New empty
-workflows are normally created by modulex-ws (the "+ new workflow" path), which
+Backend mirror of `realtime/src/utils/workflowNameGenerator.ts`. New empty
+workflows are normally created by the realtime service (the "+ new workflow" path), which
 writes the row directly to the shared `workflows` table. When the backend seeds
 a default workflow for a brand-new organization it MUST produce a byte-for-byte
 equivalent row so a seeded workflow is indistinguishable from a "+"-created one.
 
 Two things are reproduced here:
   1. generate_workflow_name() — an `adjective-noun-NNN` slug drawn from the same
-     vocabulary modulex-ws uses (see _workflow_name_words.py), e.g. "elegant-circuit-847".
-  2. build_default_workflow_schema() — the FLAT workflow_schema that modulex-ws
-     stores. Note: modulex-ws builds a nested `{workflow: {...}}` object and then
+     vocabulary the realtime service uses (see _workflow_name_words.py), e.g. "elegant-circuit-847".
+  2. build_default_workflow_schema() — the FLAT workflow_schema that the realtime service
+     stores. Note: the realtime service builds a nested `{workflow: {...}}` object and then
      runs `normalizeSchemaToFlat` before INSERT, which (a) drops the top-level
      `input`/`stream` keys and (b) lifts `config` to the top level. We emit the
      already-flattened result directly.
@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Optional
 
 from ._workflow_name_words import ADJECTIVES, WORKFLOW_NOUNS
 
-# modulex-ws: NumberDictionary.generate({ min: 100, max: 999 })
+# the realtime service: NumberDictionary.generate({ min: 100, max: 999 })
 _NUMBER_MIN = 100
 _NUMBER_MAX = 999
 
@@ -30,7 +30,7 @@ _NUMBER_MAX = 999
 def generate_workflow_name() -> str:
     """Generate a unique-ish workflow name like "elegant-circuit-847".
 
-    Mirrors modulex-ws `generateWorkflowName()`: one word from each of
+    Mirrors the realtime service `generateWorkflowName()`: one word from each of
     [adjectives, workflow-nouns, 3-digit-number], joined by '-', lower-cased.
     The word lists are already lower-case; `.lower()` is belt-and-suspenders.
     """
@@ -48,7 +48,7 @@ def build_default_workflow_schema(
 ) -> Dict[str, Any]:
     """Build the FLAT workflow_schema for an empty workflow (only a start node).
 
-    Equivalent to modulex-ws `generateDefaultWorkflowSchema(...)` AFTER
+    Equivalent to the realtime service `generateDefaultWorkflowSchema(...)` AFTER
     `normalizeSchemaToFlat`. `__start__`/`__end__` are virtual nodes and are
     intentionally absent from `nodes`, so an empty workflow is `nodes: [], edges: []`.
     """

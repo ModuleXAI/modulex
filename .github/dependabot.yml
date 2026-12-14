@@ -1,0 +1,42 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      github-actions-nonbreaking:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      docker-nonbreaking:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: uv
+    directory: /py
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      uv-nonbreaking:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: bun
+    directory: /web
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      bun-nonbreaking:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: npm
+    directories: ["/realtime","/tests","/.railway"]
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      npm-nonbreaking:
+        update-types: ["minor", "patch"]

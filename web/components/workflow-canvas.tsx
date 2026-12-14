@@ -929,57 +929,36 @@ function WorkflowCanvasInner({
 
   // Builder details initialization is now handled by the store (see above)
 
-  // Compute sorted node IDs - only depends on node IDs and edge connections (not positions)
-  // This is the expensive topological sort that only needs to run when structure changes
-  const sortedNodeIds = useMemo(() => {
-    const nodeIds = nodes
-      .filter(n => n.id !== '__start__')
-      .map(n => n.id);
-
-    // Build adjacency map for BFS
-    const adjacency = new Map<string, string[]>();
-    edges.forEach(edge => {
-      if (!adjacency.has(edge.source)) {
-        adjacency.set(edge.source, []);
-      }
-      adjacency.get(edge.source)!.push(edge.target);
-    });
-
-    // BFS from __start__ to get execution order
-    const visited = new Set<string>();
-    const sortedIds: string[] = [];
-    const queue: string[] = ['__start__'];
-
-    while (queue.length > 0) {
-      const current = queue.shift()!;
-      if (visited.has(current)) continue;
-      visited.add(current);
-
-      if (current !== '__start__' && nodeIds.includes(current)) {
-        sortedIds.push(current);
-      }
-
-      const targets = adjacency.get(current) || [];
-      targets.forEach(target => {
-        if (!visited.has(target)) {
-          queue.push(target);
-        }
-      });
-    }
-
-    // Add any unconnected nodes at the end
-    nodeIds.forEach(id => {
-      if (!sortedIds.includes(id)) {
-        sortedIds.push(id);
-      }
-    });
-
-    return sortedIds;
-  }, [
-    // Only depend on structural data, not positions
-    nodes.map(n => n.id).join(','),
-    edges.map(e => `${e.source}-${e.target}`).join(',')
+  // Keep schema order stable while the user moves nodes. JSON preserves IDs
+  // containing punctuation, including '-' in pairs of connection endpoints.
+  const topology = JSON.stringify([
+    nodes.map(node => node.id),
+    edges.map(edge => [edge.source, edge.target]),
   ]);
+  const sortedNodeIds = useMemo(() => {
+    const [ids, connections]: [string[], [string, string][]] = JSON.parse(topology);
+    const remaining = new Set(ids);
+    remaining.delete('__start__');
+    const outgoing = new Map<string, string[]>();
+    for (const [from, to] of connections) {
+      const targets = outgoing.get(from) ?? [];
+      targets.push(to);
+      outgoing.set(from, targets);
+    }
+    // Breadth first from Start, followed by disconnected nodes in canvas order.
+    const order: string[] = [];
+    const queue = ['__start__'];
+    const seen = new Set(queue);
+    for (const id of queue) {
+      if (remaining.delete(id)) order.push(id);
+      for (const target of outgoing.get(id) ?? []) {
+        if (seen.has(target)) continue;
+        seen.add(target);
+        queue.push(target);
+      }
+    }
+    return order.concat(Array.from(remaining));
+  }, [topology]);
 
   // Convert current React Flow state to DB schema format
   // LAZY CALCULATION: Only computed when called (save, export, run), not on every render

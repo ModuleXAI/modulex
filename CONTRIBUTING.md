@@ -1,6 +1,6 @@
 # Contributing to ModuleX
 
-The project is being prepared locally. The owner has deferred publication. Keep this checkout, the build outputs and any screenshots private until the [release review](docs/release.md) is complete.
+Read the [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md) before contributing. Keep this checkout, the build outputs and any screenshots private until the [release review](docs/release.md) is complete.
 
 ## Before making a change
 
@@ -33,10 +33,12 @@ export MODULEX_WASI_DIR="${MODULEX_HOME:-$HOME/.local/share/modulex}/runtime/was
 test -f "$MODULEX_WASI_DIR/qjs.wasm" || python3 deploy/download_wasi.py "$MODULEX_WASI_DIR"
 (cd py && .venv/bin/python -m pytest tests/unit --tb=short)
 (cd realtime && npm run typecheck && npm test)
-(cd web && bun run typecheck && bun test && bun run lint)
+(cd web && bun run typecheck && bun test && bun run lint --max-warnings 171)
+python3 -B tests/public_assets.py
+python3 -B tests/distribution.py
 ```
 
-Watch for skipped tests and new warnings. Add a regression test for behavioral changes. Use the [installation tests](docs/release.md#installation-tests) for changes that cross services. A passing type check cannot verify browser behavior, credential isolation or a database upgrade.
+The [read-only checks](.github/workflows/checks.yml) run on pull requests and main. They also verify lockfiles and build the clients. Keep private credentials and publishing permissions out of these jobs. The current lint ceiling tracks existing warnings. Fix warnings in changed code, lower the ceiling as the backlog shrinks and check for skipped tests. Add a regression test for behavioral changes. Use the [installation tests](docs/release.md#installation-tests) for changes that cross services. A passing type check cannot verify browser behavior, credential isolation or a database upgrade.
 
 ## Prepare a change for review
 

@@ -7,7 +7,10 @@ The community changes include local sign-in and invitations, same-origin
 routing, bundled fonts, editor and icons, self-hosted settings, offline
 project authentication, workspace limits, privacy controls, and removal of
 commercial services. Modified program files carry a short change notice.
-The package manifest, styles and generated dependency lock also changed.
+Changes also cover package.json, bun.lock, the local icon catalog metadata
+and the three schematic theme previews. Existing icon paths, theme colors
+and layout remain intact. The adapted mention controls retain their MIT
+notice in third-party/diceui-mention-0.8.0.txt.
 
 The separately identified assets and dependencies keep their own terms.
 See the repository's THIRD_PARTY.md before distributing a copy.

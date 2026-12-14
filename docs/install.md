@@ -2,7 +2,7 @@
 
 Choose one method for a given installation. All Docker methods run the UI, API, workers, collaboration, PostgreSQL with pgvector and Valkey in **one Linux container**. You supply the machine and any model credentials. The initial download or build needs internet access. The core workspace runs locally.
 
-This is a **private test release** for authorized collaborators. The [release page](https://github.com/ModuleXAI/modulex/releases/tag/v0.1.0-rc.1) contains the CLI, Compose file, image archives, inventories and SHA-256 checksums. Keep the downloads private. Use a trusted checkout and operator terminal.
+This is a **private test release** for authorized collaborators. The [release page](https://github.com/ModuleXAI/modulex/releases/tag/v0.1.0-rc.2) contains the CLI, Compose file, image archives, inventories and SHA-256 checksums. Keep the downloads private. Use a trusted checkout and operator terminal.
 
 | Situation | Start here |
 | --- | --- |
@@ -37,20 +37,20 @@ From the repository root, run
 ./bin/modulex setup
 ```
 
-The first command builds the checkout if the project is new. For an existing project it starts the existing container. To use the prebuilt image on the first start instead, run `./bin/modulex start --image ghcr.io/modulexai/modulex:0.1.0-rc.1`. The [plain Compose instructions](deployment.md#docker-installation) work without the CLI.
+The first command builds the checkout if the project is new. For an existing project it starts the existing container. To use the prebuilt image on the first start instead, run `./bin/modulex start --image ghcr.io/modulexai/modulex:0.1.0-rc.2`. The [plain Compose instructions](deployment.md#docker-installation) work without the CLI.
 
 ## Compose package
 
 From a trusted directory without a local `.env` file, review the [Compose artifact](https://docs.docker.com/compose/how-tos/oci-artifact/) and its prompts. The manifest uses an immutable image digest. On a new installation run
 
 ```sh
-docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.1 up -d --wait
+docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.2 up -d --wait
 ```
 
 Read the setup code privately, using the same project and file on each command.
 
 ```sh
-docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.1 exec -T modulex cat /data/private/SETUP_TOKEN
+docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.2 exec -T modulex cat /data/private/SETUP_TOKEN
 ```
 
 Set `MODULEX_PORT=8091` before the first command if port 8080 is occupied. This package accepts only the loopback port. Use the repository Compose setup for provider overrides, custom origins or a [VM with HTTPS](deployment.md#vm-with-https).
@@ -61,7 +61,7 @@ For Compose versions without OCI support, download `compose.yaml` from the priva
 
 This repository is a [Homebrew tap with an explicit URL](https://docs.brew.sh/Taps). Use a Git configuration with read access and an authenticated GitHub CLI. While releases are private, prefetch the small launcher with `gh` into Homebrew's download cache. Homebrew checks it against the formula's pinned SHA-256 before installation.
 
-From a trusted checkout of **main**, use the [private installer](../distribution/install-homebrew.sh). It checks the tap origin and [formula](../Formula/modulex.rb), grants Homebrew trust to that one formula, primes the download cache and runs Homebrew. It does not start the application.
+From a trusted checkout of **main**, use the [private installer](../distribution/install-homebrew.sh). It checks the tap origin and the generated formula in `Formula/modulex.rb` from the [release template](../distribution/modulex.rb.in), grants Homebrew trust to that one formula, primes the download cache and runs Homebrew. It does not start the application.
 
 ```sh
 ./distribution/install-homebrew.sh
@@ -75,7 +75,7 @@ formula=modulexai/modulex/modulex
 if brew help trust >/dev/null 2>&1; then brew trust --formula "$formula"; fi
 archive="$(brew --cache --build-from-source "$formula")"
 mkdir -p "$(dirname "$archive")"
-test -f "$archive" || gh release download v0.1.0-rc.1 --repo ModuleXAI/modulex -p modulex-0.1.0-rc.1-cli.tar.gz -O "$archive"
+test -f "$archive" || gh release download v0.1.0-rc.2 --repo ModuleXAI/modulex -p modulex-0.1.0-rc.2-cli.tar.gz -O "$archive"
 brew install "$formula"
 ```
 
@@ -95,10 +95,10 @@ Use a fresh private directory and verify the downloaded files. Substitute `sha25
 
 ```sh
 umask 077
-gh release download v0.1.0-rc.1 --repo ModuleXAI/modulex -p modulex-0.1.0-rc.1-cli.tar.gz -p SHA256SUMS
-grep '  modulex-0.1.0-rc.1-cli.tar.gz$' SHA256SUMS | shasum -a 256 -c -
-tar -xzf modulex-0.1.0-rc.1-cli.tar.gz
-cd modulex-0.1.0-rc.1
+gh release download v0.1.0-rc.2 --repo ModuleXAI/modulex -p modulex-0.1.0-rc.2-cli.tar.gz -p SHA256SUMS
+grep '  modulex-0.1.0-rc.2-cli.tar.gz$' SHA256SUMS | shasum -a 256 -c -
+tar -xzf modulex-0.1.0-rc.2-cli.tar.gz
+cd modulex-0.1.0-rc.2
 ./bin/modulex start
 ./bin/modulex setup
 ```
@@ -112,11 +112,11 @@ Select the **Docker server's** architecture with `docker version --format '{{.Se
 ```sh
 umask 077
 arch=arm64
-image="modulex-0.1.0-rc.1-linux-$arch.tar"
-gh release download v0.1.0-rc.1 --repo ModuleXAI/modulex -p "$image" -p SHA256SUMS
+image="modulex-0.1.0-rc.2-linux-$arch.tar"
+gh release download v0.1.0-rc.2 --repo ModuleXAI/modulex -p "$image" -p SHA256SUMS
 grep "  $image\$" SHA256SUMS | shasum -a 256 -c -
 docker image load --input "$image"
-modulex start --image "modulex:0.1.0-rc.1-$arch"
+modulex start --image "modulex:0.1.0-rc.2-$arch"
 modulex setup
 ```
 

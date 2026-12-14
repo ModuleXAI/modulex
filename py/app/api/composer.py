@@ -560,8 +560,7 @@ async def resume_composer_chat(
     guard described in master plan §6.4 + briefing §11.5.17, then spawns
     a background task that re-enters the LangGraph thread with
     `Command(resume=<response>)`. The agent's `interrupt()` call inside
-    the tool returns the response value and execution continues from there
-    (langgraph-human-in-the-loop skill).
+    the tool returns the response value and execution continues from there.
 
     3-layer guard:
       1. `request_id` must match the Redis pending key (else 410).
@@ -574,8 +573,7 @@ async def resume_composer_chat(
 
     The `llm` field on the body is forwarded to `resume_composer_in_background`
     so the executor can rebuild the chat_model on resume (LangGraph
-    checkpoints persist graph state, not the in-process model instance —
-    langgraph-persistence skill).
+    checkpoints store graph state separately from the model instance).
     """
     chat_uuid = uuid.UUID(composer_chat_id)
     organization_uuid = uuid.UUID(user.organization_id)

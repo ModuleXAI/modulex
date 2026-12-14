@@ -1,11 +1,7 @@
+// Modified for the self-hosted version of ModuleX.
 import React from 'react'
 
-/**
- * The reference shell's SidebarLeft glyph, ported 1:1 from
- * thinkbuddy-frontend/src/assets/icons/sidebar-left.svg (two-layer
- * currentColor paths — the second at 10% fills the "panel" half).
- * Renders at the ghost-sm button's 16px box like the reference.
- */
+/** Two layers share the current color. A translucent fill marks the sidebar. */
 export function SidebarLeftIcon({
   size = 16,
   className,

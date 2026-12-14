@@ -290,7 +290,7 @@ export const ComposerChat = memo(function ComposerChat({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []) // intentionally on-mount only; the ResizeObserver handles updates
 
-  // Attachments (reference BoxInput port): one state machine + one dropzone
+  // Attachments: one state machine + one dropzone
   // for the side-peek chat surface.
   const {
     attachments,

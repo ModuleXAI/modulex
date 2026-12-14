@@ -1,3 +1,4 @@
+// Modified for the self-hosted version of ModuleX.
 'use client'
 
 import { useSyncExternalStore } from 'react'
@@ -12,7 +13,7 @@ function subscribe(callback: () => void) {
 
 /**
  * Shell breakpoint (640px, Tailwind `sm:`) — the single cutoff the app shell
- * uses for rail/panel behavior, matching the reference shell. SSR assumes
+ * uses for rail/panel behavior. SSR assumes
  * desktop; mobile corrects on hydration.
  */
 export function useMinSm(): boolean {

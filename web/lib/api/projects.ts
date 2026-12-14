@@ -53,7 +53,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Response gate for /api/projects/*. Billing/quota denials keep their typed
+ * Response gate for /api/projects/*. Workspace limits keep their typed
  * `WorkspaceLimitError` (the quota key is "projects"); everything else becomes a
  * `ProjectApiError` carrying the service error code.
  */

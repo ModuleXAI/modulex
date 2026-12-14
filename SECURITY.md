@@ -2,9 +2,19 @@
 
 ## Report a concern privately
 
-This is a private release candidate with no published support channel or stable release. Share a private report with the maintainer who supplied this checkout. If you cannot identify the maintainer, keep the report private until a contact is verified. For a public release, maintainers must first publish and test a confidential reporting channel. [GitHub private vulnerability reporting](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability) is one option.
+Email [contact@modulex.dev](mailto:contact@modulex.dev) with the subject **ModuleX security report**. For a highly sensitive report, request a secure exchange method first. Keep the initial message free of secrets. Do not open a public issue, discussion or pull request. Where GitHub shows **Report a vulnerability** in the Security tab, you can also use [private reporting](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability).
 
 Include the affected revision or image digest, operating system, installation mode, expected behavior, observed impact and a minimal reproduction using synthetic data on your own isolated test instance. Omit production URLs, identifiers, credentials, request captures, screenshots of real workspaces, logs and backups. Never post a suspected vulnerability or a real key in a public issue.
+
+## Supported versions
+
+| Version | Security maintenance |
+| --- | --- |
+| Current `main` and latest reviewed 0.1 release candidate | Report privately. Fixes land on main before a replacement candidate. |
+| Earlier candidates and unversioned images | Superseded. Back up and upgrade before inviting others. |
+| Stable releases | No stable version has been published. |
+
+Review the [release notes](CHANGELOG.md) before upgrading. Use a verified replacement image or a clean build. A code update cannot remove copies of a file already present in Git history, downloaded packages, browser caches or backups. Keep previous test downloads and credentials private.
 
 ## Who to trust
 

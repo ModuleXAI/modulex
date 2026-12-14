@@ -504,7 +504,7 @@ async def leave_organization(
                 detail="Failed to leave organization. You may not be a member of this organization."
             )
 
-        logger.info(f"✅ User {current_user.email} ({user_id}) left organization {org.name} ({organization_id})")
+        logger.info("Workspace membership ended")
 
         # Audit log for self-removal
         try:

@@ -3,11 +3,14 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
+import hashlib
 import io
 import posixpath
 import re
 import subprocess
 from urllib.parse import unquote, urlsplit
+
+from static_assets import ICON_HASHES, PUBLIC, THEMES, approved_binary, check_svg
 
 ROOT = Path(__file__).resolve().parents[1]
 PRIVATE_DIRS = {
@@ -28,10 +31,6 @@ CHECKS = {
 TLS_DISABLED = re.compile(
     rb"(?i)\b(?:verify|rejectUnauthorized|check_hostname)\s*[:=]\s*false\b|\bCERT_NONE\b"
 )
-BINARY_ASSETS = {
-    "web/app/favicon.ico", "web/public/images/placeholder-image.png",
-    "web/public/onboarding/welcome-dark.png", "web/public/onboarding/welcome-light.png",
-}
 
 
 def git(*args, data=None):
@@ -87,16 +86,29 @@ def review(files):
             ("data/", "web/public/vendor/monaco/", "realtime/dist/")
         ):
             yield f"local or generated file at {name!r}"
+        if name.startswith("web/public/") and name.removeprefix("web/public/") not in PUBLIC:
+            yield f"unreviewed public asset at {name!r}"
+        if path.suffix.lower() == ".svg":
+            try:
+                check_svg(data, theme=path.name in THEMES)
+            except ValueError:
+                yield f"unreviewed vector content at {name!r}"
+        if approved_binary(name, data):
+            continue
+        if path.suffix.lower() in {".ico", ".png", ".jpg", ".jpeg", ".webp", ".gif"} or b"\0" in data:
+            yield f"unreviewed binary at {name!r}"
+            continue
+        if re.search(rb"(?i)data:image/[^,;\s]{1,50};base64,[a-z0-9+/]{64}", data):
+            yield f"embedded raster or encoded image at {name!r}"
+        if name.startswith("web/lib/icons/") and path.suffix == ".json":
+            if hashlib.sha256(data).hexdigest() != ICON_HASHES.get(name):
+                yield f"review icon collection provenance at {name!r}"
         try:
             content = data.decode()
         except UnicodeDecodeError:
-            if name not in BINARY_ASSETS:
-                yield f"unexpected binary at {name!r}"
+            yield f"unexpected binary at {name!r}"
             continue
         for label, pattern in CHECKS.items():
-            if label == "hosted application origin" and name == "web/lib/icons/modulex.json":
-                # The local collection retains a static author URL. No network fetch is involved.
-                continue
             if match := pattern.search(data):
                 yield f"{label} at {name!r} line {data.count(b'\n', 0, match.start()) + 1}"
         if path.suffix in {".py", ".js", ".ts", ".tsx", ".mjs"} and TLS_DISABLED.search(data):

@@ -1,16 +1,7 @@
+// Modified for the self-hosted version of ModuleX.
 'use client'
 
-/**
- * Attachment preview dialogs (reference DialogImagePreview /
- * DialogFilePreview, minus the AI "Modify" transforms — approved cut, needs
- * a rewrite backend we don't have):
- *   - images → 600px lightbox on a fill-2 mat, download action (local
- *     data-URLs can't open externally, so download replaces the reference's
- *     open-in-browser button)
- *   - everything else → editable content dialog with live token estimate,
- *     Remove / Done footer (readOnly mode for chips on sent messages)
- * `AttachmentPreviewDialogs` is the router consumers mount once per surface.
- */
+/** Images stay local. Only drafts allow text changes and removal. */
 
 import {
   Dialog,
@@ -88,11 +79,6 @@ function FilePreviewDialog({
   const { Icon } = ATTACHMENT_CATEGORY_ICONS[attachment.category]
   const showRemove = !readOnly && Boolean(onRemove)
 
-  // Reference DialogFilePreview structure: title top-left; a file-info card
-  // (icon + name + token count) and the content card, both rounded-12
-  // inside-border fill-secondary → our rounded-xl + fill-2; 400px content
-  // area; footer = left utility pill (bg-quaternary → --bg-overlay) holding
-  // the ghost/sm Remove, right accent Done.
   return (
     <Dialog open onOpenChange={open => !open && onClose()}>
       <DialogContent className="flex max-h-[calc(100dvh-6rem)] flex-col sm:max-w-[600px]">

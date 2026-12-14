@@ -51,7 +51,7 @@
   --text-2xl: 24px;
   --text-2xl--line-height: 32px;
 
-  /* Sharp radius scale (SHARP-THEME-SPEC.md §5) — px-valued. lg 12→10 and
+  /* Sharp radius scale — px-valued. lg 12→10 and
      xl 16→12 deliberately re-point every rounded-lg / rounded-xl call site. */
   --radius-xs: 4px;
   --radius-sm: 6px;
@@ -921,7 +921,7 @@
        --fw-bold:     700;
 
        /* ────────────────────────────────────────────────────────────
-          SHARP FOUNDATION (SHARP-THEME-SPEC.md §2, §7.1)
+          SHARP FOUNDATION
           Radius scale lives in @theme only (px-valued Sharp scale).
           Fills and text tiers are alpha ink that inverts per theme
           (§1.3) — the same component classes serve both themes with
@@ -1018,7 +1018,7 @@
        /* ────────────────────────────────────────────────────────────
           USER_FOOTER_SPEC §11 tokens (light theme baseline)
           Used by: user-profile-footer, account popover, Dialog primitive,
-          ProfileDialog, AccountSettingsDialog, BillingDialog, HelpDialog.
+          ProfileDialog, AccountSettingsDialog, HelpDialog.
           The dark theme overrides the surfaces / borders / shadows below
           to match the spec's source-of-truth hex values exactly.
           ──────────────────────────────────────────────────────────── */
@@ -1291,7 +1291,7 @@
   .dark, .midnight {
     /* ========================================
        BASE COLORS - Dark family (default Dark + Midnight)
-       The DEFAULT dark palette (DEFAULT-DARK-SPEC.md) lives here;
+       The DEFAULT dark palette lives here;
        .midnight below re-overrides its Sharp-port delta.
        Note: Most colors have no alpha to allow Tailwind opacity modifiers
        Exception: --border, --input, --sidebar-border use intentional alpha for subtle effects
@@ -1300,7 +1300,7 @@
           declared here so Midnight gets dark native controls too. */
        color-scheme: dark;
 
-       /* Surface tiers — DEFAULT-DARK-SPEC.md: opaque neutral page, then
+       /* Surface tiers — opaque neutral page, then
           translucent white VEILS for tiers 2–4. Alpha must stay INSIDE the
           token value (the whole-value @theme-inline wrapping passes it
           through), and the floating primitives' existing backdrop-blur
@@ -1315,7 +1315,7 @@
        --dialog-border: oklch(100% 0 0 / 0.015);
 
        /* Accent re-based to the detail-blue tone (owner ruling 2026-07-25 —
-          supersedes DEFAULT-DARK-SPEC.md's indigo, which read purple on the
+          supersedes the earlier indigo, which read purple on the
           publish button). ::selection and everything riding --primary swap
           with it. Midnight restores Sharp blue. */
        --primary: var(--detail-blue-fg);        /* #4E8CB5 */
@@ -1446,7 +1446,7 @@
   }
 
   /* ────────────────────────────────────────────────────────────────
-     MIDNIGHT — the Sharp Dark port (SHARP-THEME-SPEC.md §2.1), kept
+     MIDNIGHT — the Sharp Dark port, kept
      as an extra theme after the veil palette became the default dark
      (role swap, 2026-07-17). Stacks on the shared dark block above:
      same (0,1,0) specificity, later source order wins for the tokens
@@ -1513,7 +1513,7 @@
 }
 
 /* ====================================================================
-   SHARP PROSE / MARKDOWN SPEC (SHARP-THEME-SPEC.md §4.5)
+   SHARP PROSE / MARKDOWN SPEC
    Rendered LLM markdown (chat, composer, assistant). A parallel system
    to the utility type ladder: raw px values, 12px vertical rhythm.
    Unlayered on purpose — it must beat the typography plugin's
@@ -2396,7 +2396,7 @@ select:focus-visible,
    WORKSPACE SWITCHER (WORKSPACE_SWITCHER_SPEC.md §1)
    Sits below the brand header. Trigger is a 32px-tall pill; the
    popover it opens reuses .user-footer-popover but anchors below.
-   Pseudo-element hairline (§2) intentionally omitted — modulex-ui's
+   Pseudo-element hairline (§2) intentionally omitted — the web client's
    sidebar has no matching topbar border to align against.
    ==================================================================== */
 .workspace-switcher-trigger {

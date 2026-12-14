@@ -1,3 +1,4 @@
+// Modified for the self-hosted version of ModuleX.
 'use client'
 
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -306,7 +307,7 @@ export const AssistantChat = memo(function AssistantChat({ id, className }: Assi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Attachments (reference BoxInput port): one state machine + one dropzone
+  // Attachments: one state machine + one dropzone
   // per surface; both composer mounts (landing + docked) share it.
   const {
     attachments,

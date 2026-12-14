@@ -109,7 +109,7 @@ def generate_api_key() -> Tuple[str, str, str]:
     # Extract hint (first 8 chars of random part for identification)
     key_hint = random_part[:8]
 
-    logger.debug(f"[api_key] Generated new key with hint: {key_hint}...")
+    logger.debug("Generated API key")
 
     return full_key, key_hash, key_hint
 
@@ -216,7 +216,7 @@ def verify_api_key(provided_key: str, stored_hash: str) -> bool:
 
     except ValueError as e:
         # Pepper not configured
-        logger.error(f"[api_key] Verification failed: {e}")
+        logger.error("API key verification failed")
         return False
 
 

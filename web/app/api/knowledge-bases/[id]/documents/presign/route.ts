@@ -31,7 +31,7 @@ export async function POST(
     })
 
     if (!response.ok) {
-      // Pass the structured body through (not a flattened string) so a billing/
+      // Pass the structured body through (not a flattened string) so a workspace
       // quota denial keeps its {code, layer, current, limit, reason} envelope.
       const text = await response.text().catch(() => '')
       try {

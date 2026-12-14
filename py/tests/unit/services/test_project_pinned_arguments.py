@@ -239,7 +239,7 @@ def test_build_tools_hands_the_pins_to_the_executor():
 
 # ------------------------------------------------- depth, and inert pins
 #
-# Two holes found by the modulex-ui team reviewing the brief, both of the same
+# Two holes found by the web client team reviewing the brief, both of the same
 # shape as the one the resolver was written to close — a pin that looks
 # configured and enforces nothing.
 

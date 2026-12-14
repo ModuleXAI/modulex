@@ -8,6 +8,8 @@ import time
 from contextlib import ExitStack
 from pathlib import Path
 
+from copy_fixture import send
+
 ROOT = Path(__file__).resolve().parent
 IMAGE = sys.argv[1] if len(sys.argv) > 1 else "modulex:local"
 PYTHON = "/opt/modulex/py/.venv/bin/python"
@@ -62,7 +64,7 @@ def main():
         db = create("--network-alias", "test-database", "--user", "postgres",
                     "-e", f"TEST_BOOTSTRAP={int(bootstrap)}",
                     "--no-healthcheck", "--entrypoint", PYTHON, IMAGE, "/tmp/database_fixture.py")
-        docker("cp", str(ROOT / "database_fixture.py"), db + ":/tmp/database_fixture.py")
+        send(db, "database_fixture.py")
         docker("start", db, capture_output=True)
         wait(db, "test", "-f", "/tmp/db-ready")
 
@@ -91,8 +93,7 @@ def main():
                 args += ["-e", "MODULEX_HOSTING=azure", "-e", "PUBLIC_URL=https://az.example.org"]
             cid = create(*args, IMAGE)
             transfer(db, "/tmp/fixture", cid)
-            for item in ("installation.py", "local_provider.py", "services.py"):
-                docker("cp", str(ROOT / item), cid + ":/tmp/" + item)
+            send(cid, "installation.py", "local_provider.py", "services.py")
             return cid
 
         def start(cid):

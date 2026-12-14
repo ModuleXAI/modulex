@@ -1,10 +1,7 @@
+// Modified for the self-hosted version of ModuleX.
 'use client'
 
-/**
- * Attach-files button (reference ChatClip trigger, v1 scope = upload only —
- * no screenshot capture): outline icon button opening the shared dropzone's
- * file picker.
- */
+/** The same local file picker handles both chat surfaces. */
 
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'

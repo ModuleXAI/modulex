@@ -569,7 +569,6 @@ async def _execute_composer_core(
     # composer_compaction.maybe_compact_checkpoint was removed.
 
     # Build agent input: fresh user message OR Command(resume=...).
-    # See langgraph-human-in-the-loop skill ("Command(resume) Warning"):
     # Command(resume=...) is the ONLY Command pattern intended as
     # astream*() input.
     if is_resume:
@@ -733,7 +732,7 @@ async def _execute_composer_core(
 
                         # Emit workflow_sync for real-time canvas updates.
                         # The WS feedback loop (WS normalizing nodes and writing
-                        # back to DB) is fixed in modulex-ws by removing
+                        # back to DB) is fixed in the realtime service by removing
                         # normalizeWorkflowNodes from handleWorkflowExternalSync.
                         # Track B: only emit when focused — composer_tools
                         # already refuses workflow edits in unfocused chats,
@@ -929,12 +928,6 @@ async def _execute_composer_core(
             #   - `on_chain_end` for the top-level Pregel run receives
             #     `read_channels(...)` output (`_loop.py:1341` + `main.py:3465`),
             #     which deliberately excludes the INTERRUPT control-channel.
-            #     That is why the pre-Phase-0 handler at this site (on
-            #     `on_chain_end`) was dead code — kept intentionally as
-            #     scaffolding during PR #34/#36 cleanup per briefing §2.7.
-            # See langchain-stack-advisor consultation in the Phase 0 Task 6
-            # implementation log + `langgraph-human-in-the-loop` skill
-            # (composer wire-contract envelope, idempotency rules).
             elif event_kind == "on_chain_stream":
                 chunk = event.get("data", {}).get("chunk")
                 if isinstance(chunk, dict) and "__interrupt__" in chunk:
@@ -990,8 +983,7 @@ async def _execute_composer_core(
                     # on request_id makes this safe against duplicate detection
                     # — if the same request_id ever flows through twice we
                     # surface an IntegrityError rather than silently writing
-                    # duplicates (langgraph-human-in-the-loop skill: idempotency
-                    # rule for pre-interrupt side effects).
+                    # duplicates when a node resumes.
                     async with db_session_maker() as audit_db:
                         audit_row = ComposerInterruptAudit(
                             composer_chat_id=uuid.UUID(composer_chat_id),
@@ -1380,7 +1372,7 @@ async def _emit_workflow_sync(
                 # Include the workflows.input column so live frontend
                 # sessions can update the Start Node default-value bag
                 # after composer-driven set_workflow_input_parameters
-                # calls. Frontend / modulex-ws receivers may ignore this
+                # calls. Web and realtime receivers may ignore this
                 # field if not yet wired — it is forward-compatible.
                 workflow_input = copy.deepcopy(workflow.input or {})
                 await redis_service.publish_event(run_id, {
@@ -1666,8 +1658,7 @@ async def execute_composer_resume(
         `resume_value` set; `_execute_composer_core`'s resume branch then
         feeds `Command(resume=resume_value)` to the agent on the same
         thread_id, which rehydrates from the LangGraph checkpointer and
-        returns the resume value out of the paused `interrupt()` call
-        (langgraph-persistence skill).
+        returns the resume value out of the paused `interrupt()` call.
 
     Refs MODULEX_COMPOSER_INTERRUPT_PLAN.md §6.3.
     """

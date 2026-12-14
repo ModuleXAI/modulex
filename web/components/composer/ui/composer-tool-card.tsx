@@ -1,3 +1,4 @@
+// Modified for the self-hosted version of ModuleX.
 'use client'
 
 /**
@@ -5,8 +6,7 @@
  *
  * Used for: inline tool calls, HITL prompts, workflow-change summaries — any
  * transcript surface that needs a "tool row" structure (status + label +
- * collapsible body). The reference's `ToolCallCard` pattern from
- * `master_ui_reference.md` §6.
+ * collapsible body).
  *
  * Anatomy:
  *

@@ -9,7 +9,20 @@
 
 Build visual workflows, connect your own models and tools, search documents, and collaborate in a workspace you run. ModuleX has no subscription, credit balance, hosted account or central service. The software is free. Your providers and infrastructure may have their own costs.
 
-**Private release candidate.** The [asset register](THIRD_PARTY.md) lists items that still need redistribution clearance. Keep this checkout and its images private until that review is complete.
+**Private release candidate.** For a first test, build the checkout locally. Review [what changed](CHANGELOG.md) and the [security policy](SECURITY.md) before upgrading or exposing an installation. Keep candidate downloads private.
+
+**Invite only trusted administrators.** Invited members can create workflows and use shared connections. Use a separate installation for people who should not have this access. Review [what is stored and sent](SECURITY.md#who-to-trust) before adding real provider keys.
+
+## Choose an installation
+
+| Goal | Start here |
+| --- | --- |
+| Run the source without a ModuleX account or registry credentials | [Build locally with Docker](#start-in-docker) |
+| Manage start, setup, encrypted backup and upgrades | [CLI and Homebrew](docs/install.md) |
+| Develop on the host | [Native dependencies](docs/deployment.md#native-installation) |
+| Run on a server you control | [VM and Docker](docs/deployment.md) or [Railway, Render and Azure](docs/hosting.md) |
+
+Builds download public dependencies. After setup, core workflows and local search can run offline. Connecting external tools, models or identity providers can send selected data to those services. Hosting providers may charge for storage, compute and network use.
 
 ## Get the source
 
@@ -32,7 +45,7 @@ For a new installation with Docker, Compose and Python 3.11 or newer, use the [l
 Open [localhost on port 8080](http://localhost:8080) and claim the first account. The first start builds the checkout. To skip the build, use [Homebrew](docs/install.md#homebrew), the [portable CLI](docs/install.md#portable-cli) or the following one-command installation after [signing in to the private registry](docs/install.md#requirements).
 
 ```sh
-docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.1 up -d --wait
+docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.2 up -d --wait
 ```
 
 Read the [first-account instructions for Compose](docs/install.md#compose-package). Pick one installation method per workspace. The test release includes [downloadable images](docs/install.md#load-an-archive) for Linux AMD64 and ARM64.

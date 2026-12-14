@@ -23,7 +23,7 @@ async def _seed_default_workflow(
 ) -> Optional[Workflow]:
     """Add one empty default workflow to the session (no commit).
 
-    Idempotent: skips if the org already has any workflow. Mirrors the modulex-ws
+    Idempotent: skips if the org already has any workflow. Mirrors the the realtime service
     direct-INSERT contract (workflowService.ts createWorkflow): status='active',
     visibility='organization', edit_version=0, config={'thread_id': None}.
     """

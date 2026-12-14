@@ -333,6 +333,9 @@ try {
     await page.evaluate(value => localStorage.setItem('theme', value), theme)
     await page.reload()
     await page.locator('html.' + theme).waitFor({ state: 'attached' })
+    const preview = await page.request.get(origin + '/' + theme + '.svg', { maxRedirects: 0 })
+    const expected = readFileSync(new URL('../web/public/' + theme + '.svg', import.meta.url))
+    if (!preview.ok() || !expected.equals(await preview.body())) throw new Error('Unexpected theme preview')
   }
   console.log('Settings, API keys, MCP, usage, notifications, guide and three themes OK')
   assert.equal(problems.size, 0)

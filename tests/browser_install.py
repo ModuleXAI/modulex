@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 
+from copy_fixture import send
 from local_provider import local_provider
 from native_install import ROOT, use_private_tools
 from recovery import compose, installation, running
@@ -57,7 +58,7 @@ with local_provider() as (_, token, calls):
     try:
         with running(env, False):
             setup = compose(env, "exec", "-T", "modulex", "cat", "/data/private/SETUP_TOKEN")
-            compose(env, "cp", "tests/local_provider.py", "modulex:/tmp/local_provider.py")
+            send(compose(env, "ps", "-q", "modulex"), "local_provider.py", env=env)
             command = ["docker", "compose", "exec", "-T", "--user", "modulex", "--workdir", "/tmp",
                        "modulex", "python", "-B", "-c", fixture]
             with subprocess.Popen(command, env=env, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE,

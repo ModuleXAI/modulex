@@ -7,7 +7,10 @@ import json
 from pathlib import PurePosixPath
 import tarfile
 
-EXPECTED = {
+from static_assets import PUBLIC, THEMES, approved_binary, check_svg
+
+PUBLIC_ROOT = "opt/modulex/web/public/"
+EXPECTED = {PUBLIC_ROOT + name for name in PUBLIC} | {
     "opt/modulex/LICENSE", "opt/modulex/THIRD_PARTY.md", "opt/modulex/web/LICENSE",
     "opt/modulex/web/NOTICE", "opt/modulex/web/notices/web-packages.json",
     "opt/modulex/web/notices/web-licenses.txt", "opt/modulex/model/model.onnx",
@@ -47,6 +50,17 @@ def check_config(config):
 
 def inspect_entry(layer, entry, needed):
     path = PurePosixPath(entry.name)
+    if str(path).startswith(PUBLIC_ROOT) and not entry.isdir():
+        name = str(path).removeprefix(PUBLIC_ROOT)
+        if not name.startswith("vendor/monaco/"):
+            if name not in PUBLIC or not entry.isfile() or entry.size > 2 * 1024 * 1024:
+                raise SystemExit("Review public image asset")
+            try:
+                data = layer.extractfile(entry).read()
+                if not approved_binary("web/public/" + name, data):
+                    check_svg(data, theme=name in THEMES)
+            except ValueError:
+                raise SystemExit("Review embedded content in public assets") from None
     needed.discard(str(path))
     # Do not log file paths. Names can contain local identifiers.
     if (path.is_absolute() or ".." in path.parts or PRIVATE.intersection(path.parts)

@@ -1,3 +1,4 @@
+// Modified for the self-hosted version of ModuleX.
 'use client'
 
 import {
@@ -59,7 +60,7 @@ interface ComposerInputProps {
    */
   variant?: 'docked' | 'floating'
   /**
-   * Attachments (reference BoxInput port). State lives in the PARENT (the
+   * Attachments. State lives in the PARENT (the
    * chat surface owns useAttachments + the dropzone + the preview dialogs);
    * the input renders the strip/attach button and gates sending. All
    * optional — surfaces without attachments render the classic input.
@@ -266,15 +267,15 @@ export const ComposerInput = memo(
 
     // Long-paste menu (reference paste menu): the intercepted text + the
     // caret range it targeted; non-null = menu open. Dismissing drops the
-    // paste entirely, exactly like the reference.
+    // paste entirely.
     const [pendingPaste, setPendingPaste] = useState<{
       text: string
       start: number
       end: number
     } | null>(null)
 
-    // Reference EditorSimple.handlePaste: pasted files become attachments
-    // through the same funnel as picker/drop; text longer than the reference
+    // Pasted files become attachments
+    // through the same funnel as picker/drop; text longer than the configured
     // threshold opens the paste-as-text / add-to-attachment menu. Short text
     // falls through untouched.
     const handlePaste = useCallback(

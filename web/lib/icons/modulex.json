@@ -3,11 +3,10 @@
   "info": {
     "name": "ModuleX Tool Logos",
     "author": {
-      "name": "ModuleX",
-      "url": "https://modulex.dev"
+      "name": "ModuleX"
     },
     "license": {
-      "title": "Internal"
+      "title": "MIT for ModuleX contributions. Third-party marks retain their respective rights."
     },
     "total": 178,
     "version": "0.1.0"

@@ -1,5 +1,5 @@
 {
-  "description": "LLM providers and other backend-managed icons that aren't tools in modulex-integrations. The sync skill includes these in the demand set so they're always present in lib/icons/modulex.json. Format matches manifest.py logo values: 'modulex:NAME-themed' expands to dark+light, 'modulex:NAME' is brand-color, etc.",
+  "description": "Additional provider identifiers in the local ModuleX collection. The themed suffix selects the active light or dark variant.",
   "icons": [
     "modulex:openai-themed",
     "modulex:anthropic-themed",

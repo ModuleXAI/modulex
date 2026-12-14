@@ -66,6 +66,9 @@ function visit(dir, pkg) {
   }
 }
 
+for (const filename of ['diceui-mention-0.8.0.txt', 'unique-names-generator-4.7.1.txt']) {
+  output.push(`----- ${filename} -----\n\n` + readFileSync(join(root, 'third-party', filename), 'utf8'))
+}
 visit(root, manifest(root))
 for (const name of ['@fontsource/inter', '@fontsource/jetbrains-mono', 'monaco-editor', 'next', 'react']) {
   if (!records.some(item => item.name === name && item.notices.length > 0)) {

@@ -1,0 +1,55 @@
+"""Small allowlist for original static graphics shared by source and Docker checks."""
+from __future__ import annotations
+
+import hashlib
+import re
+from xml.etree import ElementTree
+
+THEMES = {"light.svg", "dark.svg", "midnight.svg"}
+PUBLIC = THEMES | {
+    "modulex-logo.svg", "modulex-logo-light.svg", "modulex-text-logo.svg",
+    "modulex-text-logo-light.svg", "images/placeholder-image.png",
+    "onboarding/welcome-dark.png", "onboarding/welcome-light.png",
+}
+ICON_HASHES = {
+    "web/lib/icons/known-providers.json": "03a56f8b2178e5ceaf3455d9716b7e13fe2617158f33ff9d6fd37befdd14c41c",
+    "web/lib/icons/logos.json": "278052eb6e6cb1cb5986f483398ed89881aad6a10fa40cbb93824b9dc0f10822",
+    "web/lib/icons/modulex.json": "026962567b9337ad65857c054e2646987f25ab8c20e09f4a96516e7ba2a5d6f7",
+}
+BINARY_HASHES = {
+    "web/public/images/placeholder-image.png": "d8c1923e20a32ae14f60c97a777df37242359943456eead055be2cc023577f51",
+    "web/public/onboarding/welcome-dark.png": "bfb25cc7d24612556eafd010d234ba8ea469b2e82f05c87a785f402d12a272ae",
+    "web/public/onboarding/welcome-light.png": "fe0b191b33efcd5f1a18368ab6c88c9fa192dc8c80ba30fa41d01b893614ca90",
+    "web/app/favicon.ico": "0864d20be59e101138450bcad0de29f4b13fffbfab9ba5389989f6a3bb6367b5",
+}
+SVG = "{http://www.w3.org/2000/svg}"
+TAGS = {"svg", "rect", "circle", "g", "path", "clipPath", "defs"}
+ATTRIBUTES = {
+    "viewBox", "x", "y", "width", "height", "cx", "cy", "r", "rx", "d", "id",
+    "fill", "fill-rule", "clip-rule", "clip-path", "opacity", "stroke", "stroke-width",
+    "stroke-linecap", "stroke-linejoin",
+}
+
+
+def check_svg(data: bytes, *, theme=False):
+    # No DTDs, comments, processing instructions, embedded raster data or hidden text.
+    if len(data) > (8192 if theme else 131072) or b"<!" in data or b"<?" in data or b"\0" in data:
+        raise ValueError("Unreviewed SVG structure")
+    try:
+        root = ElementTree.fromstring(data.decode("utf-8"))
+    except (ElementTree.ParseError, UnicodeError) as error:
+        raise ValueError("Invalid SVG") from error
+    if root.tag != SVG + "svg" or (theme and root.get("viewBox") != "0 0 460 254"):
+        raise ValueError("Invalid SVG viewport")
+    for node in root.iter():
+        if node.tag not in {SVG + name for name in TAGS} or (node.text or "").strip() or (node.tail or "").strip():
+            raise ValueError("Unreviewed SVG content")
+        for key, value in node.attrib.items():
+            if key == "clip-path" and re.fullmatch(r"url\(#[\w.-]+\)", value):
+                continue
+            if key not in ATTRIBUTES or not re.fullmatch(r"[-a-zA-Z0-9_#., +]+", value):
+                raise ValueError("Unreviewed SVG attribute")
+
+
+def approved_binary(name: str, data: bytes) -> bool:
+    return name in BINARY_HASHES and hashlib.sha256(data).hexdigest() == BINARY_HASHES[name]

@@ -40,9 +40,7 @@ for name in ("py/app/main.py", "py/data/ai_knowledge/static_knowledge.json",
     assert not os.access(source, os.W_OK)
 print("Application files are readable and immutable for the service account")
 SOURCE_CHECK
-docker cp installation.py "$cid":/tmp/installation.py
-docker cp services.py "$cid":/tmp/services.py
-docker cp local_provider.py "$cid":/tmp/local_provider.py
+python3 copy_fixture.py "$cid" installation.py services.py local_provider.py
 docker exec "$cid" /opt/modulex/py/.venv/bin/python /tmp/installation.py
 count=$(docker exec -u postgres "$cid" psql -h /run/modulex/postgres -d modulex -qXAtc \
     "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename ~ '(credit|subscription|stripe|wallet|modulex_key)'")

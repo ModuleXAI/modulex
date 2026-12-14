@@ -223,7 +223,7 @@ def test_the_merge_is_shallow_and_that_is_the_contract():
     The admin UI sends `pinned_arguments` without the un-ticked integration and
     expects it gone. A deep merge would preserve the omitted key, and un-ticking
     would silently stop working — no error, just a scope outliving the grant it
-    came from. Raised by the modulex-ui team, who depend on this and had no way
+    came from. Raised by the web client team, who depend on this and had no way
     to know it was guaranteed.
     """
     merged = _merge(

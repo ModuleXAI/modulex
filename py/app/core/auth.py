@@ -52,7 +52,7 @@ async def _enforce_auth_ip_rate_limit(request: Request, bucket: str, limit: int)
         [(f"ratelimit:{bucket}:ip:{ip}", limit)],
     )
     if not allowed:
-        logger.warning("[auth.ratelimit] %s bucket exhausted ip=%s", bucket, ip)
+        logger.warning("Authentication rate limit reached")
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Too many authentication attempts. Please slow down.",
@@ -141,7 +141,7 @@ async def _get_user_from_api_key(
             ip = client_ip(request)
             key_hint = extract_key_hint(api_key) or "invalid"
             await rate_limiter.record_auth_failure(key_hint, ip)
-            logger.warning(f"[auth.api_key] Invalid key attempt: hint={key_hint[:4]}... ip={ip}")
+            logger.warning("API key rejected")
             # Throttle repeated invalid attempts from the same IP. Placed on the INVALID path ONLY,
             # so legitimate api-key traffic (which never reaches this branch) is never affected —
             # unlike a pre-lookup limiter, which would also cap valid multi-key server callers.
@@ -150,9 +150,7 @@ async def _get_user_from_api_key(
 
         # Check expiration
         if api_key_record.is_expired:
-            logger.warning(
-                f"[auth.api_key] Expired key used: {api_key_record.key_hint}..."
-            )
+            logger.warning("Expired API key")
             return None
 
         # Rate limit check
@@ -164,10 +162,7 @@ async def _get_user_from_api_key(
         )
 
         if not key_result.allowed or not user_result.allowed:
-            logger.warning(
-                f"[auth.api_key] Rate limit exceeded: key={api_key_record.key_hint}, "
-                f"key_remaining={key_result.remaining}, user_remaining={user_result.remaining}"
-            )
+            logger.warning("API key rate limit reached")
             # Determine which limit was hit for the error message
             if not key_result.allowed:
                 detail = "API key rate limit exceeded"
@@ -366,7 +361,7 @@ async def get_current_user(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Authentication error: {e}", exc_info=True)
+        logger.error("Authentication failed")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Could not validate credentials",
@@ -484,7 +479,7 @@ async def organization_membership_required(
             )
             _ok, _res = await _rl.check_and_consume_class("api", _checks)
         except Exception as _e:
-            logger.debug(f"[auth.org_member] api rate-limit check skipped (fail-open): {_e}")
+            logger.warning("Membership rate limit unavailable")
             _ok, _res = True, None
         if not _ok:
             raise HTTPException(
@@ -513,7 +508,7 @@ async def organization_membership_required(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Organization membership verification error: {e}", exc_info=True)
+        logger.error("Membership verification failed")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Organization authorization failed"
