@@ -16,7 +16,10 @@ try {
     viewport: { width: 1440, height: 900 }, colorScheme: 'dark', serviceWorkers: 'block',
   })
   await context.route('**/*', route => {
-    if (containsPrivateData(route.request().url())) problems.add('private URL parameter')
+    if (containsPrivateData(route.request().url())) {
+      problems.add('private URL parameter')
+      return route.abort()
+    }
     const url = new URL(route.request().url())
     if (url.origin === origin || ['data:', 'blob:', 'about:'].includes(url.protocol)) return route.continue()
     problems.add('external request')
@@ -50,6 +53,21 @@ try {
     name, mimeType: 'text/plain', buffer: Buffer.from(body),
   })
   const closed = () => page.locator('[role="dialog"]').waitFor({ state: 'hidden' })
+  stage = 'checking the initial HTML before client scripts run'
+  const staticPage = await browser.newPage({ javaScriptEnabled: false, serviceWorkers: 'block' })
+  try {
+    await staticPage.route('**/*', route =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort())
+    await staticPage.goto(origin, { waitUntil: 'domcontentloaded' })
+    const form = staticPage.locator('form').filter({ has: staticPage.locator('#password') })
+    assert.equal(await form.getAttribute('method'), 'post')
+    assert.equal(await form.getAttribute('action'), '/backend/local/register')
+    for (const control of ['#email', '#code', '#password', 'button[type=submit]']) {
+      assert.ok(await form.locator(control).isDisabled())
+    }
+  } finally {
+    await staticPage.close()
+  }
   stage = 'owner setup'
   const login = await visit('')
   const policy = login.headers()['content-security-policy']

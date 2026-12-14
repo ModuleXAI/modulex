@@ -7,6 +7,7 @@ Private test candidate for trusted workspaces. Use a clean source build or the r
 ### Changes
 
 - The settings screen uses lightweight vector previews. Theme colors, layout, tool icons, onboarding and the sidebar keep their existing appearance.
+- Sign-in, owner setup and invitation forms wait for the client and explicitly use POST. Earlier builds could put form data in a URL during a slow page load. See [operator guidance](SECURITY.md#older-test-builds).
 - Authentication and provider diagnostics omit user details and credential metadata. Credential checks use UTC timestamps with an explicit offset.
 - Attachment handling rejects unsupported extensions and keeps nested code fences inside their documents. Image previews stay in the browser.
 - The source and image checks verify reviewed public assets. The web image includes attribution for the mention components and workflow vocabulary.

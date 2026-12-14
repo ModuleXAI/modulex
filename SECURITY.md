@@ -16,6 +16,10 @@ Include the affected revision or image digest, operating system, installation mo
 
 Review the [release notes](CHANGELOG.md) before upgrading. Use a verified replacement image or a clean build. A code update cannot remove copies of a file already present in Git history, downloaded packages, browser caches or backups. Keep previous test downloads and credentials private.
 
+## Older test builds
+
+Upgrade before entering real account data. In earlier builds, submitting a sign-in or registration form before client scripts loaded could include the fields in a local URL. If you saw this behavior or suspect exposure, change that password anywhere it was reused, revoke affected sessions and invitations and replace any unused exposed setup code. Restrict access to browser history, proxy logs and monitoring systems. Follow your incident retention procedures and avoid copying sensitive URLs into reports. The new controls keep the server-rendered fields disabled and use same-origin POST for all three account flows.
+
 ## Who to trust
 
 - The operator controls the host, image, database, volume and installation keys. Anyone with operating system or Docker administration rights can access sensitive data. Use a dedicated account, encrypted disks and private backups. Keep the laptop and VM patched.
