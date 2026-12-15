@@ -216,7 +216,8 @@ async def workflow_not_runnable_handler(request: Request, exc: WorkflowNotRunnab
 
 
 # Include routers
-from .api import local_auth
+from .api import local_auth, installation
+app.include_router(installation.router)
 app.include_router(local_auth.router)
 app.include_router(auth.router)
 app.include_router(system.router)

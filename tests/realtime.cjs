@@ -48,14 +48,32 @@ async function run() {
   assert.equal(cursor.x, 47)
   assert.equal(cursor.y, 8)
   assert.equal(cursor.workflowId, workflowId)
-  const disconnected = receive(second, 'disconnect', 12000)
+  // Revoke the workspace while both sockets are still connected.
+  const admin = { Origin: origin, Cookie: 'mx_session=' + session1 }
+  const token = await fetch(origin + '/backend/local/token', { method: 'POST', headers: admin })
+  assert.ok(token.ok)
+  const headers = { Origin: origin, Authorization: 'Bearer ' + (await token.json()).token }
+  const users = await fetch(origin + '/backend/local/users', { headers })
+  assert.ok(users.ok)
+  const person = (await users.json()).users.find(u => !u.admin && u.workspaces.includes(organizationId))
+  assert.ok(person)
+  const removed = receive(second, 'disconnect', 12000)
+  const update = await fetch(origin + '/backend/local/users/' + person.id, {
+    method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ active: true, workspaces: person.workspaces.filter(id => id !== organizationId) })
+  })
+  assert.ok(update.ok)
+  await removed
+  await receive(connect(session2), 'connect_error')
+  assert.ok(first.connected)
+
+  const disconnected = receive(first, 'disconnect', 12000)
   const res = await fetch(origin + '/backend/local/logout', {
-    method: 'POST', headers: { Origin: origin, Cookie: 'mx_session=' + session2 }
+    method: 'POST', headers: admin
   })
   assert.equal(res.ok, true)
   await disconnected
-  assert.ok(first.connected)
-  process.stdout.write('Two-person collaboration, workspace scope and logout OK\n')
+  process.stdout.write('Two-person collaboration, workspace revocation and logout OK\n')
 }
 
 run().catch(() => {

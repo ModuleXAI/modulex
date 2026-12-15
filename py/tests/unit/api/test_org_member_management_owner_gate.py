@@ -28,7 +28,7 @@ def _auth(role: str | None) -> AuthResult:
         user_id=str(uuid.uuid4()),
         email="x@example.com",
         username="x",
-        role="user",
+        role="INSTANCE_ADMIN",
         is_active=True,
         current_organization_id=str(uuid.uuid4()),
         current_organization_role=role,
@@ -158,3 +158,17 @@ def test_unrelated_admin_routes_keep_the_admin_gate(path_suffix, method):
     calls = _route_dependency_calls(route)
     assert auth_mod.organization_admin_required in calls
     assert organization_member_management_required not in calls
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("role,method", [("USER", "jwt"), ("INSTANCE_ADMIN", "api_key")])
+async def test_workspace_ownership_or_automation_cannot_manage_installation(role, method):
+    user = _auth("owner")
+    user.role, user.auth_method = role, method
+    with pytest.raises(HTTPException) as denied:
+        await auth_mod.instance_admin_required(user)
+    assert denied.value.status_code == 403
+
+
+def test_creation_requires_an_admin_session():
+    assert auth_mod.instance_admin_required in _route_dependency_calls(_find_route("", "POST"))

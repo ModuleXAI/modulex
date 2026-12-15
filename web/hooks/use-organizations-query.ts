@@ -15,8 +15,8 @@ export function useMyOrganizations(options?: { enabled?: boolean }) {
     enabled: options?.enabled ?? true,
     staleTime: 5 * 60 * 1000, // 5 minutes - organizations rarely change
     gcTime: 30 * 60 * 1000, // 30 minutes cache
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnWindowFocus: 'always',
+    refetchOnMount: 'always',
   })
 }
 

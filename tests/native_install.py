@@ -132,6 +132,7 @@ def main():
         os.environ["LOCAL_MODEL_ID"] = env["LOCAL_MODEL_ID"]
         origin = f"http://localhost:{port}"
         owner = {"email": "owner@example.org", "password": secrets.token_urlsafe(32)}
+        env.update(MODULEX_ADMIN_EMAIL=owner["email"], MODULEX_ADMIN_PASSWORD=owner["password"])
         with started(env, origin) as client:
             setup = (home / "data/private/SETUP_TOKEN").read_text().strip()
             workflow, org, member = verify(client, owner, setup)

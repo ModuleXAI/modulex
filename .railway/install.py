@@ -35,7 +35,7 @@ def install(project, environment, *, execute=subprocess.run, confirm=input):
     railway("domain", "--service", "modulex", "--port", "8080")
     # Railway injects the generated domain at deployment time.
     railway("redeploy", "--service", "modulex", "--from-source", "--yes")
-    print("Check deployment health. Read MODULEX_INITIAL_SETUP_CODE privately in service Variables.")
+    print("After deployment, set MODULEX_ADMIN_EMAIL and MODULEX_ADMIN_PASSWORD in the service Variables tab. Redeploy, sign in, then remove both and redeploy.")
 
 
 if __name__ == "__main__":

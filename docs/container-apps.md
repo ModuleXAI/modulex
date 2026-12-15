@@ -46,7 +46,7 @@ docker run --name modulex-external --detach --pull=never \
 docker inspect --format '{{.State.Health.Status}}' modulex-external
 ```
 
-Once healthy, read the setup code privately with `docker exec modulex-external cat /data/private/SETUP_TOKEN`. Open `http://localhost:8092` and set up the owner. Stop with `docker stop -t 60 modulex-external`. For an existing installation back up the database and private settings before replacing the container.
+Once healthy, create the administrator in a private terminal with `docker exec -it modulex-external /opt/modulex/py/.venv/bin/python -B /opt/modulex/deploy/admin.py`. Sign in at `http://localhost:8092`. Stop with `docker stop -t 60 modulex-external`. For an existing installation back up the database and private settings before replacing the container.
 
 ## Azure Container Apps
 

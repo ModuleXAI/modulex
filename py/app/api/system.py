@@ -46,6 +46,10 @@ async def run_migrations():
             # Step 2: Create all tables and indexes from model definitions
             startup_log.debug("Local schema initialization step")
             await conn.run_sync(Base.metadata.create_all)
+            await conn.execute(sa_text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS users_single_instance_admin "
+                "ON users(role) WHERE role='INSTANCE_ADMIN'"
+            ))
 
             from migrations.schema.add_mcp_workflow_scope import (
                 run_migration_on_connection as run_mcp_workflow_scope_migration,

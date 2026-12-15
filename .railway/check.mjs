@@ -23,7 +23,9 @@ assert.equal(app.deploy.numReplicas, 1);
 assert.equal(app.deploy.sleepApplication, false);
 assert.equal(app.variables.PORT.value, "8080");
 assert.equal(app.variables.MODULEX_HOSTING.value, "railway");
-assert.equal(app.variables.MODULEX_INITIAL_SETUP_CODE.value.generator, "${{secret(64)}}");
+for (const key of ["MODULEX_INITIAL_SETUP_CODE", "MODULEX_ADMIN_EMAIL", "MODULEX_ADMIN_PASSWORD"]) {
+  assert.ok(!(key in app.variables), "Never place administrator secrets in the installation graph");
+}
 assert.equal(data.type, "volume");
 const mount = app.volumeAttachments[data.name];
 assert.equal(mount.volume, data.address);

@@ -1,20 +1,19 @@
 """
 Organization Service for Multi-Organization Operations
 """
-import asyncio
 import logging
 import secrets
 import uuid
-from contextlib import AsyncExitStack
 from typing import Dict, Any, Optional, List
-from sqlalchemy import select, func, and_, or_
+from sqlalchemy import delete, select, func, and_, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime, timedelta, timezone
 
 from ..core.database import AsyncSessionLocal
 from ..core.redis_client import redis_client
 from ..models.organization import Organization, OrganizationMember, OrganizationInvitation
-from ..models.user import User
+from ..models.user import LocalSession, User
+from ..models.user_api_key import UserApiKey
 # SystemEventType, LogLevel removed - deprecated logging system
 from ..core.config import settings
 import hashlib
@@ -832,10 +831,22 @@ class OrganizationService:
                 await db.close()
 
     @staticmethod
+    async def revoke_access(db: AsyncSession, user_id, removed, *, revoke_all: bool):
+        """Apply the same credential revocation to all paths that remove membership."""
+        if revoke_all:
+            await db.execute(delete(LocalSession).where(LocalSession.user_id == user_id))
+        if removed or revoke_all:
+            keys = update(UserApiKey).where(UserApiKey.user_id == user_id, UserApiKey.is_active.is_(True))
+            if not revoke_all:
+                keys = keys.where(UserApiKey.organization_id.in_(removed))
+            await db.execute(keys.values(is_active=False, revoked_at=func.now()))
+
+    @staticmethod
     async def remove_user_from_organization(user_id: str, organization_id: str) -> bool:
         """Remove a user from an organization"""
         async with AsyncSessionLocal() as db:
             try:
+                await db.scalar(select(User.id).where(User.id == user_id).with_for_update())
                 result = await db.execute(
                     select(OrganizationMember).where(
                         and_(
@@ -850,6 +861,9 @@ class OrganizationService:
                     return False
 
                 await db.delete(member)
+                await db.flush()
+                remaining = await OrganizationService.get_user_organizations(user_id, db=db)
+                await OrganizationService.revoke_access(db, user_id, {organization_id}, revoke_all=not remaining)
                 await db.commit()
 
                 # Invalidate membership and user organizations cache
@@ -869,179 +883,38 @@ class OrganizationService:
         role_filter: Optional[str] = None,
         db: Optional[AsyncSession] = None,
     ) -> List[Dict[str, Any]]:
-        """Get organizations a user belongs to, optionally filtered by role
-
-        Uses Redis cache (5 minute TTL) when no role filter is specified.
-        Cache is invalidated when user's organization memberships change.
-
-        Args:
-            user_id: The user ID to get organizations for
-            role_filter: Filter by role ('member', 'admin', 'owner').
-                        If None, returns admin and owner roles only.
-            db: Optional caller-provided session. When supplied (e.g. from the
-                auth spine, which already holds a session), it is REUSED to avoid
-                an extra pool checkout and is NOT closed here (the caller owns its
-                lifecycle). When None, a short-lived session is self-opened as
-                before. Read-only path — no commit.
-        """
-        # Check cache first (only for unfiltered requests - most common in auth)
-        if role_filter is None:
-            cached = await redis_client.get_user_organizations_cache(user_id)
-            if cached is not None:
-                return cached
-
-        # Single-flight the unfiltered DB refill (mirrors chat_service.py): collapse a
-        # stampede of concurrent same-user cache-misses into ONE query. Only the
-        # cacheable (role_filter is None) path is locked, and only when Redis is up.
-        lock_key = f"lock:user_orgs:{user_id}"
-        lock_acquired = False
-        if role_filter is None and redis_client.is_enabled:
-            lock_acquired = await redis_client.acquire_lock(lock_key, timeout_seconds=5)
-            if not lock_acquired:
-                # Another caller is refilling — wait briefly, then re-check the cache.
-                await asyncio.sleep(0.3)
-                cached = await redis_client.get_user_organizations_cache(user_id)
-                if cached is not None:
-                    return cached
-                # Still missing — fall through to a lockless query (never block the request).
-
-        # Reuse an injected session if given; otherwise self-open one that the
-        # ExitStack closes on exit. An injected session is never entered into the
-        # stack, so we never close a session we don't own. The lock (if held) is
-        # released by the ExitStack on exit, after the query + cache write.
-        async with AsyncExitStack() as _stack:
-            if lock_acquired:
-                _stack.push_async_callback(redis_client.release_lock, lock_key)
-            if db is None:
-                db = await _stack.enter_async_context(AsyncSessionLocal())
-            try:
-                # Holding the lock, a concurrent refill may have populated the cache
-                # between our miss and acquiring the lock — double-check first.
-                if lock_acquired:
-                    cached = await redis_client.get_user_organizations_cache(user_id)
-                    if cached is not None:
-                        return cached
-                # Build role filter conditions
-                role_conditions = []
-                if role_filter:
-                    # If specific role is requested, filter by that role
-                    role_conditions = [OrganizationMember.role == role_filter]
-                else:
-                    # If no role specified, return admin and owner roles
-                    role_conditions = [
-                        or_(
-                            OrganizationMember.role == "admin",
-                            OrganizationMember.role == "owner",
-                            OrganizationMember.role == "member"
-                        )
-                    ]
-
-                # Build the complete where clause
-                where_conditions = [
-                    OrganizationMember.user_id == user_id,
-                    OrganizationMember.is_active.is_(True)
-                ] + role_conditions
-
-                result = await db.execute(
-                    select(OrganizationMember, Organization).join(
-                        Organization,
-                        OrganizationMember.organization_id == Organization.id
-                    ).where(and_(*where_conditions))
-                )
-
-                organizations = []
-                for member, org in result.fetchall():
-                    organizations.append({
-                        "id": str(org.id),
-                        "slug": org.slug,
-                        "name": org.name,
-                        "domain": org.domain,
-                        "role": member.role,
-                        "joined_at": (
-                            member.joined_at.isoformat()
-                            if member.joined_at else None
-                        ),
-                        "is_default": org.is_default
-                    })
-
-                # Cache result (only for unfiltered requests)
-                if role_filter is None:
-                    await redis_client.set_user_organizations_cache(user_id, organizations)
-
-                return organizations
-
-            except Exception as e:
-                logger.error(f"Error getting user organizations: {e}")
-                raise
+        """Read active assignments directly. A stale cache must not restore revoked access."""
+        if db is None:
+            async with AsyncSessionLocal() as session:
+                return await OrganizationService.get_user_organizations(user_id, role_filter, session)
+        query = select(OrganizationMember, Organization).join(
+            Organization, OrganizationMember.organization_id == Organization.id
+        ).where(OrganizationMember.user_id == user_id,
+                OrganizationMember.is_active.is_(True), Organization.is_active.is_(True))
+        if role_filter:
+            query = query.where(OrganizationMember.role == role_filter)
+        else:
+            query = query.where(OrganizationMember.role.in_(("owner", "admin", "member")))
+        return [{
+            "id": str(org.id), "slug": org.slug, "name": org.name, "domain": org.domain,
+            "role": member.role, "joined_at": member.joined_at.isoformat() if member.joined_at else None,
+            "is_default": org.is_default,
+        } for member, org in await db.execute(query)]
 
     @staticmethod
     async def get_user_organization_role(
-        user_id: str,
-        organization_id: str,
-        db: Optional[AsyncSession] = None,
+        user_id: str, organization_id: str, db: Optional[AsyncSession] = None,
     ) -> Optional[str]:
-        """
-        Get user's role in a specific organization.
-
-        Uses Redis cache (5 minute TTL) to avoid repeated DB lookups.
-        Cache is invalidated when membership changes (add/remove/role update).
-
-        Args:
-            db: Optional caller-provided session, REUSED when supplied (not closed
-                here) and self-opened when None — see get_user_organizations.
-        """
-        # Check cache first
-        cached_role = await redis_client.get_org_membership_cache(user_id, organization_id)
-        if cached_role is not None:
-            return cached_role
-
-        # Single-flight the DB refill (mirrors chat_service.py) to collapse concurrent
-        # same-(user, org) cache-misses into ONE query. Only when Redis is up.
-        lock_key = f"lock:org_role:{user_id}:{organization_id}"
-        lock_acquired = False
-        if redis_client.is_enabled:
-            lock_acquired = await redis_client.acquire_lock(lock_key, timeout_seconds=5)
-            if not lock_acquired:
-                await asyncio.sleep(0.3)
-                cached_role = await redis_client.get_org_membership_cache(user_id, organization_id)
-                if cached_role is not None:
-                    return cached_role
-                # Still missing — fall through to a lockless query (never block the request).
-
-        # Cache miss - query database (reuse an injected session if given;
-        # otherwise self-open one the ExitStack closes — never close a borrowed one).
-        # The lock (if held) is released by the ExitStack on exit, after query + cache.
-        async with AsyncExitStack() as _stack:
-            if lock_acquired:
-                _stack.push_async_callback(redis_client.release_lock, lock_key)
-            if db is None:
-                db = await _stack.enter_async_context(AsyncSessionLocal())
-            try:
-                # Double-check: a concurrent refill may have populated the cache.
-                if lock_acquired:
-                    cached_role = await redis_client.get_org_membership_cache(user_id, organization_id)
-                    if cached_role is not None:
-                        return cached_role
-                result = await db.execute(
-                    select(OrganizationMember.role).where(
-                        and_(
-                            OrganizationMember.user_id == user_id,
-                            OrganizationMember.organization_id == organization_id,
-                            OrganizationMember.is_active.is_(True)
-                        )
-                    )
-                )
-                role = result.scalar_one_or_none()
-
-                # Cache the result (even if None - we cache "no membership" as empty string)
-                if role:
-                    await redis_client.set_org_membership_cache(user_id, organization_id, role)
-
-                return role
-
-            except Exception as e:
-                logger.error(f"Error getting user organization role: {e}")
-                return None
+        if db is None:
+            async with AsyncSessionLocal() as session:
+                return await OrganizationService.get_user_organization_role(user_id, organization_id, session)
+        return await db.scalar(
+            select(OrganizationMember.role).join(Organization).where(
+                OrganizationMember.user_id == user_id,
+                OrganizationMember.organization_id == organization_id,
+                OrganizationMember.is_active.is_(True), Organization.is_active.is_(True),
+            )
+        )
 
     @staticmethod
     def member_limit() -> int | None:
@@ -1157,7 +1030,7 @@ class OrganizationService:
                 invitation_token = secrets.token_urlsafe(32)
                 status = "pending"
                 accepted_at = None
-                expires_at = now + timedelta(days=7)
+                expires_at = now + timedelta(hours=24)
 
                 # Create new invitation
                 new_invitation = OrganizationInvitation(

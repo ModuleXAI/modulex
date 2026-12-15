@@ -1,5 +1,11 @@
 # Release notes
 
+## Unreleased
+
+- Set up the sole administrator in a private terminal or through temporary hosting credentials. Public sign-in has no account creation option.
+- Manage invitations, workspace access and account status in **Settings → Users**. Links are single-use and expire after 24 hours.
+- [Review the upgrade procedure](docs/install.md#upgrading-older-accounts) before deploying. Multiple existing owners require a private selection. Old pending invitations are canceled when the administrator is chosen.
+
 ## 0.1.0-rc.3
 
 - Public Linux AMD64 and ARM64 images can be pulled without a registry account. The CLI, Homebrew and Compose package pin the reviewed multi-platform digest. The `latest` tag follows published previews.

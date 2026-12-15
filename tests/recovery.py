@@ -28,6 +28,13 @@ def compose(env, *args):
     return execute(env, "docker", "compose", *args)
 
 
+def setup_admin(env, owner):
+    # Supply disposable credentials only to a private process in the test container.
+    private = dict(env, MODULEX_ADMIN_EMAIL=owner["email"], MODULEX_ADMIN_PASSWORD=owner["password"])
+    compose(private, "exec", "-T", "-e", "MODULEX_ADMIN_EMAIL", "-e", "MODULEX_ADMIN_PASSWORD",
+            "modulex", "py/.venv/bin/python", "-B", "deploy/admin.py", "--startup")
+
+
 def installation(root, name, native):
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
@@ -41,6 +48,11 @@ def installation(root, name, native):
     env.update(MODULEX_PORT=port, PUBLIC_URL="http://localhost:" + port, MODULEX_HOME=str(home),
                COMPOSE_DISABLE_ENV_FILE="1", COMPOSE_FILE=str(ROOT / "compose.yaml"),
                COMPOSE_PROJECT_NAME="mxrecovery" + secrets.token_hex(12))
+    if image := os.getenv("MODULEX_TEST_IMAGE"):
+        override = home / "test.yaml"
+        import json
+        override.write_text(json.dumps({"services": {"modulex": {"image": image}}}))
+        env["COMPOSE_FILE"] += os.pathsep + str(override)
     if native:
         assets = native_home() / "runtime"
         if not (assets / "wasi/python.wasm").is_file():
@@ -90,13 +102,14 @@ def check(native):
             execute(env, *command, "restore", path, *mode, "--identity", identity, expect_success=ok)
 
         owner = dict(email="recovery@example.org", password=secrets.token_urlsafe(32))
+        if native:
+            original.update(MODULEX_ADMIN_EMAIL=owner["email"], MODULEX_ADMIN_PASSWORD=owner["password"])
         with running(original, native) as client:
-            if native:
-                setup = (Path(original["MODULEX_HOME"]) / "data/private/SETUP_TOKEN").read_text().strip()
-            else:
-                setup = compose(original, "exec", "-T", "modulex", "cat", "/data/private/SETUP_TOKEN")
-            assert client.get("/local/status").json()["needsSetup"]
-            assert client.post("/local/register", json={**owner, "code": setup}).status_code == 200
+            if not native:
+                assert client.get("/local/status").json()["needsSetup"]
+                setup_admin(original, owner)
+            assert not client.get("/local/status").json()["needsSetup"]
+            assert client.post("/local/login", json=owner).status_code == 200
             org = client.get("/auth/bootstrap", headers={
                 "Authorization": "Bearer " + client.post("/local/token").json()["token"],
             }).json()["organizations"][0]["id"]

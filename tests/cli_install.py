@@ -5,7 +5,7 @@ import argparse
 import http.client
 import json
 import os
-import re
+import select
 import secrets
 import socket
 import subprocess
@@ -57,19 +57,26 @@ def run(image, cli, folder):
             raise AssertionError(f"Unexpected CLI result during {action}")
         return result.stdout
 
-    def setup(allowed):
+    def setup(password, allowed):
         reader, writer = os.openpty()
         try:
-            result = subprocess.run([cli, "setup", "--project", project], env=env, check=False, cwd=folder,
-                                    stdout=writer, stderr=subprocess.PIPE, timeout=30)
-            assert (result.returncode == 0) == allowed
-            if allowed:
-                value = os.read(reader, 256).decode().strip()
-                assert re.fullmatch(r"[a-zA-Z0-9_-]{43,128}", value)
-                return value
+            with subprocess.Popen([cli, "setup", "--project", project], env=env, cwd=folder,
+                                  stdin=writer, stdout=writer, stderr=writer) as proc:
+                try:
+                    for prompt, value in [(b"email (hidden)", "owner@example.org"),
+                                          (b"12 to 512", password), (b"Confirm password", password)]:
+                        output = b""
+                        while prompt not in output:
+                            assert select.select([reader], [], [], 20)[0], "Missing private setup prompt"
+                            output += os.read(reader, 2048)
+                        os.write(reader, value.encode() + b"\n")
+                    assert (proc.wait(timeout=30) == 0) == allowed
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
         finally:
-            os.close(writer)
             os.close(reader)
+            os.close(writer)
 
     def service(name):
         return quiet("docker", "ps", "-aq", "--filter", "label=com.docker.compose.project=" + name,
@@ -93,11 +100,11 @@ def run(image, cli, folder):
         command("start", "--image", image, ok=False)
         command("start", "--port", port(), ok=False)
         assert not command("setup", ok=False)
-        token = setup(True)
+        token = secrets.token_urlsafe(32)
         assert request(listen, "status")["needsSetup"]
-        request(listen, "register", {"email": "owner@example.org", "password": secrets.token_urlsafe(32),
-                                     "code": token})
-        setup(False)
+        setup(token, True)
+        setup(secrets.token_urlsafe(32), False)
+        request(listen, "login", {"email": "owner@example.org", "password": token})
         logs = command("logs")
         assert "ready on port 8080" in logs and token not in logs and "owner@example.org" not in logs
         command("backup", backup, "--recipient", recipient, ok=False)
@@ -140,6 +147,10 @@ def run(image, cli, folder):
             if volume in quiet("docker", "volume", "ls", "-q", "--filter",
                                "label=com.docker.compose.project=" + name).splitlines():
                 quiet("docker", "volume", "rm", volume)
+            network = name + "_default"
+            if network in quiet("docker", "network", "ls", "--format", "{{.Name}}", "--filter",
+                                "label=com.docker.compose.project=" + name).splitlines():
+                quiet("docker", "network", "rm", network)
         quiet("docker", "image", "rm", alias)
 
 

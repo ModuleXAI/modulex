@@ -51,8 +51,6 @@ def origin():
         rejected(hosting.public_origin, 8080, True)
         os.environ["MODULEX_HOSTING"] = "azure"
         rejected(hosting.check_storage, ROOT, False)
-        os.environ["MODULEX_INITIAL_SETUP_CODE"] = secrets.token_urlsafe(48)
-        rejected(hosting.initial_code)
     print("HTTPS origin and storage safeguards passed")
 
 
@@ -98,7 +96,9 @@ def render(schema):
     variables = {v["key"]: v for v in app["envVars"]}
     assert variables["PORT"]["value"] == "8080"
     assert variables["MODULEX_HOSTING"]["value"] == "render"
-    assert variables["MODULEX_INITIAL_SETUP_CODE"] == {"key": "MODULEX_INITIAL_SETUP_CODE", "generateValue": True}
+    assert "MODULEX_INITIAL_SETUP_CODE" not in variables
+    for name in ("MODULEX_ADMIN_EMAIL", "MODULEX_ADMIN_PASSWORD"):
+        assert variables[name] == {"key": name, "sync": False}
     print("Render Blueprint schema, disk, secret and health checks passed")
 
 

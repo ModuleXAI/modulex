@@ -22,7 +22,9 @@ ModuleX is a **free, open-source AI workspace you host**. Build visual workflows
 
 **Preview release.** Start with the [public Docker image](#use-a-prebuilt-image), [build locally](#run-locally-with-the-cli) or [deploy on Railway](docs/hosting.md#railway). No GitHub account or registry login is required. Review [what changed](CHANGELOG.md) and the [security policy](SECURITY.md) before deploying.
 
-**Invite only trusted administrators.** Invited members can create workflows and use shared connections. Use a separate installation for people who should not have this access. Review [what is stored and sent](SECURITY.md#who-to-trust) before adding real provider keys.
+**One administrator, invited users.** In a source build, only the installer can create workspaces, invite users and manage their access under **Settings → Users**. Invite people you trust to edit workflows and use shared connections. Review [what is stored and sent](SECURITY.md#who-to-trust) before adding provider keys.
+
+> **Version note** — The new [administrator setup](docs/install.md#first-account) applies to this source version. The published 0.1.0-rc.3 image, CLI, Homebrew package and earlier screen recordings use the [previous first-account flow](https://github.com/ModuleXAI/modulex/blob/v0.1.0-rc.3/docs/install.md#first-account).
 
 ## Deployment
 
@@ -46,7 +48,7 @@ Open the [ModuleX template](https://railway.com/new/template/modulex), sign in t
   <img src="docs/media/railway.gif" alt="Opening Deploy on Railway from the ModuleX website, checking a running service with the Railway CLI and opening its first account form.">
 </picture>
 
-The 30-second recording shows the template and a check of an already running service. You can complete the entire setup in your browser. Once the service is healthy, open its HTTPS address and use the private setup code from Railway to [create your account and enable backups](docs/hosting.md#deploy-from-the-browser).
+The 30-second recording shows the template and a check of an already running service. Check the deployed revision. With this source version, set the administrator credentials privately in Railway, sign in and remove the temporary variables. [Follow the setup and backup steps](docs/hosting.md#deploy-from-the-browser).
 
 Our test deployment passed its HTTPS health check in about 3 minutes 29 seconds. Build times vary.
 
@@ -96,10 +98,11 @@ For existing installations, read the [upgrade notes](docs/deployment.md#existing
 ```sh
 ./bin/modulex start
 ./bin/modulex status
+./bin/modulex setup
 ./bin/modulex open
 ```
 
-Run `./bin/modulex setup` in a **private terminal**. Enter the one-time code at [localhost on port 8080](http://localhost:8080) to [create the first account](docs/install.md#first-account).
+Run setup once in a **private terminal**. Enter your administrator email and a unique password at the hidden prompts. [Sign in and manage access](docs/install.md#first-account) at the address printed by the CLI.
 
 **Port 8080 busy?** The recording uses `./bin/modulex start --project demo --port 8091` for a separate workspace. Add `--project demo` to each subsequent command, including `./bin/modulex setup --project demo`, and open [localhost on port 8091](http://localhost:8091).
 
@@ -109,10 +112,10 @@ Install Docker with Compose v2. From this directory, run
 
 ```sh
 docker compose up --build -d --wait
-docker compose exec -T modulex cat /data/private/SETUP_TOKEN
+docker compose exec modulex py/.venv/bin/python -B deploy/admin.py
 ```
 
-The first build downloads dependencies, toolchains, a multilingual embedding model and two Code interpreters. Read the setup code in a private terminal. Open [localhost on port 8080](http://localhost:8080), enter the code and create the owner account with a password of at least 12 characters. The code works only before the first account exists. Invite others from workspace settings. No email service is required.
+The first build downloads dependencies, toolchains, a multilingual embedding model and two Code interpreters. Run the last command in a private terminal to create the administrator. Open [localhost on port 8080](http://localhost:8080) and sign in. To invite a teammate, select their workspaces in **Settings → Users** and share the single-use link privately. No email service is required.
 
 One container serves the web interface, API, collaboration service and worker. It also runs PostgreSQL with pgvector and Valkey. The Compose port is restricted to this computer. The named volume stores application data and private installation keys. Never share the volume or use `docker compose down -v` on an installation you want to keep.
 
@@ -128,10 +131,10 @@ On macOS or Linux, [install the local dependencies](docs/deployment.md#native-in
 ```sh
 python3 deploy/native.py prepare
 python3 deploy/native.py up
-cat "${MODULEX_HOME:-$HOME/.local/share/modulex}/data/private/SETUP_TOKEN"
+py/.venv/bin/python -B deploy/admin.py --native
 ```
 
-Use the same browser setup as Docker. Run `python3 deploy/native.py status` to check readiness or `python3 deploy/native.py stop` to shut down. Docker and native installations use separate data and keys. Stop one before using the other on the same port.
+Use the hidden terminal prompts and sign in at [localhost on port 8080](http://localhost:8080). Run `python3 deploy/native.py status` to check readiness or `python3 deploy/native.py stop` to shut down. Docker and native installations use separate data and keys. Stop one before using the other on the same port.
 
 ## Try it without a provider
 

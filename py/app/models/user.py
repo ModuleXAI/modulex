@@ -37,7 +37,7 @@ class User(Base):
         String,
         nullable=False,
         default="USER"
-    )  # User role: USER, SUPER_ADMIN, ADMIN
+    )  # Only INSTANCE_ADMIN can manage users and workspaces.
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(

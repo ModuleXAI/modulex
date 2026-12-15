@@ -23,7 +23,12 @@ export default async function Page({
   const { needsSetup } = await response.json()
   return (
     <AuthScreen>
-      <LocalSignIn mode={needsSetup ? 'setup' : 'login'} returnTo={returnTo} />
+      {needsSetup ? (
+        <div className="space-y-3 text-white">
+          <h1 className="text-2xl font-semibold">Setup pending</h1>
+          <p className="text-sm text-neutral-400">Your administrator needs to finish setting up ModuleX on the host.</p>
+        </div>
+      ) : <LocalSignIn mode="login" returnTo={returnTo} />}
     </AuthScreen>
   )
 }

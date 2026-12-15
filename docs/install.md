@@ -16,6 +16,8 @@ Build from the [public source](#source) or [deploy on Railway](hosting.md#railwa
 
 **Existing users** should [identify their volume](deployment.md#existing-installations) first. Reusing a service name with a different Compose file can replace its container. Changing the project name can silently select empty storage. Never use `down -v` to update a live installation.
 
+The source version in this checkout uses a single installation administrator. The **0.1.0-rc.3** Compose package, Homebrew formula, portable CLI and archives below use the [earlier first-account process](https://github.com/ModuleXAI/modulex/blob/v0.1.0-rc.3/docs/install.md#first-account). Use the launcher that matches the image.
+
 ## Requirements
 
 Use Docker with Linux containers on AMD64 or ARM64. The CLI needs Docker Compose 2.20 or newer and Python 3.11 or newer. Use a recent Docker Compose release with OCI support for the registry-hosted Compose file. Test that `docker compose publish --help` is available. [age](https://age-encryption.org/) and `age-keygen` are required for encrypted backup and recovery. Homebrew installs Python and age. Install and start your preferred Docker engine separately.
@@ -37,7 +39,7 @@ From the [repository root](../README.md#get-the-source), run
 ./bin/modulex setup
 ```
 
-Open [localhost on port 8080](http://localhost:8080) and use the code from your terminal to [create the first account](#first-account). If port 8080 is busy, use `./bin/modulex start --port 8091` for a new installation and open the address printed by the CLI.
+Open [localhost on port 8080](http://localhost:8080) and [sign in as the administrator](#first-account) you created in the terminal. If port 8080 is busy, use `./bin/modulex start --port 8091` for a new installation and open the address printed by the CLI.
 
 The first command builds the checkout if the project is new. For an existing project it starts the existing container. To use the prebuilt image on the first start instead, run `./bin/modulex start --image ghcr.io/modulexai/modulex:0.1.0-rc.3`. The [plain Compose instructions](deployment.md#docker-installation) work without the CLI.
 
@@ -121,7 +123,27 @@ Use only your own trusted image archives. Stop on a checksum failure. No registr
 
 ## First account
 
-Open [localhost on port 8080](http://localhost:8080) or the address printed by the CLI. Enter the one-time setup code and create an owner with a unique password of at least 12 characters. The CLI displays the code only in an interactive terminal before an owner exists. Never paste it into a URL, ticket, transcript or screenshot. Invite other users from the workspace. For lost access use [account recovery](recovery.md#lost-account-password).
+Run `./bin/modulex setup` once in a private terminal after starting the source build. For a Compose or native installation, use the [corresponding host command](deployment.md). Enter an email address and a unique password of 12 to 512 characters. Both prompts are hidden. Open the address printed by the CLI and sign in. The first sign-in creates the initial workspace.
+
+An unconfigured server shows **Setup pending**. A configured server shows **Sign in**. A visitor cannot claim the server or request an account. A public URL still exposes the sign-in page. Use a private network or an access proxy if that page should also be private. Check your webhook and Projects routes before restricting the entire host.
+
+For a [hosted installation](hosting.md), the operator can provision the administrator with the temporary runtime variables `MODULEX_ADMIN_EMAIL` and `MODULEX_ADMIN_PASSWORD` on an empty database. Remove both after sign-in and redeploy with the same storage. Re-running setup or changing those variables cannot reset a password. For lost access use [account recovery](recovery.md#lost-account-password).
+
+### Manage users
+
+1. As the administrator, create workspaces with the workspace switcher. For personal use, stop here.
+2. Open **Settings → Users → Invite user**, enter the person's email, choose one or more workspaces and select **Create invitation**.
+3. Copy the link before closing the dialog. Share it through a trusted private channel. ModuleX does not send mail or verify mailbox ownership. The recipient opens the link, enters the matching email address and chooses a password. Anyone with both the link and the address could redeem it.
+4. Links expire after 24 hours and work once. Cancel a pending invitation or issue a replacement to the same email to invalidate the old link.
+5. Select an existing user to change workspaces or clear **Account enabled**. Removing the last workspace or disabling the account signs them out and revokes their personal API keys. Re-enabling requires a new sign-in and new keys. You can keep assignments while an account is disabled.
+
+Users can edit workflows and use shared connections in assigned workspaces. They cannot create workspaces, invite others or assign access. Removing a workspace revokes keys scoped to it. Review shared integrations and running automations separately when someone leaves.
+
+### Upgrading older accounts
+
+[Back up your installation](recovery.md) first. On startup a single active owner becomes the administrator, even if they own several workspaces. If several active owners exist, access stays locked. Run the same private host setup command and enter the existing credentials of the intended owner. For a hosted container, open a trusted interactive shell and run `/opt/modulex/py/.venv/bin/python -B /opt/modulex/deploy/admin.py`. If no eligible owner exists, recover the original installation before proceeding.
+
+The upgrade keeps existing accounts and assignments, signs the chosen administrator out and cancels pending invitations. Review **Settings → Users** and issue fresh invitations as needed. Previous setup codes cannot register users. Keep the original private files with the database for backup and recovery.
 
 ## Operate and upgrade
 

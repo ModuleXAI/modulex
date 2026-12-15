@@ -51,7 +51,6 @@ function AcceptInvitationContent() {
     ? `/accept-invitation?invitation_id=${encodeURIComponent(invitationId)}`
     : '/accept-invitation'
   const signInHref = `/auth/login?redirect_url=${encodeURIComponent(returnPath)}`
-  const signUpHref = `/auth/sign-up?redirect_url=${encodeURIComponent(returnPath)}`
 
   const [view, setView] = React.useState<ViewModel>({ tone: 'loading', title: 'Checking your invitation…' })
   const [retryToken, setRetryToken] = React.useState(0)
@@ -105,9 +104,8 @@ function AcceptInvitationContent() {
       setView({
         tone: 'info',
         title: "You've been invited",
-        description: 'Sign in or create an account to accept your invitation and join the workspace.',
-        primary: { label: 'Create account', onClick: () => router.push(signUpHref) },
-        secondary: { label: 'Sign in', onClick: () => router.push(signInHref) },
+        description: 'Sign in to accept your invitation.',
+        primary: { label: 'Sign in', onClick: () => router.push(signInHref) },
       })
       return
     }

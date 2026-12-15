@@ -187,10 +187,9 @@ async def get_auth_bootstrap(
 
     - ``organizations``: same items + same default role filter as
       ``GET /auth/me/organizations`` (which stays untouched — this endpoint is
-      additive); rides the Redis-cached org-list path.
+      additive). Membership is checked against the current database state.
     - ``onboarding``: identical object to ``GET /auth/me`` (fail-open).
-    - Zero-org users get their default workspace auto-created (rare: JIT
-      provisioning already does this for every user created since it shipped).
+    - Only the installation administrator receives an initial workspace.
     - Concurrency: org list + onboarding are fetched with ``asyncio.gather``
       (separate sessions — an AsyncSession must never be shared across tasks).
     - Caching: strong content-hash ``ETag`` + ``If-None-Match`` → ``304`` so
@@ -209,7 +208,7 @@ async def get_auth_bootstrap(
             OnboardingService.get_bootstrap(current_user.user_id),
         )
 
-        if not organizations:
+        if not organizations and current_user.role == "INSTANCE_ADMIN" and current_user.auth_method == "jwt":
             organizations = await _ensure_default_org_fallback(current_user)
 
         body = {

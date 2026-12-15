@@ -31,6 +31,7 @@ Run on disposable infrastructure with no production configuration. Use one suite
 ```sh
 docker compose build
 sh tests/offline.sh
+sh tests/admin_access.sh
 python3 tests/managed_postgres.py
 py/.venv/bin/python tests/recovery.py
 ```

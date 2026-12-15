@@ -17,7 +17,7 @@ from datetime import datetime
 from ..core.auth import (
     organization_admin_required,
     organization_member_management_required,
-    user_auth_required,
+    instance_admin_required,
     AuthResult
 )
 from ..services.organization_service import (
@@ -78,7 +78,7 @@ class CreateOrganizationResponse(BaseModel):
 @router.post("", response_model=CreateOrganizationResponse)
 async def create_organization(
     request: CreateOrganizationRequest,
-    user: AuthResult = Depends(user_auth_required)
+    user: AuthResult = Depends(instance_admin_required)
 ):
     """Create a new organization.
 
@@ -654,7 +654,7 @@ async def reinvite_invitation(
         raise HTTPException(status_code=500, detail=f"Failed to re-invite: {str(e)}")
 
 
-@router.put("/{organization_id}/users/{user_id}/role")
+@router.put("/{organization_id}/users/{user_id}/role", dependencies=[Depends(instance_admin_required)])
 async def update_user_organization_role(
     req: Request,
     request: UpdateUserRoleRequest,

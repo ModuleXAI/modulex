@@ -264,7 +264,7 @@ def parser():
         ("restart", "Restart the existing container"),
         ("status", "Show address and health"),
         ("open", "Open the workspace in a browser"),
-        ("setup", "Show the unclaimed setup code on a private terminal"),
+        ("setup", "Create the administrator on a private terminal"),
         ("logs", "Show recent lifecycle events only"),
         ("backup", "Back up a stopped installation to an encrypted .age file"),
         ("restore", "Restore into a new, explicitly named project"),
@@ -291,25 +291,13 @@ def parser():
     return root
 
 
-def show_code(current):
-    if not sys.stdout.isatty():
-        raise Problem("Open a private terminal. The setup code cannot be redirected.")
-    # Only the container can read its setup file. Do not put the code in a URL or a log.
-    program = """
-import http.client, json, os
-from urllib.parse import urlsplit
-from pathlib import Path
-host = urlsplit(os.environ["PUBLIC_URL"]).hostname
-conn = http.client.HTTPConnection("127.0.0.1", 8080, timeout=5)
-conn.request("GET", "/backend/local/status", headers={"Host":host})
-response = conn.getresponse()
-if response.status == 200 and json.load(response).get("needsSetup") is True:
-    print(Path("/data/private/SETUP_TOKEN").read_text().strip())
-"""
-    value = docker("exec", current["cid"], "python", "-IB", "-c", program)
-    if not re.fullmatch(r"[a-zA-Z0-9_+/-]{43,128}={0,2}", value):
-        raise Problem("An owner already exists or the installation is unavailable.")
-    print(value)
+def setup_admin(current):
+    if not sys.stdin.isatty() or not sys.stdout.isatty():
+        raise Problem("Use an interactive operator terminal.")
+    result = subprocess.run(["docker", "exec", "-it", current["cid"],
+                             "/opt/modulex/py/.venv/bin/python", "-B", "/opt/modulex/deploy/admin.py"])
+    if result.returncode:
+        raise Problem("Administrator setup did not complete.")
 
 
 def main():
@@ -402,7 +390,7 @@ def main():
         if not webbrowser.open(url):
             print("Open", url)
     elif action == "setup":
-        show_code(current)
+        setup_admin(current)
     elif action == "backup":
         archive(current, args)
         print("Encrypted backup created.")

@@ -18,6 +18,7 @@ export async function checkOrgMembership(
       JOIN organization_members om ON om.user_id = u.id AND om.is_active
       JOIN organizations o ON o.id = om.organization_id AND o.is_active
      WHERE s.digest = $1 AND s.expires_at > NOW() AND o.id = $2
+       AND EXISTS (SELECT 1 FROM users WHERE role = 'INSTANCE_ADMIN' AND is_active)
   `, [digest, organizationId]);
   return rows[0] ?? null;
 }

@@ -195,11 +195,22 @@ def test_bootstrap_200_with_new_etag_when_data_changed():
 # ─────────────────────────── 3. zero-org fallback ───────────────────────────
 
 
-def test_fallback_fires_only_when_org_list_empty():
+def test_removed_user_never_gets_a_new_workspace():
     fallback = AsyncMock(return_value=[_ORG])
     p1, p2 = _patch_services([])
     with p1, p2, patch.object(auth_api, "_ensure_default_org_fallback", fallback):
-        client = _build_app()
+        response = _build_app().get("/auth/bootstrap")
+    assert response.json()["organizations"] == []
+    fallback.assert_not_awaited()
+
+
+def test_fallback_fires_only_for_admin_when_org_list_empty():
+    fallback = AsyncMock(return_value=[_ORG])
+    p1, p2 = _patch_services([])
+    with p1, p2, patch.object(auth_api, "_ensure_default_org_fallback", fallback):
+        admin = _auth()
+        admin.role = "INSTANCE_ADMIN"
+        client = _build_app(admin)
         res = client.get("/auth/bootstrap")
     assert res.status_code == 200
     assert res.json()["organizations"] == [_ORG]
@@ -224,7 +235,9 @@ def test_fallback_is_fail_open():
         auth_api, "AsyncSessionLocal", side_effect=RuntimeError("db down")
     )
     with p1, p2, boom:
-        client = _build_app()
+        admin = _auth()
+        admin.role = "INSTANCE_ADMIN"
+        client = _build_app(admin)
         res = client.get("/auth/bootstrap")
     assert res.status_code == 200
     assert res.json()["organizations"] == []

@@ -13,6 +13,7 @@ import { clearSelectedOrganization, storeSelectedOrganization } from '@/lib/util
 import { Building2, Check, ChevronDown, Plus } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import React from 'react'
+import { useUser } from '@/lib/auth/local-user'
 import { CreateOrganizationDialog } from '@/components/organizations/create-organization-dialog'
 import { useMyOrganizations, useInvalidateOrganizations } from '@/hooks/use-organizations-query'
 import { track, groupOrganization } from '@/lib/analytics'
@@ -57,6 +58,7 @@ export default function OrganizationSwitcher({
   variant?: 'default' | 'rail'
 }) {
   const router = useRouter()
+  const { user } = useUser()
   const [selected, setSelected] = React.useState<Organization | null>(null)
   const [menuOpen, setMenuOpen] = React.useState<boolean>(false)
   const [createDialogOpen, setCreateDialogOpen] = React.useState<boolean>(false)
@@ -282,14 +284,18 @@ export default function OrganizationSwitcher({
               })}
             </>
           )}
-          <DropdownMenuSeparator className="user-footer-menu-divider" />
-          <DropdownMenuItem
-            onSelect={() => setCreateDialogOpen(true)}
-            className="user-footer-menu-item"
-          >
-            <Plus size={14} strokeWidth={2} aria-hidden />
-            <span className="user-footer-menu-label">New workspace…</span>
-          </DropdownMenuItem>
+          {user?.role === 'INSTANCE_ADMIN' && (
+            <>
+              <DropdownMenuSeparator className="user-footer-menu-divider" />
+              <DropdownMenuItem
+                onSelect={() => setCreateDialogOpen(true)}
+                className="user-footer-menu-item"
+              >
+                <Plus size={14} strokeWidth={2} aria-hidden />
+                <span className="user-footer-menu-label">New workspace…</span>
+              </DropdownMenuItem>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 

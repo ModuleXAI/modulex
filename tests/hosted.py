@@ -21,8 +21,8 @@ def docker(*args, env=None, data=None, timeout=120):
 
 @contextmanager
 def instance(volume, platform, code, *, mount=True):
-    env = dict(os.environ, MODULEX_INITIAL_SETUP_CODE=code)
-    args = ["-e", "MODULEX_INITIAL_SETUP_CODE", "-e", f"MODULEX_HOSTING={platform}", "-e", "PORT=8080",
+    env = dict(os.environ, MODULEX_ADMIN_PASSWORD=code, MODULEX_ADMIN_EMAIL="owner@example.org")
+    args = ["-e", "MODULEX_ADMIN_EMAIL", "-e", "MODULEX_ADMIN_PASSWORD", "-e", f"MODULEX_HOSTING={platform}", "-e", "PORT=8080",
             "-e", "RAILWAY_PUBLIC_DOMAIN=railway.example.org", "-e", "RENDER_EXTERNAL_HOSTNAME=render.example.org"]
     if mount:
         args += ["-v", volume + ":/data", "-e", "RAILWAY_VOLUME_MOUNT_PATH=/data"]
@@ -79,11 +79,9 @@ def check_inside():
     request("/backend/local/status", 421, target=PROBE)
     request("/", 421, target=PROBE)
     fresh = sys.argv[1] == "first"
-    assert (code == os.environ["MODULEX_INITIAL_SETUP_CODE"]) == fresh
-    assert json.loads(request("/backend/local/status", 200))["needsSetup"] == fresh
-    owner = {"email": "owner@example.org", "password": secrets.token_urlsafe(32), "code": code}
-    if fresh:
-        request("/backend/local/register", 200, method="POST", payload=owner)
+    assert not json.loads(request("/backend/local/status", 200))["needsSetup"]
+    owner = {"email": "owner@example.org", "password": os.environ["MODULEX_ADMIN_PASSWORD"], "code": code}
+    request("/backend/local/login", 200 if fresh else 401, method="POST", payload=owner)
     request("/backend/local/register", 403, method="POST", payload=owner)
     assert not json.loads(request("/backend/local/status", 200))["needsSetup"]
 
@@ -110,7 +108,7 @@ def main():
                         if msg.startswith("AssertionError: (") and code not in msg:
                             print(msg[:150], file=sys.stderr)
                         raise
-                    print(platform, phase, "health, hostname restrictions and owner claim passed", flush=True)
+                    print(platform, phase, "health, hostname restrictions and private admin initialization passed", flush=True)
         finally:
             docker("volume", "rm", name)
 

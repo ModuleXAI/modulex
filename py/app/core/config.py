@@ -234,7 +234,6 @@ class Settings:
     FRONTEND_URL: str = os.getenv("FRONTEND_URL", "http://localhost:3000")
 
     JWT_SIGNING_KEY: str = os.getenv("JWT_SIGNING_KEY", "")
-    SETUP_TOKEN: str = os.getenv("SETUP_TOKEN", "")
 
     # Inbound MCP OAuth is enabled only after a vetted authorization server is
     # configured. Server-scoped static keys remain independently available.

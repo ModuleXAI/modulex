@@ -20,5 +20,7 @@ services:
         value: "8080"
       - key: MODULEX_HOSTING
         value: render
-      - key: MODULEX_INITIAL_SETUP_CODE
-        generateValue: true
+      - key: MODULEX_ADMIN_EMAIL
+        sync: false
+      - key: MODULEX_ADMIN_PASSWORD
+        sync: false

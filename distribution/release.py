@@ -57,7 +57,7 @@ def launcher(destination, digest):
         "Use Python 3.11 or later, Docker with Compose 2.20 or newer and age for backups.\n"
         "The launcher pulls a pinned public image from ghcr.io without a registry login.\n"
         "Run bin/modulex doctor, bin/modulex start and bin/modulex setup on a private terminal.\n"
-        "The default address is http://localhost:8080. Never share the setup code or the data volume.\n"
+        "The default address is http://localhost:8080. Keep administrator credentials and the data volume private.\n"
         "See https://github.com/ModuleXAI/modulex/blob/main/docs/install.md for installation and recovery.\n"
     ).encode()
     with (

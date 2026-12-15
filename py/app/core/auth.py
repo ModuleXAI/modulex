@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from fastapi import Depends, HTTPException, status, Request, Query, Header
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy import select, and_
+from sqlalchemy.orm import aliased
 from typing import Optional
 
 from ..core.config import settings
@@ -93,6 +94,12 @@ class AuthResult:
 
         # Backward compatibility
         self.organization_id = current_organization_id or primary_organization_id
+
+
+def _admin_exists():
+    """Keep existing sessions and API keys locked while an owner must be selected."""
+    admin = aliased(User)
+    return select(admin.id).where(admin.role == "INSTANCE_ADMIN", admin.is_active.is_(True)).exists()
 
 
 async def _get_user_from_api_key(
@@ -184,7 +191,7 @@ async def _get_user_from_api_key(
 
         # Get user
         user_result = await db.execute(
-            select(User).where(User.id == api_key_record.user_id)
+            select(User).where(User.id == api_key_record.user_id, _admin_exists())
         )
         user = user_result.scalar_one_or_none()
 
@@ -200,11 +207,9 @@ async def _get_user_from_api_key(
             api_key_record.last_used_ip = last_ip
         await db.commit()
 
-        # Get user organizations
-        # Reuse the session this function already holds (avoids an extra pool
-        # checkout in the auth spine; the org list is Redis-cached, so the DB
-        # query only runs on a cache miss).
         user_organizations = await OrganizationService.get_user_organizations(str(user.id), db=db)
+        if not user_organizations and user.role != "INSTANCE_ADMIN":
+            return None
 
         organization_ids = [org["id"] for org in user_organizations]
         primary_org_id = None
@@ -276,11 +281,13 @@ async def _get_user_from_jwt(token: str) -> AuthResult:
             select(User).join(LocalSession, User.id == LocalSession.user_id)
             .where(LocalSession.digest == digest,
                    LocalSession.expires_at > datetime.now(timezone.utc),
-                   User.is_active.is_(True))
+                   User.is_active.is_(True), _admin_exists())
         )
         if user is None:
             raise denied
         organizations = await OrganizationService.get_user_organizations(str(user.id), db=db)
+        if not organizations and user.role != "INSTANCE_ADMIN":
+            raise denied
         ids = [str(org["id"]) for org in organizations]
         primary = next(
             (str(org["id"]) for org in organizations if org.get("role") == "owner"),
@@ -390,6 +397,13 @@ async def user_auth_required(
             detail="Inactive user"
         )
     return current_user
+
+
+async def instance_admin_required(user: AuthResult = Depends(user_auth_required)) -> AuthResult:
+    """Only an active administrator session can manage the installation."""
+    if not user.is_active or user.role != "INSTANCE_ADMIN" or user.auth_method != "jwt":
+        raise HTTPException(403, "Installation administrator required")
+    return user
 
 
 async def organization_membership_required(
@@ -593,27 +607,11 @@ async def organization_member_management_required(
     request: Request,
     current_user: AuthResult = Depends(get_current_user)
 ) -> AuthResult:
-    """Owner-only gate for member-management mutations (defense in depth).
-
-    Invite / remove-member / cancel-invite / reinvite are OWNER-ONLY — admins are
-    denied. This is deliberately distinct from `organization_owner_required` (used
-    by billing/dashboard) so the 403 body is member-management specific, and from
-    `organization_admin_required` (admin-or-owner, used by ~6 unrelated endpoints
-    we must NOT tighten). All five member-management routes share THIS one guard,
-    so there is no per-route drift.
-
-    Role is resolved by `organization_membership_required` against the active org
-    (X-Organization-ID). Each calling route additionally re-validates that the org
-    in its path/body matches that active org, so the owner check always lands on
-    the org the action actually targets — not merely an org the caller belongs to.
-
-    Headers Required:
-    - Authorization: Bearer {local_token}
-    - X-Organization-ID: {organization_id}
-    """
+    """Legacy workspace member routes require both the installation admin and workspace ownership."""
     # First verify membership (resolves current_organization_role for the target org)
     auth_user = await organization_membership_required(request, current_user)
 
+    await instance_admin_required(auth_user)
     # Owner-only — compare case-insensitively; admins are explicitly denied here.
     if (auth_user.current_organization_role or "").lower() != "owner":
         logger.warning(

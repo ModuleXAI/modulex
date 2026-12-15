@@ -5,6 +5,7 @@ import { GeneralSettings } from '@/components/settings/general-settings'
 import {
   SETTINGS_DIALOG_LAYOUT,
   SETTINGS_TAB_ITEMS,
+  visibleSettingsTabs,
 } from '@/components/settings/settings-config'
 import {
   Dialog,
@@ -22,7 +23,7 @@ import {
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
-import { prefetchUsers } from '@/hooks/use-dashboard-query'
+import { useUser } from '@/lib/auth/local-user'
 import { usePrefetchApiKeys } from '@/hooks/use-api-keys-query'
 import { prefetchMcpServers } from '@/hooks/use-mcp-publishing-query'
 import {
@@ -86,7 +87,11 @@ const TAB_ICONS: Record<SettingsTab, LucideIcon> = {
 
 export function SettingsDialog() {
   const isOpen = useSettingsDialogStore(state => state.isOpen)
-  const activeTab = useSettingsDialogStore(state => state.activeTab)
+  const { user } = useUser()
+  const isAdmin = user?.role === 'INSTANCE_ADMIN'
+  const tabs = visibleSettingsTabs(user?.role)
+  const requestedTab = useSettingsDialogStore(state => state.activeTab)
+  const activeTab = !isAdmin && requestedTab === 'team' ? 'general' : requestedTab
   const closeSettings = useSettingsDialogStore(state => state.closeSettings)
   const setActiveTab = useSettingsDialogStore(state => state.setActiveTab)
   const setControllerMounted = useSettingsDialogStore(state => state.setControllerMounted)
@@ -108,13 +113,12 @@ export function SettingsDialog() {
   const prefetchApiKeys = usePrefetchApiKeys()
   useEffect(() => {
     if (!isOpen) return
-    void loadTeamSettings()
+    if (isAdmin) void loadTeamSettings()
     void loadApiKeys()
     void loadMcpSettings()
-    prefetchUsers()
     prefetchApiKeys()
     prefetchMcpServers()
-  }, [isOpen, prefetchApiKeys])
+  }, [isOpen, isAdmin, prefetchApiKeys])
 
   const activeItem =
     SETTINGS_TAB_ITEMS.find(item => item.value === activeTab) ?? SETTINGS_TAB_ITEMS[0]
@@ -146,7 +150,7 @@ export function SettingsDialog() {
             <h2 className="text-sm font-medium text-(--text-primary)">Settings</h2>
           </div>
           <nav aria-label="Settings" className="flex flex-col gap-1 p-2">
-            {SETTINGS_TAB_ITEMS.map(item => {
+            {tabs.map(item => {
               const Icon = TAB_ICONS[item.value]
               const active = activeTab === item.value
               return (
@@ -180,7 +184,7 @@ export function SettingsDialog() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    {SETTINGS_TAB_ITEMS.map(item => (
+                    {tabs.map(item => (
                       <SelectItem key={item.value} value={item.value}>
                         {item.label}
                       </SelectItem>
@@ -207,7 +211,7 @@ export function SettingsDialog() {
                 <GeneralSettings />
               </div>
             ) : null}
-            {activeTab === 'team' ? <TeamSettingsContent embedded /> : null}
+            {activeTab === 'team' ? <TeamSettingsContent /> : null}
             {activeTab === 'api-keys' ? (
               <div className="flex min-h-0 flex-1">
                 <ApiKeysContent active={isOpen} />

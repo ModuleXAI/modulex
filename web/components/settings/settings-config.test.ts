@@ -16,7 +16,7 @@ describe('settings configuration', () => {
     ])
     expect(SETTINGS_TAB_ITEMS.map(item => item.label)).toEqual([
       'General',
-      'Team',
+      'Users',
       'API keys',
       'ModuleX MCP',
     ])
@@ -130,35 +130,22 @@ describe('settings configuration', () => {
     expect(JSON.stringify(SETTINGS_TAB_ITEMS)).not.toMatch(/billing|payment|subscription/i)
   })
 
-  test('reduces embedded Team columns to the dialog essentials', () => {
-    type VisibilityResolver = (options: {
-      embedded: boolean
-      isMobile: boolean
-    }) => Record<string, boolean>
-    const resolveVisibility = (
-      settingsConfig as unknown as {
-        getTeamColumnVisibility?: VisibilityResolver
-      }
-    ).getTeamColumnVisibility
-
-    expect(typeof resolveVisibility).toBe('function')
-    expect(resolveVisibility?.({ embedded: true, isMobile: false })).toEqual({
-      select: false,
-    })
-    expect(resolveVisibility?.({ embedded: true, isMobile: true })).toEqual({
-      select: false,
-      last_active_at: false,
-    })
-    expect(resolveVisibility?.({ embedded: false, isMobile: false })).toEqual({})
+  test('reserves user management for the installation administrator', () => {
+    const tabs = (role?: string) => settingsConfig.visibleSettingsTabs(role).map(item => item.value)
+    expect(tabs()).not.toContain('team')
+    expect(tabs('USER')).not.toContain('team')
+    expect(tabs('owner')).not.toContain('team')
+    expect(tabs('admin')).not.toContain('team')
+    expect(tabs('INSTANCE_ADMIN')).toContain('team')
   })
 
-  test('uses Inter throughout the Team table', () => {
+  test('uses Inter throughout the Users list', () => {
     const team = readFileSync(
       new URL('./team-settings-content.tsx', import.meta.url),
       'utf8'
     )
 
-    expect(team).toContain("'min-w-[320px] font-sans text-sm'")
+    expect(team).toContain('font-sans text-sm')
     expect(team).not.toContain('lowercase font-mono truncate')
     expect(team).not.toContain('font-mono truncate tabular-nums')
   })

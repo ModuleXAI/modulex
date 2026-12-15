@@ -13,27 +13,8 @@ export const SETTINGS_DIALOG_LAYOUT = {
   navigationWidth: 180,
 } as const
 
-export function getTeamColumnVisibility({
-  embedded,
-  isMobile,
-}: {
-  embedded: boolean
-  isMobile: boolean
-}): Record<string, boolean> {
-  if (isMobile) {
-    return {
-      select: false,
-      last_active_at: false,
-    }
-  }
-
-  if (embedded) {
-    return {
-      select: false,
-    }
-  }
-
-  return {}
+export function visibleSettingsTabs(role?: string | null) {
+  return SETTINGS_TAB_ITEMS.filter(item => item.value !== 'team' || role === 'INSTANCE_ADMIN')
 }
 
 export const SETTINGS_TAB_ITEMS: readonly SettingsTabItem[] = [
@@ -44,8 +25,8 @@ export const SETTINGS_TAB_ITEMS: readonly SettingsTabItem[] = [
   },
   {
     value: 'team',
-    label: 'Team',
-    description: 'Manage organization members and invitations.',
+    label: 'Users',
+    description: 'Manage users, invitations and workspace access.',
   },
   {
     value: 'api-keys',

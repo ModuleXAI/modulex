@@ -61,16 +61,6 @@ def check_storage(data: Path, external: bool):
             raise ValueError("Choose an empty application directory")
 
 
-def initial_code() -> str | None:
-    """An operator can claim a new hosted instance with a platform-generated code."""
-    code = os.getenv("MODULEX_INITIAL_SETUP_CODE")
-    if code is None:
-        return None
-    if os.getenv("MODULEX_HOSTING") not in BUNDLED or not valid_code(code):
-        raise ValueError("Invalid initial setup code")
-    return code
-
-
 def valid_code(code: str) -> bool:
     # Render uses standard base64. Railway and local installs use URL-safe characters.
     return re.fullmatch(r"[a-zA-Z0-9_+/-]{43,128}={0,2}", code) is not None

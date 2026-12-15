@@ -19,7 +19,7 @@ import httpx
 from database_fixture import make_cert
 from installation import verify
 from native_install import ROOT, use_private_tools
-from recovery import compose, installation, running
+from recovery import compose, installation, running, setup_admin
 
 
 def certificates(folder):
@@ -82,13 +82,14 @@ def verify_https(env, ca):
     origin = env["PUBLIC_URL"]
     context = ssl.create_default_context(cafile=str(ca))
     owner = {"email": "owner@example.org", "password": secrets.token_urlsafe(32)}
+    setup_admin(env, owner)
     setup = compose(env, "exec", "-T", "modulex", "cat", "/data/private/SETUP_TOKEN")
     with httpx.Client(base_url=origin + "/backend", headers={"Origin": origin},
                       verify=context, trust_env=False, timeout=60) as client:
         assert client.get(origin + "/").headers["location"] == origin + "/auth/login"
         policy = client.get(origin + "/auth/login").headers["content-security-policy"]
         assert origin.replace("https://", "wss://") in policy
-        response = client.post("/local/register", json={**owner, "code": setup})
+        response = client.post("/local/login", json=owner)
         assert response.status_code == 200
         flags = {s.strip().lower() for s in response.headers["set-cookie"].split(";")[1:]}
         assert {"secure", "httponly", "samesite=lax"} <= flags

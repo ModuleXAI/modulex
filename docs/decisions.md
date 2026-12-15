@@ -16,7 +16,7 @@ The build downloads dependencies, two WebAssembly interpreters, an embedding mod
 
 Keep the Next.js and React client, the workflow canvas, original themes, FastAPI, the Python workflow engine, the Node.js Socket.IO service and the existing integration contracts. Import selected source trees without private history. Keep changes focused on routing, identity, data storage, local execution, privacy and removal of commercial dependencies. The integration catalog is part of the repository. A release build never needs a private package registry.
 
-The sign-in flow uses a local account. The owner creates the first account using a private installation code. Workspace administrators issue single-use invitations. Provider keys continue to live in Tools. Workspace membership and credential scope must be checked by the server. See the [security model](../SECURITY.md).
+The sign-in flow uses a local account. The operator provisions one installation administrator. Only that administrator can create workspaces, issue single-use invitations or assign access. Provider keys continue to live in Tools. Workspace membership and credential scope must be checked by the server. See the [security model](../SECURITY.md).
 
 ### Workflow compatibility
 
@@ -93,4 +93,12 @@ Preserve the application design and the upstream licenses. The settings previews
 
 **15 December 2026.** The maintainer approved public access to the ModuleX container package, including the versions already available in GitHub Releases. This supersedes the private distribution and separate publication candidate decisions above. The original application repository history and releases remain public. Other organizational packages retain their own policies.
 
-Publish the Linux AMD64 and ARM64 images together. Keep the application versioned, use immutable image digests for the CLI, Homebrew and Compose package, and provide `latest` for convenient downloads. The moving tag can point to a preview. A registry pull requires no account, while the first workspace owner still needs the private setup code. See the [public release procedure](release.md#public-image-release).
+Publish the Linux AMD64 and ARM64 images together. Keep the application versioned, use immutable image digests for the CLI, Homebrew and Compose package, and provide `latest` for convenient downloads. The moving tag can point to a preview. A registry pull requires no account. The setup code in 0.1.0-rc.3 applies to that release. See the [public release procedure](release.md#public-image-release).
+
+## 9. Private installation access
+
+**15 December 2026.** ModuleX serves one person or a trusted team per installation. The operator creates one administrator through a private host terminal or temporary deployment credentials. An internet-facing installation may show a sign-in form. It cannot offer public registration, first-owner enrollment or a shared signup key.
+
+The administrator alone creates workspaces, issues email-bound single-use invitations and changes assignments in Settings. Users can work in several assigned workspaces. Workspace editing privileges never confer installation rights. The server checks current membership on each request. Disabling an account or removing its final assignment revokes sessions and personal API keys. Only the administrator receives an initial workspace automatically.
+
+Preserve existing accounts on upgrade. Require an explicit choice by the operator when several owners exist. See the [operator procedure](install.md#upgrading-older-accounts). This model requires no outgoing email, identity service or ModuleX-hosted infrastructure.

@@ -15,7 +15,7 @@ import tempfile
 from copy_fixture import send
 from local_provider import local_provider
 from native_install import ROOT, use_private_tools
-from recovery import compose, installation, running
+from recovery import compose, installation, running, setup_admin
 
 
 def project_key(home):
@@ -32,8 +32,8 @@ def project_key(home):
     return uri
 
 
-def browser(origin, setup, uri, token):
-    payload = dict(origin=origin, email="owner@example.org", password=secrets.token_urlsafe(32),
+def browser(origin, setup, uri, token, password):
+    payload = dict(origin=origin, email="owner@example.org", password=password,
                    setup=setup, publicKey=uri, providerKey=token)
     browser_env = {k: os.environ[k] for k in (
         "PATH", "HOME", "TMPDIR", "PLAYWRIGHT_BROWSERS_PATH", "CHROMIUM_EXECUTABLE_PATH",
@@ -56,7 +56,9 @@ with local_provider() as (_, token, calls):
     assert {'test', 'completion', 'llm-prompt', 'agent-prompt'}.issubset(calls)
 """
     try:
+        password = secrets.token_urlsafe(32)
         with running(env, False):
+            setup_admin(env, {"email": "owner@example.org", "password": password})
             setup = compose(env, "exec", "-T", "modulex", "cat", "/data/private/SETUP_TOKEN")
             send(compose(env, "ps", "-q", "modulex"), "local_provider.py", env=env)
             command = ["docker", "compose", "exec", "-T", "--user", "modulex", "--workdir", "/tmp",
@@ -69,7 +71,7 @@ with local_provider() as (_, token, calls):
                     token = server.stdout.readline().strip()
                     if not token:
                         raise RuntimeError("Local provider unavailable")
-                    browser(env["PUBLIC_URL"], setup, uri, token)
+                    browser(env["PUBLIC_URL"], setup, uri, token, password)
                 finally:
                     server.stdin.close()
                     try:
@@ -89,9 +91,11 @@ def native_browser(env, uri):
         port = sock.getsockname()[1]
     with local_provider(port) as (name, token, calls):
         env.update(LOCAL_MODEL_ID=name, LOCAL_MODEL_BASE_URL=f"http://127.0.0.1:{port}/v1")
+        password = secrets.token_urlsafe(32)
+        env.update(MODULEX_ADMIN_EMAIL="owner@example.org", MODULEX_ADMIN_PASSWORD=password)
         with running(env, True):
             setup = (Path(env["MODULEX_HOME"]) / "data/private/SETUP_TOKEN").read_text().strip()
-            browser(env["PUBLIC_URL"], setup, uri, token)
+            browser(env["PUBLIC_URL"], setup, uri, token, password)
             assert {"test", "completion", "llm-prompt", "agent-prompt"}.issubset(calls)
 
 

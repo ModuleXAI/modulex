@@ -61,14 +61,14 @@ try {
     await staticPage.goto(origin, { waitUntil: 'domcontentloaded' })
     const form = staticPage.locator('form').filter({ has: staticPage.locator('#password') })
     assert.equal(await form.getAttribute('method'), 'post')
-    assert.equal(await form.getAttribute('action'), '/backend/local/register')
-    for (const control of ['#email', '#code', '#password', 'button[type=submit]']) {
+    assert.equal(await form.getAttribute('action'), '/backend/local/login')
+    for (const control of ['#email', '#password', 'button[type=submit]']) {
       assert.ok(await form.locator(control).isDisabled())
     }
   } finally {
     await staticPage.close()
   }
-  stage = 'owner setup'
+  stage = 'private administrator login'
   const login = await visit('')
   const policy = login.headers()['content-security-policy']
   assert.ok(policy && policy.includes("'strict-dynamic'") && !policy.includes("'unsafe-eval'"))
@@ -76,14 +76,14 @@ try {
   assert.ok(nonce)
   await page.locator('#email').fill(fixture.email)
   await page.locator('#password').fill(fixture.password)
-  await page.locator('#code').fill(fixture.setup)
-  await button('Create owner account').click()
+  assert.equal(await page.locator('#code, a[href*="sign-up"]').count(), 0)
+  await button('Sign in').click()
   await page.waitForURL(url => !url.pathname.startsWith('/auth/'))
   const session = (await context.cookies()).find(c => c.name === 'mx_session')
   assert.ok(session?.httpOnly && session.sameSite === 'Lax')
   privateValues.push(session.value)
   assert.ok(!containsPrivateData(await page.evaluate(() => document.cookie)))
-  console.log('Owner registered and session cookie protected')
+  console.log('Administrator signed in and session cookie protected')
 
   stage = 'file upload'
   const files = await visit('files')
@@ -346,6 +346,59 @@ try {
     assert.ok(response.ok() && !new URL(page.url()).pathname.startsWith('/auth/'))
     await page.waitForLoadState('networkidle')
   }
+  stage = 'administrator invitation and workspace assignment'
+  await visit('settings/users')
+  const usersDialog = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: 'Invite user' }) })
+  await usersDialog.getByRole('button', { name: 'Invite user' }).click()
+  const colleague = 'teammate@example.org'
+  await page.locator('#user-email').fill(colleague)
+  await page.getByRole('group', { name: 'Workspace access' }).getByRole('checkbox').first().check()
+  await button('Create invitation').click()
+  const activation = await page.getByLabel('Invitation link').inputValue()
+  assert.ok(activation.startsWith(origin + '/auth/activate#invite='))
+  privateValues.push(new URL(activation).hash.slice(8))
+  await button('Done').click()
+  const guest = await browser.newContext({ serviceWorkers: 'block' })
+  try {
+    await guest.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort())
+    const signup = await guest.newPage()
+    await signup.goto(activation)
+    await signup.locator('#email').fill(colleague)
+    assert.equal(new URL(signup.url()).hash, '')
+    await signup.locator('#password').fill(fixture.password)
+    await signup.getByRole('button', { name: 'Accept invitation' }).click()
+    await signup.waitForURL(url => !url.pathname.startsWith('/auth/'))
+    await signup.goto(origin + '/settings/users')
+    await signup.getByRole('dialog').first().waitFor()
+    assert.equal(await signup.getByRole('button', { name: 'Invite user' }).count(), 0)
+    const secondName = 'Editorial workspace'
+    const second = await context.request.post(origin + '/backend/organizations', {
+      headers, data: { name: secondName },
+    })
+    assert.ok(second.ok())
+    const secondId = (await second.json()).organization.id
+    await visit('settings/users')
+    const row = page.getByRole('button', { name: new RegExp(colleague) })
+    await row.click()
+    const assignments = page.getByRole('group', { name: 'Workspace access' })
+    await assignments.getByRole('checkbox', { checked: true }).uncheck()
+    await assignments.getByRole('checkbox', { name: secondName }).check()
+    await button('Save changes').click()
+    await row.filter({ hasText: secondName }).waitFor()
+    const session = await guest.request.post(origin + '/backend/local/token', { headers: { Origin: origin } })
+    const guestHeaders = { Authorization: 'Bearer ' + (await session.json()).token }
+    const updated = await guest.request.get(origin + '/backend/auth/bootstrap', { headers: guestHeaders })
+    assert.deepEqual((await updated.json()).organizations.map(org => org.id), [secondId])
+    await row.click()
+    await page.getByRole('checkbox', { name: 'Account enabled' }).uncheck()
+    await button('Save changes').click()
+    await page.getByText('Disabled', { exact: true }).first().waitFor()
+    const response = await guest.request.post(origin + '/backend/local/token', { headers: { Origin: origin } })
+    assert.equal(response.status(), 401)
+  } finally {
+    await guest.close()
+  }
+  console.log('Admin-only Users, private activation, workspace reassignment and session revocation verified')
   stage = 'checking the original themes'
   for (const theme of ['light', 'dark', 'midnight']) {
     await page.evaluate(value => localStorage.setItem('theme', value), theme)

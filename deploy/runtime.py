@@ -95,11 +95,10 @@ def secret(name: str, generate: bool) -> str:
     if path.is_symlink():
         raise ValueError("Unexpected symbolic link in private directory")
     if not path.exists() and generate:
-        supplied = hosting.initial_code() if name == "SETUP_TOKEN" else None
         new = PRIVATE / ("." + name + "." + secrets.token_hex(4))
         with new.open("x") as out:
             os.fchmod(out.fileno(), 0o600)
-            out.write((supplied or secrets.token_urlsafe(48)) + "\n")
+            out.write(secrets.token_urlsafe(48) + "\n")
             out.flush()
             os.fsync(out.fileno())
         os.replace(new, path)
@@ -200,8 +199,7 @@ def external_database(path: Path):
     config = json.loads(path.read_text())
     dsn = connection(config)
     keys = {key: config[key] for key in SECRET_NAMES}
-    # The installation file stays root-only. The browser setup flow uses the same
-    # terminal command as a bundled installation.
+    # Retain the legacy installation marker for existing backups and database leases only.
     token = PRIVATE / "SETUP_TOKEN"
     if token.exists() and secret("SETUP_TOKEN", False) != keys["SETUP_TOKEN"]:
         raise ValueError("Installation volume does not match the mounted settings")
@@ -316,11 +314,19 @@ def launch():
             raise ValueError("Use a private provider file outside the checkout")
         runtime.update(read_providers(path))
 
+    # The legacy volume marker is never an account credential.
+    runtime.pop("SETUP_TOKEN", None)
     stage("preparing API and local schema")
     start("API", [".venv/bin/python", "-m", "uvicorn", "app.main:app", "--host", HOST,
                   "--port", str(API_PORT), "--no-access-log", "--proxy-headers",
                   "--forwarded-allow-ips", HOST], "modulex", runtime, cwd=ROOT / "py")
     wait_until(lambda: healthy(API_PORT, "/system/health"), 180)
+    # Before opening ingress, provision privately. Never pass admin secrets to app services.
+    admin_env = {k: os.environ[k] for k in ("MODULEX_ADMIN_EMAIL", "MODULEX_ADMIN_PASSWORD",
+                 "MODULEX_DATABASE_CONFIG", "MODULEX_CA_FILE", "MODULEX_HOME") if k in os.environ}
+    subprocess.run([".venv/bin/python", str(ROOT / "deploy/admin.py"), "--startup",
+                    *(["--native"] if NATIVE else [])], check=True, timeout=45, cwd=ROOT / "py",
+                   env={**BASE, **admin_env}, capture_output=True)
     stage("starting workers and collaboration")
     start("worker", [".venv/bin/python", "-m", "app.workers.run_worker", "-c", "2"],
           "modulex", runtime, cwd=ROOT / "py")

@@ -1,7 +1,7 @@
-"""Local identity. Only an installation owner or a workspace invite can create an account."""
+"""Local sign-in and administrator-issued invitation redemption."""
 import asyncio
 from datetime import datetime, timedelta, timezone
-import hmac
+from uuid import UUID
 import secrets
 
 from argon2 import PasswordHasher
@@ -47,7 +47,8 @@ class Signup(Login):
 @router.get("/status")
 async def status():
     async with AsyncSessionLocal() as db:
-        return {"needsSetup": await db.scalar(select(User.id).limit(1)) is None}
+        admin = await db.scalar(select(User.id).where(User.role == "INSTANCE_ADMIN", User.is_active.is_(True)))
+        return {"needsSetup": admin is None}
 
 
 async def new_session(db, user: User, response: Response):
@@ -66,49 +67,47 @@ async def new_session(db, user: User, response: Response):
 async def register(body: Signup, request: Request, response: Response):
     await _enforce_auth_ip_rate_limit(request, "local_registration", 12)
     email = str(body.email).lower()
+    if not body.password.get_secret_value().strip():
+        raise HTTPException(422, "Enter a password")
     code = body.code.get_secret_value().strip()
-    denied = HTTPException(403, "Invalid or expired setup or invitation code")
+    denied = HTTPException(403, "Invalid or expired invitation")
     async with AsyncSessionLocal() as db:
-        # Serialize first-owner selection and invite redemption, including concurrent replicas.
+        # Only a live invitation from the installation administrator can create a user.
         await db.execute(text("SELECT pg_advisory_xact_lock(991003)"))
-        invite = None
-        if await db.scalar(select(User.id).limit(1)) is None:
-            if len(settings.SETUP_TOKEN) < 32 or not hmac.compare_digest(
-                code.encode(), settings.SETUP_TOKEN.encode()
-            ):
-                raise denied
-        else:
-            invite = await db.scalar(
-                select(OrganizationInvitation).join(Organization,
-                    Organization.id == OrganizationInvitation.organization_id).where(
-                        OrganizationInvitation.invitation_token == session_digest(code),
-                        func.lower(OrganizationInvitation.invited_email) == email,
-                        OrganizationInvitation.status == "pending",
-                        OrganizationInvitation.expires_at > func.now(),
-                        Organization.is_active.is_(True),
-                    ).with_for_update()
-            )
-            if invite is None or await db.scalar(select(User.id).where(User.email == email)):
-                raise denied
-            if not await OrganizationService.member_slot_available(db, invite.organization_id):
+        invite = await db.scalar(select(OrganizationInvitation).join(
+            User, User.id == OrganizationInvitation.invited_by_user_id
+        ).where(
+            User.role == "INSTANCE_ADMIN", User.is_active.is_(True),
+            OrganizationInvitation.invitation_token == session_digest(code),
+            func.lower(OrganizationInvitation.invited_email) == email,
+            OrganizationInvitation.status == "pending",
+            OrganizationInvitation.expires_at > func.now(),
+        ).with_for_update(of=OrganizationInvitation))
+        if not invite or await db.scalar(select(User.id).where(func.lower(User.email) == email)):
+            raise denied
+        targets = {UUID(w) for w in (invite.invitation_metadata or {}).get("workspaces", [str(invite.organization_id)])}
+        active = set(await db.scalars(select(Organization.id).where(
+            Organization.id.in_(targets), Organization.is_active.is_(True))))
+        if not targets or targets != active:
+            raise denied
+        for oid in sorted(targets):
+            if not await OrganizationService.member_slot_available(db, oid):
                 raise HTTPException(403, "Workspace member limit reached")
         async with HASH_SLOTS:
             encoded = await asyncio.to_thread(HASHER.hash, body.password.get_secret_value())
         user = User(email=email, username=email.split("@")[0], password_hash=encoded)
         db.add(user)
         await db.flush()
-        if invite is None:
-            await OrganizationService.ensure_default_org_for_user(db, user=user, username=user.username)
-        else:
-            now = datetime.now(timezone.utc)
+        now = datetime.now(timezone.utc)
+        for oid in targets:
             db.add(OrganizationMember(
-                organization_id=invite.organization_id, user_id=user.id, role=invite.role,
+                organization_id=oid, user_id=user.id, role="admin",
                 invited_by=invite.invited_by_user_id, invited_at=invite.created_at, joined_at=now,
                 is_active=True,
             ))
-            invite.invited_user_id = user.id
-            invite.status = "accepted"
-            invite.accepted_at = now
+        invite.invited_user_id = user.id
+        invite.status = "accepted"
+        invite.accepted_at = now
         return await new_session(db, user, response)
 
 
@@ -116,7 +115,8 @@ async def register(body: Signup, request: Request, response: Response):
 async def login(body: Login, request: Request, response: Response):
     await _enforce_auth_ip_rate_limit(request, "local_login", 20)
     async with AsyncSessionLocal() as db:
-        user = await db.scalar(select(User).where(User.email == str(body.email).lower()))
+        admin_ready = await db.scalar(select(User.id).where(User.role == "INSTANCE_ADMIN", User.is_active.is_(True)))
+        user = await db.scalar(select(User).where(User.email == str(body.email).lower())) if admin_ready else None
         async with HASH_SLOTS:
             try:
                 await asyncio.to_thread(HASHER.verify, user.password_hash if user else DUMMY_HASH,
@@ -124,6 +124,14 @@ async def login(body: Login, request: Request, response: Response):
             except VerificationError:
                 raise HTTPException(401, "Invalid email or password") from None
         if not user or not user.is_active:
+            raise HTTPException(401, "Invalid email or password")
+        # Serialize session creation with disabling an account or removing its last assignment.
+        verified_hash = user.password_hash
+        await db.refresh(user, with_for_update=True)
+        if user.password_hash != verified_hash or not user.is_active or (user.role != "INSTANCE_ADMIN" and not await db.scalar(
+            select(OrganizationMember.id).join(Organization).where(
+                OrganizationMember.user_id == user.id, OrganizationMember.is_active.is_(True),
+                Organization.is_active.is_(True)).limit(1))):
             raise HTTPException(401, "Invalid email or password")
         return await new_session(db, user, response)
 

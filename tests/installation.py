@@ -26,9 +26,8 @@ def verify(client: httpx.Client, owner: dict, setup_code: str, *, existing=False
         return response.json() if response.content else None
 
     if not existing:
-        assert call("GET", "/local/status")["needsSetup"], "Requires an empty test installation"
+        assert not call("GET", "/local/status")["needsSetup"], "Run private administrator setup first"
         call("POST", "/local/register", 403, json={**owner, "code": "invalid"})
-        call("POST", "/local/register", json={**owner, "code": setup_code})
         call("POST", "/local/register", 403, json={**owner, "code": setup_code})
     call("POST", "/local/login", 403, json=owner, headers={"Origin": "https://invalid.example"})
     call("POST", "/local/login", 401, json={**owner, "password": "invalid"})
@@ -242,4 +241,10 @@ if __name__ == "__main__":
             path.unlink()
             verify_persistence(client, owner)
         else:
-            verify(client, owner, Path("/data/private/SETUP_TOKEN").read_text().strip())
+            import asyncio
+            sys.path.insert(0, "/opt/modulex/deploy")
+            from admin import provision
+            marker = Path("/data/private/SETUP_TOKEN").read_text().strip()
+            assert client.post("/local/register", json={**owner, "code": marker}).status_code == 403
+            assert asyncio.run(provision(Path("/data"), **owner)) == "created"
+            verify(client, owner, marker)

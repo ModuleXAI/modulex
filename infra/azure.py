@@ -112,11 +112,16 @@ def main():
     parser.add_argument("--registry-user", help="GitHub username for a private image")
     parser.add_argument("--public-image", action="store_true", help="Allow anonymous pulls after publication")
     parser.add_argument("--image", help="Override the default release with its GHCR index digest")
+    parser.add_argument("--legacy", action="store_true", help="Display a setup code for 0.1.0-rc.3 or earlier")
     parser.add_argument("--location")
     parser.add_argument("--subscription")
     args = parser.parse_args()
     home = workspace(args.name)
     if args.action == "setup":
+        if not args.legacy:
+            print("In the private app console run /opt/modulex/py/.venv/bin/python -B /opt/modulex/deploy/admin.py")
+            print("For 0.1.0-rc.3 and earlier only, repeat this command with --legacy.")
+            return
         if not sys.stdout.isatty() or not (home / "installation.json").is_file():
             parser.error("Use a private terminal and an existing installation")
         print(settings(home)["databaseSettings"]["SETUP_TOKEN"])
@@ -145,7 +150,7 @@ def main():
         if args.subscription:
             cmd.extend(["--subscription", args.subscription])
         subprocess.run(cmd, cwd=work, check=True)
-    print("Run this helper with setup and the same environment name to claim the first account.")
+    print("See docs/hosting.md for administrator setup with your selected image.")
 
 
 if __name__ == "__main__":
