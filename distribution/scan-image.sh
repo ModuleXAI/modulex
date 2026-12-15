@@ -15,8 +15,8 @@ tar -xzf "$work/scan.tgz" -C "$work" trivy
 "$work/trivy" image --no-progress --timeout 15m --input "$base.tar" \
   --scanners vuln,secret --format json --output "$work/report.json"
 jq '[.Results[]?.Vulnerabilities[]?.Severity] | group_by(.) | map({severity: .[0], count: length})' "$work/report.json"
-jq -e '([.Results[]?.Secrets[]?] | length == 0) and
-  ([.Results[]?.Vulnerabilities[]? | select(.Severity=="HIGH" or .Severity=="CRITICAL")] | length == 0)
+python3 -B distribution/verify_scan.py "$work/report.json" "$base.tar"
+jq -e '([.Results[]?.Vulnerabilities[]? | select(.Severity=="HIGH" or .Severity=="CRITICAL")] | length == 0)
   and (.Results | length > 0)' "$work/report.json"
 "$work/trivy" image --quiet --input "$base.tar" --format cyclonedx --output "$base.cdx.json"
 jq -e '.bomFormat == "CycloneDX" and (.components | length > 0)' "$base.cdx.json"
