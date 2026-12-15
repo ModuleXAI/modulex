@@ -1,8 +1,8 @@
 class Modulex < Formula
   desc "Run a local ModuleX workspace with Docker Compose"
   homepage "https://github.com/ModuleXAI/modulex"
-  url "https://github.com/ModuleXAI/modulex/releases/download/v0.1.0-rc.3/modulex-0.1.0-rc.3-cli.tar.gz"
-  sha256 "9d39fc9e115b8a40f953d684eb34680e6a13fbed2ebaa2c6e1ee34c36e9f57f4"
+  url "https://github.com/ModuleXAI/modulex/releases/download/v0.1.0-rc.4/modulex-0.1.0-rc.4-cli.tar.gz"
+  sha256 "f617288bb4826ffc3117fed838e5abb69c065a72405c6a7e403bcac4862499f2"
   license "MIT"
 
   depends_on "age"

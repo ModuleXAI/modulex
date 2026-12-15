@@ -2,7 +2,7 @@
 
 Choose one method for a given installation. All Docker methods run the UI, API, workers, collaboration, PostgreSQL with pgvector and Valkey in **one Linux container**. You supply the machine and any model credentials. The initial download or build needs internet access. The core workspace runs locally.
 
-Build from the [public source](#source) or [deploy on Railway](hosting.md#railway) without signing in to GHCR. The [release page](https://github.com/ModuleXAI/modulex/releases/tag/v0.1.0-rc.3) contains the CLI, Compose file, image archives, inventories and SHA-256 checksums. Use a trusted checkout and private operator terminal. Anyone can pull the [public image](https://github.com/ModuleXAI/modulex/pkgs/container/modulex) anonymously.
+Build from the [public source](#source) or [deploy on Railway](hosting.md#railway) without signing in to GHCR. The [release page](https://github.com/ModuleXAI/modulex/releases/tag/v0.1.0-rc.4) contains the CLI, Compose file, image archives, inventories and SHA-256 checksums. Use a trusted checkout and private operator terminal. Anyone can pull the [public image](https://github.com/ModuleXAI/modulex/pkgs/container/modulex) anonymously.
 
 | Situation | Start here |
 | --- | --- |
@@ -16,7 +16,7 @@ Build from the [public source](#source) or [deploy on Railway](hosting.md#railwa
 
 **Existing users** should [identify their volume](deployment.md#existing-installations) first. Reusing a service name with a different Compose file can replace its container. Changing the project name can silently select empty storage. Never use `down -v` to update a live installation.
 
-The source version in this checkout uses a single installation administrator. The **0.1.0-rc.3** Compose package, Homebrew formula, portable CLI and archives below use the [earlier first-account process](https://github.com/ModuleXAI/modulex/blob/v0.1.0-rc.3/docs/install.md#first-account). Use the launcher that matches the image.
+Use the launcher that matches the image. **0.1.0-rc.4** and this checkout use [private administrator setup](#first-account). For 0.1.0-rc.3 and earlier, see the [previous first-account process](https://github.com/ModuleXAI/modulex/blob/v0.1.0-rc.3/docs/install.md#first-account).
 
 ## Requirements
 
@@ -41,20 +41,20 @@ From the [repository root](../README.md#get-the-source), run
 
 Open [localhost on port 8080](http://localhost:8080) and [sign in as the administrator](#first-account) you created in the terminal. If port 8080 is busy, use `./bin/modulex start --port 8091` for a new installation and open the address printed by the CLI.
 
-The first command builds the checkout if the project is new. For an existing project it starts the existing container. To use the prebuilt image on the first start instead, run `./bin/modulex start --image ghcr.io/modulexai/modulex:0.1.0-rc.3`. The [plain Compose instructions](deployment.md#docker-installation) work without the CLI.
+The first command builds the checkout if the project is new. For an existing project it starts the existing container. To use the prebuilt image on the first start instead, run `./bin/modulex start --image ghcr.io/modulexai/modulex:0.1.0-rc.4`. The [plain Compose instructions](deployment.md#docker-installation) work without the CLI.
 
 ## Compose package
 
 From a trusted directory without a local `.env` file, review the [Compose artifact](https://docs.docker.com/compose/how-tos/oci-artifact/) and its prompts. The manifest uses an immutable image digest. On a new installation run
 
 ```sh
-docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.3 up -d --wait
+docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.4 up -d --wait
 ```
 
-If Docker asks to use the displayed variables, check that `MODULEX_PORT` matches the local port you want before confirming. Read the setup code privately, using the same project and file on each command.
+If Docker asks to use the displayed variables, check that `MODULEX_PORT` matches the local port you want before confirming. Create the administrator in a private terminal using the same project and file. Enter an email address and a unique password at the hidden prompts.
 
 ```sh
-docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.3 exec -T modulex cat /data/private/SETUP_TOKEN
+docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.4 exec modulex py/.venv/bin/python -B deploy/admin.py
 ```
 
 Set `MODULEX_PORT=8091` before the first command if port 8080 is occupied. This package accepts only the loopback port. Use the repository Compose setup for provider overrides, custom origins or a [VM with HTTPS](deployment.md#vm-with-https).
@@ -89,12 +89,12 @@ Use a fresh private directory and verify the downloaded files. Substitute `sha25
 ```sh
 set -e
 umask 077
-base=https://github.com/ModuleXAI/modulex/releases/download/v0.1.0-rc.3
-curl -fSLO "$base/modulex-0.1.0-rc.3-cli.tar.gz"
+base=https://github.com/ModuleXAI/modulex/releases/download/v0.1.0-rc.4
+curl -fSLO "$base/modulex-0.1.0-rc.4-cli.tar.gz"
 curl -fSLO "$base/SHA256SUMS"
-grep '  modulex-0.1.0-rc.3-cli.tar.gz$' SHA256SUMS | shasum -a 256 -c -
-tar -xzf modulex-0.1.0-rc.3-cli.tar.gz
-cd modulex-0.1.0-rc.3
+grep '  modulex-0.1.0-rc.4-cli.tar.gz$' SHA256SUMS | shasum -a 256 -c -
+tar -xzf modulex-0.1.0-rc.4-cli.tar.gz
+cd modulex-0.1.0-rc.4
 ./bin/modulex start
 ./bin/modulex setup
 ```
@@ -109,13 +109,13 @@ Select the **Docker server's** architecture with `docker version --format '{{.Se
 set -e
 umask 077
 arch=arm64
-image="modulex-0.1.0-rc.3-linux-$arch.tar"
-base=https://github.com/ModuleXAI/modulex/releases/download/v0.1.0-rc.3
+image="modulex-0.1.0-rc.4-linux-$arch.tar"
+base=https://github.com/ModuleXAI/modulex/releases/download/v0.1.0-rc.4
 curl -fSLO "$base/$image"
 curl -fSLO "$base/SHA256SUMS"
 grep "  $image\$" SHA256SUMS | shasum -a 256 -c -
 docker image load --input "$image"
-modulex start --image "modulex:0.1.0-rc.3-$arch"
+modulex start --image "modulex:0.1.0-rc.4-$arch"
 modulex setup
 ```
 
@@ -123,7 +123,7 @@ Use only your own trusted image archives. Stop on a checksum failure. No registr
 
 ## First account
 
-Run `./bin/modulex setup` once in a private terminal after starting the source build. For a Compose or native installation, use the [corresponding host command](deployment.md). Enter an email address and a unique password of 12 to 512 characters. Both prompts are hidden. Open the address printed by the CLI and sign in. The first sign-in creates the initial workspace.
+After starting the service, run `modulex setup` once in a private terminal. Use `./bin/modulex setup` from a checkout or extracted CLI archive. For a Compose or native installation, use the [corresponding host command](deployment.md). Enter an email address and a unique password of 12 to 512 characters. Both prompts are hidden. Open the address printed by the CLI and sign in. The first sign-in creates the initial workspace.
 
 An unconfigured server shows **Setup pending**. A configured server shows **Sign in**. A visitor cannot claim the server or request an account. A public URL still exposes the sign-in page. Use a private network or an access proxy if that page should also be private. Check your webhook and Projects routes before restricting the entire host.
 

@@ -2,7 +2,7 @@
 
 For an installation on a laptop, start with the [local guide](install.md). For a VM, keep the Docker port on loopback and use the [HTTPS proxy example](deployment.md#vm-with-https). No ModuleX-operated service, model proxy or shared database participates in these deployments.
 
-The following templates describe **billable resources and internet-facing HTTPS endpoints**. They were checked locally with synthetic credentials, schema validators and container replacement tests. An earlier Railway revision received a live installation test. The new administrator flow was tested locally. Check the actual revision selected by the hosting platform. Review the plan, network boundary, restore procedure, costs and available regions with your provider before applying it.
+The following templates describe **billable resources and internet-facing HTTPS endpoints**. They were checked locally with synthetic credentials, schema validators and container replacement tests. On Railway, we also tested private administrator setup on a fresh RC.4 installation and verified that accounts and workspace assignments survived a redeploy after we removed the temporary credentials. Check the actual revision selected by the hosting platform. Review the plan, network boundary, restore procedure, costs and available regions with your provider before applying it.
 
 | Platform | App source | Durable data | Operator setup |
 | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ All three serve the UI and backend from the **same application container** on po
 
 ## Administrator setup
 
-These steps apply to the source version in this checkout. Check the revision behind a template or a fork before starting. The **0.1.0-rc.3** image and older templates use the [previous setup procedure](https://github.com/ModuleXAI/modulex/blob/v0.1.0-rc.3/docs/hosting.md).
+These steps apply to 0.1.0-rc.4 and this checkout. Check the revision behind a template or a fork before starting. The **0.1.0-rc.3** image and older templates use the [previous setup procedure](https://github.com/ModuleXAI/modulex/blob/v0.1.0-rc.3/docs/hosting.md).
 
 A new installation can pass its health check while the public page says **Setup pending**. Nobody can create an account there. On an empty database, choose one method.
 

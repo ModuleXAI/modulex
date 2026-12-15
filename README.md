@@ -22,9 +22,9 @@ ModuleX is a **free, open-source AI workspace you host**. Build visual workflows
 
 **Preview release.** Start with the [public Docker image](#use-a-prebuilt-image), [build locally](#run-locally-with-the-cli) or [deploy on Railway](docs/hosting.md#railway). No GitHub account or registry login is required. Review [what changed](CHANGELOG.md) and the [security policy](SECURITY.md) before deploying.
 
-**One administrator, invited users.** In a source build, only the installer can create workspaces, invite users and manage their access under **Settings → Users**. Invite people you trust to edit workflows and use shared connections. Review [what is stored and sent](SECURITY.md#who-to-trust) before adding provider keys.
+**One administrator, invited users.** Only the installer can create workspaces, invite users and manage their access under **Settings → Users**. Invite people you trust to edit workflows and use shared connections. Review [what is stored and sent](SECURITY.md#who-to-trust) before adding provider keys.
 
-> **Version note** — The new [administrator setup](docs/install.md#first-account) applies to this source version. The published 0.1.0-rc.3 image, CLI, Homebrew package and earlier screen recordings use the [previous first-account flow](https://github.com/ModuleXAI/modulex/blob/v0.1.0-rc.3/docs/install.md#first-account).
+The clips below show an earlier version of first sign-in. In **0.1.0-rc.4**, [set up the administrator privately](docs/install.md#first-account) before signing in. [Review the upgrade procedure](docs/install.md#upgrading-older-accounts) if you have an existing installation.
 
 ## Deployment
 
@@ -48,7 +48,7 @@ Open the [ModuleX template](https://railway.com/new/template/modulex), sign in t
   <img src="docs/media/railway.gif" alt="Opening Deploy on Railway from the ModuleX website, checking a running service with the Railway CLI and opening its first account form.">
 </picture>
 
-The 30-second recording shows the template and a check of an already running service. Check the deployed revision. With this source version, set the administrator credentials privately in Railway, sign in and remove the temporary variables. [Follow the setup and backup steps](docs/hosting.md#deploy-from-the-browser).
+The 30-second recording shows the template and a check of an already running service. Check the deployed revision. For a fresh installation, set the administrator credentials privately in Railway, sign in and remove the temporary variables. [Follow the setup and backup steps](docs/hosting.md#deploy-from-the-browser).
 
 Our test deployment passed its HTTPS health check in about 3 minutes 29 seconds. Build times vary.
 
@@ -66,10 +66,16 @@ You can also launch the template with `railway deploy -t modulex`. We ran this c
 The [public image](https://github.com/ModuleXAI/modulex/pkgs/container/modulex) supports Linux AMD64 and ARM64. For a new workspace with a recent Docker Compose plugin, run this in a clean directory. If Compose asks for confirmation, check the local port and approve the download. ModuleX starts with persistent storage on this computer.
 
 ```sh
-docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.3 up -d --wait
+docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.4 up -d --wait
 ```
 
-[Read the setup code in a private terminal](docs/install.md#compose-package) and create the owner account at [localhost on port 8080](http://localhost:8080). If your Compose plugin lacks OCI support, download the pinned `compose.yaml` from the [release](https://github.com/ModuleXAI/modulex/releases/tag/v0.1.0-rc.3).
+Create the administrator in a private terminal, then [sign in](http://localhost:8080).
+
+```sh
+docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.4 exec modulex py/.venv/bin/python -B deploy/admin.py
+```
+
+See the [Compose guide](docs/install.md#compose-package) for details. If your Compose plugin lacks OCI support, download the pinned `compose.yaml` from the [release](https://github.com/ModuleXAI/modulex/releases/tag/v0.1.0-rc.4).
 
 To download just the image, use `docker pull ghcr.io/modulexai/modulex:latest`. The `latest` tag tracks the newest published preview. The [portable CLI](docs/install.md#portable-cli), [Homebrew formula](docs/install.md#homebrew) and Compose package pin a specific image digest. Pick one installation method per workspace.
 
