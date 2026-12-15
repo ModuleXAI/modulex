@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## 0.1.0-rc.4
 
 - Set up the sole administrator in a private terminal or through temporary hosting credentials. Public sign-in has no account creation option.
 - Manage invitations, workspace access and account status in **Settings → Users**. Links are single-use and expire after 24 hours.

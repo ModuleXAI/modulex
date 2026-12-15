@@ -97,8 +97,7 @@ Install Azure Developer CLI and Python 3.11 or newer on a private macOS or Linux
 ```sh
 azd auth login
 python3 infra/azure.py up my-workspace --public-image --location eastus
-# For the default 0.1.0-rc.3 image only
-python3 infra/azure.py setup my-workspace --legacy
+python3 infra/azure.py setup my-workspace
 ```
 
 The [helper](../infra/azure.py) uses the public image without a registry credential when you pass `--public-image`. Supply `--subscription` for a specific subscription. Use `--image ghcr.io/modulexai/modulex@sha256:…` with the verified release index digest to pin an immutable version. The default uses the numbered release candidate. Review the selected account, cost and environment name before confirming. The azd workflow runs only the infrastructure provision step. Do not call `azd up` directly from the checkout with ad hoc passwords.
@@ -106,7 +105,7 @@ The [helper](../infra/azure.py) uses the public image without a registry credent
 - The operator's installation file is `~/.config/modulex/azure/my-workspace/installation.json` with mode 0600. Keep an encrypted backup separately from PostgreSQL. Existing keys are reused. The helper refuses to regenerate missing keys when local environment state exists. Recover the original file before deployment from another computer.
 - The helper creates a temporary parameter file outside the checkout and removes it when the command exits. Keep the private directory out of source control and shared backups. After a forced interruption check for leftover `provision-*` files in that directory. Avoid debug traces, shell recording and diagnostic uploads containing parameters.
 - Azure receives [secret mounts](https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets). The administrative password is available to the database initialization step only. That short-lived init container uses the same image, verifies the server's TLS certificate, prepares extensions and a restricted application login, then exits. The running container receives only its own settings. Protect Azure management permissions, which can expose secrets.
-- For the default 0.1.0-rc.3 image, use the legacy setup command's code at the deployment's `MODULEX_URL`. For an image built from this source, skip that command. Use the interactive Container Apps console in the running app to complete [administrator setup](#administrator-setup).
+- Use the interactive Container Apps console in the running app to complete [administrator setup](#administrator-setup), then open `MODULEX_URL`. The setup helper prints the command to run. Only for older installations running 0.1.0-rc.3 or earlier, append `--legacy` to the local setup command to obtain the old setup code.
 - Before a revision change, back up the database and keys and deactivate the old revision. Verify that no other active revision or replica retains the database lease. Keep the same environment name, settings and database. Expect downtime. Follow the [managed database guide](container-apps.md) for existing infrastructure, recovery, custom domains and operator controls.
 
 ## Local validation
