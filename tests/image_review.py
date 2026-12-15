@@ -76,7 +76,7 @@ def inspect_entry(layer, entry, needed):
         required = 0o055 if directory else 0o044
         if (entry.uid != 0 or entry.mode & 0o022 or entry.mode & required != required
                 or not (entry.isdir() if directory else entry.isfile())):
-            raise SystemExit("Review application file ownership or access for service accounts")
+            raise SystemExit(f"Review service access for {path} (uid={entry.uid}, mode={entry.mode:o})")
     if path.suffix == ".pem":
         if str(path) not in CA_BUNDLES:
             raise SystemExit("Review a new certificate bundle")

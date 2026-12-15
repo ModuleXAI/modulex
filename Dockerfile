@@ -112,6 +112,16 @@ RUN echo /opt/pgsql/lib > /etc/ld.so.conf.d/modulex-postgresql.conf && ldconfig 
 COPY --chmod=u=rwX,go=rX deploy/runtime_files.py /build/
 RUN python /build/runtime_files.py
 
+# Normalize directory traversal and read-only source modes before adding any
+# application layer. Nested directories must be traversable by all services.
+FROM python AS application-source
+WORKDIR /app
+COPY py/app ./py/app
+COPY py/data ./py/data
+COPY py/migrations ./py/migrations
+COPY deploy ./deploy
+RUN find . -type d -exec chmod 0755 {} + && find . -type f -exec chmod 0644 {} +
+
 FROM scratch AS runtime
 COPY --from=foundation /export/ /
 ENV PATH="/opt/pgsql/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
@@ -135,10 +145,7 @@ COPY --from=web-build /build/public ./web/public
 COPY --chmod=u=rwX,go=rX LICENSE THIRD_PARTY.md ./
 COPY --chmod=u=rwX,go=rX web/LICENSE web/NOTICE ./web/
 COPY --from=python-deps /opt/modulex/py/integrations ./py/integrations
-COPY --chmod=u=rwX,go=rX py/app ./py/app
-COPY --chmod=u=rwX,go=rX py/data ./py/data
-COPY --chmod=u=rwX,go=rX py/migrations ./py/migrations
-COPY --chmod=u=rwX,go=rX deploy ./deploy
+COPY --from=application-source --chown=0:0 /app/ ./
 VOLUME ["/data"]
 EXPOSE 8080
 HEALTHCHECK --interval=20s --timeout=5s --start-period=120s --retries=3 \
