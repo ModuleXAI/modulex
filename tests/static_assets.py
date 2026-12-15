@@ -17,6 +17,10 @@ ICON_HASHES = {
     "web/lib/icons/modulex.json": "026962567b9337ad65857c054e2646987f25ab8c20e09f4a96516e7ba2a5d6f7",
 }
 BINARY_HASHES = {
+    "docs/media/feedback-triage.webp": "46ace23e4659a2296fd670268da247b5cfc3fea3ad6d2de312c2f93f467cb98b",
+    "docs/media/mobile-release.webp": "3460b83ccc0ef8e2d8626241bd53d1fdf5e7dce160ffbb5354ba9335f691c99a",
+    "docs/media/railway.gif": "d34ff3aacda3997691fe2de38ba42f3de7778f8987ab4f1b3afac05db981d92f",
+    "docs/media/release-chat.webp": "eb4c8ffb45a3f90c97467a0da5a2c674646a9c5c899872c5c1e42f64682fda35",
     "web/public/images/placeholder-image.png": "d8c1923e20a32ae14f60c97a777df37242359943456eead055be2cc023577f51",
     "web/public/onboarding/welcome-dark.png": "bfb25cc7d24612556eafd010d234ba8ea469b2e82f05c87a785f402d12a272ae",
     "web/public/onboarding/welcome-light.png": "fe0b191b33efcd5f1a18368ab6c88c9fa192dc8c80ba30fa41d01b893614ca90",
