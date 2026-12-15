@@ -1,4 +1,4 @@
-"""Prepare reproducible, private ModuleX launcher and Compose release assets."""
+"""Prepare reproducible ModuleX launcher and Compose release assets."""
 from __future__ import annotations
 
 import argparse
@@ -17,7 +17,7 @@ ARCHES = ("amd64", "arm64")
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 PREFIX = "modulex-" + VERSION
 if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*", VERSION):
-    raise ValueError("Private test releases require a numbered release candidate")
+    raise ValueError("Preview releases require a numbered release candidate")
 
 
 def archive_name(arch):
@@ -55,7 +55,7 @@ def launcher(destination, digest):
     files["README.txt"] = (
         f"ModuleX {VERSION}\n\n"
         "Use Python 3.11 or later, Docker with Compose 2.20 or newer and age for backups.\n"
-        "For a private image, authenticate to ghcr.io or load the reviewed archive for your CPU.\n"
+        "The launcher pulls a pinned public image from ghcr.io without a registry login.\n"
         "Run bin/modulex doctor, bin/modulex start and bin/modulex setup on a private terminal.\n"
         "The default address is http://localhost:8080. Never share the setup code or the data volume.\n"
         "See https://github.com/ModuleXAI/modulex/blob/" + TAG + "/docs/install.md for installation and recovery.\n"

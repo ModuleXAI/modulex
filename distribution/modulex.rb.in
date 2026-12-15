@@ -21,7 +21,7 @@ class Modulex < Formula
   def caveats
     <<~EOS
       Start a Linux Docker engine with Docker Compose 2.20 or newer.
-      Authenticate to ghcr.io for a private image, then run
+      The pinned image is public. Run
         modulex doctor
         modulex start
         modulex setup

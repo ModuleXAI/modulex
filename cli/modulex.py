@@ -154,7 +154,7 @@ def select_image(requested, build):
                 raise Problem("Local image missing. Load the image or use --build in a source checkout.")
             print("Downloading the ModuleX image…", flush=True)
             if docker("pull", requested, optional=True, timeout=1800) is None:
-                raise Problem("Image download failed. Verify the version and your registry access.")
+                raise Problem("Image download failed. Check the image version and your connection to ghcr.io.")
     else:
         if not (ROOT / "Dockerfile").is_file():
             raise Problem("Build from the full source checkout or supply an image.")

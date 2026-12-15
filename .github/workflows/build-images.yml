@@ -1,0 +1,64 @@
+name: Build and review ModuleX images
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [VERSION]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository_id == '1494938363' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    env:
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check sources and build natively
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B tests/source_review.py
+          python3 -B tests/distribution.py
+          version=$(cat VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*$ ]]
+          [[ "$(docker version --format '{{.Server.Arch}}')" == "$ARCH" ]]
+          image="modulex:$version-$ARCH"
+          docker build --pull --provenance=false --platform "linux/$ARCH" \
+            --build-arg MODULEX_VERSION="$version" --build-arg MODULEX_REVISION="$GITHUB_SHA" -t "$image" .
+          mkdir "$RUNNER_TEMP/release"
+          base="$RUNNER_TEMP/release/modulex-$version-linux-$ARCH"
+          docker image save -o "$base.tar" "$image"
+          python3 -B tests/image_review.py "$base.tar"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          echo "BASE=$base" >> "$GITHUB_ENV"
+      - name: Scan the saved image and generate its CycloneDX inventory
+        run: bash distribution/scan-image.sh "$BASE"
+      - name: Verify startup, owner setup, upgrade and encrypted recovery
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends age
+          python3 -B tests/cli_install.py "$IMAGE"
+          cd "$RUNNER_TEMP/release"
+          sha256sum *.tar *.cdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: modulex-${{ matrix.arch }}
+          path: ${{ runner.temp }}/release/
+          retention-days: 3
+          if-no-files-found: error
+          compression-level: 0
