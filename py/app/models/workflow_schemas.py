@@ -112,6 +112,12 @@ class StateField(BaseModel):
     required: bool = Field(False, description="Whether the field is required")
     default: Optional[Any] = Field(None, description="Default value")
 
+    @field_validator("type", mode="before")
+    @classmethod
+    def normalize_canvas_number(cls, value: Any) -> Any:
+        """Canvas uses JSON Schema's number for decimal inputs, including saved drafts."""
+        return StateFieldType.FLOAT if value == "number" else value
+
 
 class StateSchema(BaseModel):
     """State schema definition"""

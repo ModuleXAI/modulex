@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- Workflows now accept decimal inputs from Canvas, including saved drafts that use the `number` field type. Existing `float` and `integer` fields keep their behavior. No database migration is required.
+
 ## 0.1.0-rc.2
 
 Private test candidate for trusted workspaces. Use a clean source build or the reviewed replacement packages. Earlier builds include unintended personal information inside preview images. Keep those builds and the original repository history private. Do not reuse old previews or redistribute previous downloads.

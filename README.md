@@ -7,47 +7,92 @@
 
 # ModuleX
 
-Build visual workflows, connect your own models and tools, search documents, and collaborate in a workspace you run. ModuleX has no subscription, credit balance, hosted account or central service. The software is free. Your providers and infrastructure may have their own costs.
+ModuleX is a **free, open-source AI workspace you host**. Build visual workflows, ask questions about your documents and connect your own models and tools. Accounts and data live on your installation. ModuleX runs no central service and charges no subscription. Your providers and hosting may charge for usage.
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/modulex)
 
-The [Railway template](https://railway.com/deploy/modulex) opens a deployment for review in your account. It includes HTTPS and 5 GiB of persistent storage. Railway bills for hosting. After deployment, use the [first-account instructions](docs/hosting.md#railway).
+[Deployment](#deployment) · [Local CLI](#run-locally-with-the-cli) · [Railway](#deploy-on-railway) · [Chat and workflow runs](#chat-and-workflow-runs) · [Contribute](CONTRIBUTING.md)
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/feedback-triage.webp">
+  <img src="docs/media/canvas.gif" alt="Opening the routing rules on a feedback workflow, inspecting the three destinations and moving the Slack step on Canvas.">
+</picture>
+
+**Where should a customer report go?** This draft sends bugs to Linear, outages to Slack and other feedback to a Notion backlog. Open the router to inspect each rule or ask Composer to change the summary prompt. [View the full canvas](docs/media/feedback-triage.webp)
 
 **Preview release.** Build from the current source for local use or [install on Railway](docs/hosting.md#railway). Neither path needs access to the private container registry. Review [what changed](CHANGELOG.md) and the [security policy](SECURITY.md) before deploying.
 
 **Invite only trusted administrators.** Invited members can create workflows and use shared connections. Use a separate installation for people who should not have this access. Review [what is stored and sent](SECURITY.md#who-to-trust) before adding real provider keys.
 
-## Choose an installation
+## Deployment
 
 | Goal | Start here |
 | --- | --- |
-| Run on your computer with Git, Python and Docker | [Quick start](#quick-start) or [Docker Compose](#start-in-docker) |
-| Host a workspace in your Railway account | [Deploy on Railway](https://railway.com/new/template/modulex) and [create the first account](docs/hosting.md#railway) |
+| Host a workspace in your Railway account | [Deploy on Railway](#deploy-on-railway) |
+| Run on your computer with Git, Python and Docker | [Local CLI](#run-locally-with-the-cli) or [Docker Compose](#start-in-docker) |
 | Manage start, setup, encrypted backup and upgrades | [CLI and Homebrew](docs/install.md) |
 | Develop on the host | [Native dependencies](docs/deployment.md#native-installation) |
 | Run on a server you control | [VM and Docker](docs/deployment.md) or [Railway, Render and Azure](docs/hosting.md) |
 
 Builds download public dependencies. After setup, core workflows and local search can run offline. Connecting external tools, models or identity providers can send selected data to those services. Hosting providers may charge for storage, compute and network use.
 
-## Get the source
+### Deploy on Railway
+
+Open the [ModuleX template](https://railway.com/new/template/modulex), sign in to Railway and choose your workspace. Review the hosting costs before confirming. The template creates one service with HTTPS and a 5 GiB volume.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/railway.webp">
+  <img src="docs/media/railway.gif" alt="Opening Deploy on Railway from the ModuleX website, checking a running service with the Railway CLI and opening its first account form.">
+</picture>
+
+The 30-second recording shows the template and a check of an already running service. You can complete the entire setup in your browser. Once the service is healthy, open its HTTPS address and use the private setup code from Railway to [create your account and enable backups](docs/hosting.md#deploy-from-the-browser).
+
+Our test deployment passed its HTTPS health check in about 3 minutes 29 seconds. Build times vary.
+
+<details>
+<summary>Watch the deployment start from the Railway CLI (13 seconds)</summary>
+
+You can also launch the template with `railway deploy -t modulex`. We ran this command from a signed-in Railway CLI linked to an empty project. Skip this step if you already deployed in the browser.
+
+![Opening the template on the ModuleX website and submitting the deployment from the Railway CLI.](docs/media/railway-deploy.gif)
+
+</details>
+
+### Run locally with the CLI
+
+Install Git, Python 3.11 or newer and Docker with Compose 2.20 or newer. Start Docker, then use the [ModuleX CLI](docs/install.md) included in the repository.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/local-cli.webp">
+  <img src="docs/media/local-cli.gif" alt="Cloning ModuleX, starting a local workspace, watching the service logs, checking its health and opening the setup page in a browser.">
+</picture>
+
+The 46-second recording uses cached Docker layers. A first build can take several minutes. The lower terminal pane shows optional startup logs.
+
+#### Get the source
 
 ```sh
-git clone https://github.com/ModuleXAI/modulex.git
+git clone --depth 1 https://github.com/ModuleXAI/modulex.git
 cd modulex
 ```
 
 For existing installations, read the [upgrade notes](docs/deployment.md#existing-installations) before starting from a new checkout.
 
-## Quick start
-
-For a new installation with Docker, Compose and Python 3.11 or newer, use the [launcher](docs/install.md) in this checkout.
+#### Quick start
 
 ```sh
 ./bin/modulex start
-./bin/modulex setup
+./bin/modulex status
+./bin/modulex open
 ```
 
-Open [localhost on port 8080](http://localhost:8080) and claim the first account. The first start builds the checkout. To skip the build, use [Homebrew](docs/install.md#homebrew), the [portable CLI](docs/install.md#portable-cli) or the following one-command installation after [signing in to the private registry](docs/install.md#requirements).
+Run `./bin/modulex setup` in a **private terminal**. Enter the one-time code at [localhost on port 8080](http://localhost:8080) to [create the first account](docs/install.md#first-account).
+
+**Port 8080 busy?** The recording uses `./bin/modulex start --project demo --port 8091` for a separate workspace. Add `--project demo` to each subsequent command, including `./bin/modulex setup --project demo`, and open [localhost on port 8091](http://localhost:8091).
+
+### Use a prebuilt image
+
+To skip the build, use [Homebrew](docs/install.md#homebrew), the [portable CLI](docs/install.md#portable-cli) or the following one-command installation after [signing in to the private registry](docs/install.md#requirements).
 
 ```sh
 docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.2 up -d --wait
@@ -57,7 +102,7 @@ Read the [first-account instructions for Compose](docs/install.md#compose-packag
 
 For Homebrew, run `./distribution/install-homebrew.sh` from a trusted main checkout with GitHub CLI access. Then use `modulex doctor`, `modulex start` and `modulex setup`. See the [installation instructions](docs/install.md#homebrew) for registry access and offline images.
 
-## Start in Docker
+### Start in Docker
 
 Install Docker with Compose v2. From this directory, run
 
@@ -75,7 +120,7 @@ docker compose stop
 docker compose start
 ```
 
-## Start without Docker
+### Start without Docker
 
 On macOS or Linux, [install the local dependencies](docs/deployment.md#native-installation). Then run
 
@@ -92,6 +137,26 @@ Use the same browser setup as Docker. Run `python3 deploy/native.py status` to c
 1. Open Canvas and create a workflow. Connect Start to a Response node, give it a short response and run it. Inspect the result in the run history.
 2. Open KB, create a knowledge base and upload a text file. Wait for indexing and search for a related phrase. Embeddings and vector search run locally.
 3. To use Assistant or Composer, open Tools and add a model credential. You can use a [local model endpoint](docs/deployment.md#local-models) or your own provider account. The selected model receives the data you send it.
+
+## Chat and workflow runs
+
+[Watch one continuous session from Chat to Canvas (MP4, 38 seconds)](docs/media/chat-to-canvas.mp4)
+
+**Can we ship mobile 2.8?** Chat searches the team's knowledge base and shows the three documents behind the answer. In this example, iOS passes all three checks. Android has an open priority-one bug and falls below the target for crash-free sessions. [Read the answer](docs/media/release-chat.webp)
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/release-chat.webp">
+  <img src="docs/media/chat.gif" alt="Asking about mobile 2.8 in Chat. ModuleX finds the beta report, checklist and rollout playbook, then displays a comparison of iOS and Android.">
+</picture>
+
+**Run the same checks on every build.** A JavaScript function checks the metrics. An If / Else node chooses a response. Select a run to inspect the inputs, follow the highlighted path and see why iOS qualified for a 10% rollout. [Inspect the result](docs/media/mobile-release.webp)
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/mobile-release.webp">
+  <img src="docs/media/workflow.gif" alt="Reviewing the release rule, entering the iOS metrics, running the workflow and opening the successful run to compare its inputs and output.">
+</picture>
+
+We recorded these examples in ModuleX at normal speed with sample data. A local test endpoint supplied the model replies. ModuleX searched the documents, applied the prompt edit and ran the release checks. The feedback workflow stayed in draft and sent nothing to external tools.
 
 ## Choose a deployment
 
