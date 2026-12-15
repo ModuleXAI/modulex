@@ -11,7 +11,7 @@ ModuleX is a **free, open-source AI workspace you host**. Build visual workflows
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/modulex)
 
-[Run locally](#quick-start) · [Railway setup](#deploy-on-railway) · [Chat and workflow runs](#chat-and-workflow-runs) · [Contribute](CONTRIBUTING.md)
+[Deployment](#deployment) · [Local CLI](#run-locally-with-the-cli) · [Railway](#deploy-on-railway) · [Chat and workflow runs](#chat-and-workflow-runs) · [Contribute](CONTRIBUTING.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/feedback-triage.webp">
@@ -24,52 +24,75 @@ ModuleX is a **free, open-source AI workspace you host**. Build visual workflows
 
 **Invite only trusted administrators.** Invited members can create workflows and use shared connections. Use a separate installation for people who should not have this access. Review [what is stored and sent](SECURITY.md#who-to-trust) before adding real provider keys.
 
-## Choose an installation
+## Deployment
 
 | Goal | Start here |
 | --- | --- |
-| Run on your computer with Git, Python and Docker | [Quick start](#quick-start) or [Docker Compose](#start-in-docker) |
-| Host a workspace in your Railway account | [Deploy on Railway](https://railway.com/new/template/modulex) and [create the first account](docs/hosting.md#railway) |
+| Host a workspace in your Railway account | [Deploy on Railway](#deploy-on-railway) |
+| Run on your computer with Git, Python and Docker | [Local CLI](#run-locally-with-the-cli) or [Docker Compose](#start-in-docker) |
 | Manage start, setup, encrypted backup and upgrades | [CLI and Homebrew](docs/install.md) |
 | Develop on the host | [Native dependencies](docs/deployment.md#native-installation) |
 | Run on a server you control | [VM and Docker](docs/deployment.md) or [Railway, Render and Azure](docs/hosting.md) |
 
 Builds download public dependencies. After setup, core workflows and local search can run offline. Connecting external tools, models or identity providers can send selected data to those services. Hosting providers may charge for storage, compute and network use.
 
-## Deploy on Railway
+### Deploy on Railway
 
-Select **Deploy on Railway** above or on the ModuleX website. Sign in to Railway, choose your workspace and review the [template](https://railway.com/deploy/modulex) before you confirm. Railway bills for hosting. The template includes one service, HTTPS and a 5 GiB volume.
+Open the [ModuleX template](https://railway.com/new/template/modulex), sign in to Railway and choose your workspace. Review the hosting costs before confirming. The template creates one service with HTTPS and a 5 GiB volume.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/railway.webp">
+  <img src="docs/media/railway.gif" alt="Opening Deploy on Railway from the ModuleX website, checking a running service with the Railway CLI and opening its first account form.">
+</picture>
+
+The 30-second recording shows the template and a check of an already running service. You can complete the entire setup in your browser. Once the service is healthy, open its HTTPS address and use the private setup code from Railway to [create your account and enable backups](docs/hosting.md#deploy-from-the-browser).
+
+Our test deployment passed its HTTPS health check in about 3 minutes 29 seconds. Build times vary.
 
 <details>
-<summary>Open the Railway template and check a running installation (30 seconds)</summary>
+<summary>Watch the deployment start from the Railway CLI (13 seconds)</summary>
 
-This recording opens the template from the website, then uses the Railway CLI to check an existing deployment and open its setup page. The build ran before this recording. In our test, the HTTPS health check passed about 3 minutes 29 seconds after we ran `railway deploy -t modulex` in an empty, linked project. Build times vary.
+You can also launch the template with `railway deploy -t modulex`. We ran this command from a signed-in Railway CLI linked to an empty project. Skip this step if you already deployed in the browser.
 
-![Opening Deploy on Railway, checking the service status in a terminal and opening the first account form on the deployed installation.](docs/media/railway.gif)
+![Opening the template on the ModuleX website and submitting the deployment from the Railway CLI.](docs/media/railway-deploy.gif)
 
 </details>
 
-Once the service is healthy, open its HTTPS address. Use the generated setup code from Railway to [create the first account and enable backups](docs/hosting.md#railway). Keep the code private.
+### Run locally with the CLI
 
-## Get the source
+Install Git, Python 3.11 or newer and Docker with Compose 2.20 or newer. Start Docker, then use the [ModuleX CLI](docs/install.md) included in the repository.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/local-cli.webp">
+  <img src="docs/media/local-cli.gif" alt="Cloning ModuleX, starting a local workspace, watching the service logs, checking its health and opening the setup page in a browser.">
+</picture>
+
+The 46-second recording uses cached Docker layers. A first build can take several minutes. The lower terminal pane shows optional startup logs.
+
+#### Get the source
 
 ```sh
-git clone https://github.com/ModuleXAI/modulex.git
+git clone --depth 1 https://github.com/ModuleXAI/modulex.git
 cd modulex
 ```
 
 For existing installations, read the [upgrade notes](docs/deployment.md#existing-installations) before starting from a new checkout.
 
-## Quick start
-
-For a new installation with Docker, Compose and Python 3.11 or newer, use the [launcher](docs/install.md) in this checkout.
+#### Quick start
 
 ```sh
 ./bin/modulex start
-./bin/modulex setup
+./bin/modulex status
+./bin/modulex open
 ```
 
-Open [localhost on port 8080](http://localhost:8080) and claim the first account. The first start builds the checkout. To skip the build, use [Homebrew](docs/install.md#homebrew), the [portable CLI](docs/install.md#portable-cli) or the following one-command installation after [signing in to the private registry](docs/install.md#requirements).
+Run `./bin/modulex setup` in a **private terminal**. Enter the one-time code at [localhost on port 8080](http://localhost:8080) to [create the first account](docs/install.md#first-account).
+
+**Port 8080 busy?** The recording uses `./bin/modulex start --project demo --port 8091` for a separate workspace. Add `--project demo` to each subsequent command, including `./bin/modulex setup --project demo`, and open [localhost on port 8091](http://localhost:8091).
+
+### Use a prebuilt image
+
+To skip the build, use [Homebrew](docs/install.md#homebrew), the [portable CLI](docs/install.md#portable-cli) or the following one-command installation after [signing in to the private registry](docs/install.md#requirements).
 
 ```sh
 docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.2 up -d --wait
@@ -79,7 +102,7 @@ Read the [first-account instructions for Compose](docs/install.md#compose-packag
 
 For Homebrew, run `./distribution/install-homebrew.sh` from a trusted main checkout with GitHub CLI access. Then use `modulex doctor`, `modulex start` and `modulex setup`. See the [installation instructions](docs/install.md#homebrew) for registry access and offline images.
 
-## Start in Docker
+### Start in Docker
 
 Install Docker with Compose v2. From this directory, run
 
@@ -97,7 +120,7 @@ docker compose stop
 docker compose start
 ```
 
-## Start without Docker
+### Start without Docker
 
 On macOS or Linux, [install the local dependencies](docs/deployment.md#native-installation). Then run
 
