@@ -1,6 +1,6 @@
 # Replaceable containers and managed PostgreSQL
 
-For a VM or laptop, start with [one Docker container and one persistent volume](deployment.md). This guide covers hosts that replace the container's filesystem. The operator supplies a private image, a secret store, a hostname with TLS and one dedicated PostgreSQL database. ModuleX operates none of these services.
+For a VM or laptop, start with [one Docker container and one persistent volume](deployment.md). This guide covers hosts that replace the container's filesystem. Use the [public ModuleX image](install.md#requirements) with your own secret store, hostname with TLS and dedicated PostgreSQL database. ModuleX operates none of these services.
 
 The same image runs one web client, API, worker, realtime process, local vector encoder, ephemeral Valkey and ingress. The bundled database stays off. The operator's database stores application tables, schedules, workflow history, vectors and file bytes. A private settings file supplies the connection and installation keys on each start. Losing this file can make credentials unrecoverable.
 
@@ -54,11 +54,11 @@ For a new environment use the [Azure Developer CLI and Bicep guide](hosting.md#a
 
 This is an operator deployment example. Local tests exercise the replaceable application against a separate TLS database. They do not provision Azure resources. The cloud account, registry, networking and costs belong to the operator. Verify image and asset rights before transferring an image to any registry.
 
-Use a [Linux AMD64 image](https://learn.microsoft.com/en-us/azure/container-apps/containers) built from the reviewed revision. Pin the private image by digest. Use a managed identity with narrowly scoped pull and secret-read permissions. Ensure the environment allows the startup identity to create private directories and drop privileges for the service processes. Keep the container filesystem writable for temporary data. Never mount the Docker socket or grant privileged mode.
+Use a [Linux AMD64 image](https://learn.microsoft.com/en-us/azure/container-apps/containers) built from the reviewed revision. Pin the image by digest. Public GHCR pulls require no registry credentials. Scope the managed identity to the secrets it needs. Ensure the environment allows the startup identity to create private directories and drop privileges for the service processes. Keep the container filesystem writable for temporary data. Never mount the Docker socket or grant privileged mode.
 
 Create a secret named `modulex-installation` using a protected secret reference. Prefer [Key Vault references and selected secret files](https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets). Keep secret values out of source, command arguments, deployment logs and templates. Mount only the required settings file below the image's root-only private directory. If a separate provider configuration is needed, use another named secret and `MODULEX_PROVIDER_CONFIG`.
 
-The following fragment belongs under `properties` of an existing Container App definition. Merge it with the operator's secret references, registry, identity, environment and domain bindings. Replace the private image and origin placeholders. The example assumes internal access and operator-managed TLS. Adapt resources to your plan and measured demand.
+The following fragment belongs under `properties` of an existing Container App definition. Merge it with the operator's secret references, registry, identity, environment and domain bindings. Replace the digest and origin placeholders. The example assumes internal access and operator-managed TLS. Adapt resources to your plan and measured demand.
 
 ```yaml
 configuration:
@@ -80,7 +80,7 @@ template:
           path: settings.json
   containers:
     - name: modulex
-      image: registry.example.org/modulex:replace-with-reviewed-image
+      image: ghcr.io/modulexai/modulex@sha256:replace-with-reviewed-digest
       resources:
         cpu: 2
         memory: 4Gi

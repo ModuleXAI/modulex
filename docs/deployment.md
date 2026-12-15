@@ -6,7 +6,7 @@ Choose one installation mode. Each installation has its own owner, workspace dat
 | --- | --- | --- |
 | [CLI, Homebrew or prebuilt Compose](install.md) | Local Docker engine and Compose | Named volume at `/data` |
 | [Railway or Render](hosting.md) | Hosted Docker service, stable HTTPS domain and persistent disk | One volume at `/data` |
-| [Azure template](hosting.md#azure-container-apps) | Your Azure subscription and registry access | Private managed PostgreSQL and operator keys |
+| [Azure template](hosting.md#azure-container-apps) | Your Azure subscription | Private managed PostgreSQL and operator keys |
 | [Docker on a computer or VM](#docker-installation) | Docker Engine with Compose v2 | Named volume at `/data` |
 | [Native installation](#native-installation) | Local executables on your PATH | `$MODULEX_HOME/data` |
 | [Container Apps or another replaceable host](container-apps.md) | Container runtime, TLS PostgreSQL and a secret store | PostgreSQL and a separate private settings file |

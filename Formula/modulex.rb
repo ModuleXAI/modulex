@@ -1,8 +1,8 @@
 class Modulex < Formula
   desc "Run a local ModuleX workspace with Docker Compose"
   homepage "https://github.com/ModuleXAI/modulex"
-  url "https://github.com/ModuleXAI/modulex/releases/download/v0.1.0-rc.2/modulex-0.1.0-rc.2-cli.tar.gz"
-  sha256 "a39413c3701fdc820e4e89340a46f53679043eee23e5bc014b04af6e88b36835"
+  url "https://github.com/ModuleXAI/modulex/releases/download/v0.1.0-rc.3/modulex-0.1.0-rc.3-cli.tar.gz"
+  sha256 "9d39fc9e115b8a40f953d684eb34680e6a13fbed2ebaa2c6e1ee34c36e9f57f4"
   license "MIT"
 
   depends_on "age"
@@ -21,7 +21,7 @@ class Modulex < Formula
   def caveats
     <<~EOS
       Start a Linux Docker engine with Docker Compose 2.20 or newer.
-      Authenticate to ghcr.io for a private image, then run
+      The pinned image is public. Run
         modulex doctor
         modulex start
         modulex setup

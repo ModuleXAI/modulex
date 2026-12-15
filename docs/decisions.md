@@ -1,8 +1,8 @@
 # ModuleX decisions
 
-Updated 13 December 2026 · Private release candidate
+Updated 15 December 2026 · Public preview
 
-The owner selected a free, self-hosted community edition, one repository, one running application container, the original ModuleX interface, user-managed credentials and the MIT license. The implementation choices below describe this checkout. Publication remains a separate decision.
+The owner selected a free, self-hosted community edition, one repository, one running application container, the original ModuleX interface, user-managed credentials and the MIT license. The implementation choices below describe this checkout. The public source and container registry decisions appear in section 8.
 
 The project is called **ModuleX**. The canonical repository is [ModuleXAI/modulex](https://github.com/ModuleXAI/modulex). It contains the web client, API, workers and realtime service in a single independent history. Community describes how the project is maintained. All features ship together. The local image is `modulex:local`. Existing installations retain their data and keys as described in [deployment](deployment.md#existing-installations).
 
@@ -71,7 +71,9 @@ Apply [MIT](../LICENSE) to first-party work for which the contributors can grant
 
 Future decisions should record the date, owner decision, implementation, consequences and evidence. Keep deployment-specific names, account information, secrets and private repository references out of this document.
 
-## 7. Installation and private distribution
+## 7. Installation and private distribution history
+
+The publication restrictions in this section were superseded by the [public distribution decision](#8-public-container-distribution).
 
 **13 December 2026.** Keep one source tree and one application image for Linux AMD64 and ARM64. A source checkout builds locally. The packaged CLI and Compose file use an immutable image index. Homebrew installs a Docker-based launcher with Python and age. The operator supplies the Docker engine. Reusing the same runtime avoids separate native database, model and proxy installations for everyday users. Native development remains supported.
 
@@ -86,3 +88,9 @@ Limit this phase to local [template validation](hosting.md#local-validation), di
 **13 December 2026.** Keep the historical development repository and its earlier packages private. Create an independent publication candidate from a reviewed snapshot. Do not transfer tags, releases, CI logs, forks, remotes, working data or build output. Publishing source, opening a registry package and publishing a release are separate owner decisions.
 
 Preserve the application design and the upstream licenses. The settings previews now use schematic vectors with no account or browser data. Review approved public files and icon collections on every change. Keep provider credentials out of CI and run application tests against synthetic local services. The [security policy](../SECURITY.md) and [release checklist](release.md) apply to every candidate.
+
+## 8. Public container distribution
+
+**15 December 2026.** The maintainer approved public access to the ModuleX container package, including the versions already available in GitHub Releases. This supersedes the private distribution and separate publication candidate decisions above. The original application repository history and releases remain public. Other organizational packages retain their own policies.
+
+Publish the Linux AMD64 and ARM64 images together. Keep the application versioned, use immutable image digests for the CLI, Homebrew and Compose package, and provide `latest` for convenient downloads. The moving tag can point to a preview. A registry pull requires no account, while the first workspace owner still needs the private setup code. See the [public release procedure](release.md#public-image-release).

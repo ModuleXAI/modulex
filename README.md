@@ -20,7 +20,7 @@ ModuleX is a **free, open-source AI workspace you host**. Build visual workflows
 
 **Where should a customer report go?** This draft sends bugs to Linear, outages to Slack and other feedback to a Notion backlog. Open the router to inspect each rule or ask Composer to change the summary prompt. [View the full canvas](docs/media/feedback-triage.webp)
 
-**Preview release.** Build from the current source for local use or [install on Railway](docs/hosting.md#railway). Neither path needs access to the private container registry. Review [what changed](CHANGELOG.md) and the [security policy](SECURITY.md) before deploying.
+**Preview release.** Start with the [public Docker image](#use-a-prebuilt-image), [build locally](#run-locally-with-the-cli) or [deploy on Railway](docs/hosting.md#railway). No GitHub account or registry login is required. Review [what changed](CHANGELOG.md) and the [security policy](SECURITY.md) before deploying.
 
 **Invite only trusted administrators.** Invited members can create workflows and use shared connections. Use a separate installation for people who should not have this access. Review [what is stored and sent](SECURITY.md#who-to-trust) before adding real provider keys.
 
@@ -29,6 +29,7 @@ ModuleX is a **free, open-source AI workspace you host**. Build visual workflows
 | Goal | Start here |
 | --- | --- |
 | Host a workspace in your Railway account | [Deploy on Railway](#deploy-on-railway) |
+| Start with Docker and a recent Compose plugin | [Prebuilt image](#use-a-prebuilt-image) |
 | Run on your computer with Git, Python and Docker | [Local CLI](#run-locally-with-the-cli) or [Docker Compose](#start-in-docker) |
 | Manage start, setup, encrypted backup and upgrades | [CLI and Homebrew](docs/install.md) |
 | Develop on the host | [Native dependencies](docs/deployment.md#native-installation) |
@@ -57,6 +58,18 @@ You can also launch the template with `railway deploy -t modulex`. We ran this c
 ![Opening the template on the ModuleX website and submitting the deployment from the Railway CLI.](docs/media/railway-deploy.gif)
 
 </details>
+
+### Use a prebuilt image
+
+The [public image](https://github.com/ModuleXAI/modulex/pkgs/container/modulex) supports Linux AMD64 and ARM64. For a new workspace with a recent Docker Compose plugin, run this in a clean directory. If Compose asks for confirmation, check the local port and approve the download. ModuleX starts with persistent storage on this computer.
+
+```sh
+docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.3 up -d --wait
+```
+
+[Read the setup code in a private terminal](docs/install.md#compose-package) and create the owner account at [localhost on port 8080](http://localhost:8080). If your Compose plugin lacks OCI support, download the pinned `compose.yaml` from the [release](https://github.com/ModuleXAI/modulex/releases/tag/v0.1.0-rc.3).
+
+To download just the image, use `docker pull ghcr.io/modulexai/modulex:latest`. The `latest` tag tracks the newest published preview. The [portable CLI](docs/install.md#portable-cli), [Homebrew formula](docs/install.md#homebrew) and Compose package pin a specific image digest. Pick one installation method per workspace.
 
 ### Run locally with the CLI
 
@@ -89,18 +102,6 @@ For existing installations, read the [upgrade notes](docs/deployment.md#existing
 Run `./bin/modulex setup` in a **private terminal**. Enter the one-time code at [localhost on port 8080](http://localhost:8080) to [create the first account](docs/install.md#first-account).
 
 **Port 8080 busy?** The recording uses `./bin/modulex start --project demo --port 8091` for a separate workspace. Add `--project demo` to each subsequent command, including `./bin/modulex setup --project demo`, and open [localhost on port 8091](http://localhost:8091).
-
-### Use a prebuilt image
-
-To skip the build, use [Homebrew](docs/install.md#homebrew), the [portable CLI](docs/install.md#portable-cli) or the following one-command installation after [signing in to the private registry](docs/install.md#requirements).
-
-```sh
-docker compose -p modulex -f oci://ghcr.io/modulexai/modulex:compose-0.1.0-rc.2 up -d --wait
-```
-
-Read the [first-account instructions for Compose](docs/install.md#compose-package). Pick one installation method per workspace. The test release includes [downloadable images](docs/install.md#load-an-archive) for Linux AMD64 and ARM64.
-
-For Homebrew, run `./distribution/install-homebrew.sh` from a trusted main checkout with GitHub CLI access. Then use `modulex doctor`, `modulex start` and `modulex setup`. See the [installation instructions](docs/install.md#homebrew) for registry access and offline images.
 
 ### Start in Docker
 

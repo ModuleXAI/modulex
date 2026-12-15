@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "distribution"))
 import private_registry as registry
 import public_registry as public
 import release
+import verify_scan
 
 
 class Distribution(unittest.TestCase):
@@ -91,6 +92,17 @@ class Distribution(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     public.verify_run(build, sha)
 
+    def test_secret_scan_rejects_other_matches(self):
+        name = next(iter(verify_scan.EXAMPLES))
+        line = verify_scan.EXAMPLES[name][1][0]
+        match = {"RuleID": "gcp-service-account", "StartLine": line, "EndLine": line}
+        for path, diff in ((name, {"RuleID": "new-rule"}), ("outside", {}), (name, {"EndLine": line + 1}),
+                           (name, {"StartLine": 1, "EndLine": 1})):
+            with self.subTest(path=path, diff=diff), self.assertRaises(SystemExit):
+                verify_scan.verify({"Results": [{"Target": path, "Secrets": [{**match, **diff}]}]}, None)
+        with self.assertRaises(SystemExit):
+            verify_scan.verify({"Results": []}, None)
+
     def test_release(self):
         digest = "sha256:" + "a" * 64
         for value in ("latest", "", "sha256:abc", digest + "\n    privileged: true"):
@@ -111,6 +123,7 @@ class Distribution(unittest.TestCase):
                 self.assertEqual(len(archive.getmembers()), 8)
                 archive.extractall(work, filter="data")
             unpacked = work / release.PREFIX
+            self.assertIn("/blob/main/docs/install.md", (unpacked / "README.txt").read_text())
             cli = unpacked / "bin/modulex"
             self.assertEqual(subprocess.check_output([cli, "--version"], text=True).strip(), "ModuleX " + release.VERSION)
             self.assertEqual((unpacked / "IMAGE").read_text().strip(), release.reference(digest))

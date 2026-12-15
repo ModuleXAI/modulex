@@ -1,12 +1,14 @@
 # Release notes
 
-## Unreleased
+## 0.1.0-rc.3
 
+- Public Linux AMD64 and ARM64 images can be pulled without a registry account. The CLI, Homebrew and Compose package pin the reviewed multi-platform digest. The `latest` tag follows published previews.
+- The image build normalizes application directory and file permissions across both platforms. Native CI checks image layers, dependencies, setup, upgrade and encrypted recovery before publication.
 - Workflows now accept decimal inputs from Canvas, including saved drafts that use the `number` field type. Existing `float` and `integer` fields keep their behavior. No database migration is required.
 
 ## 0.1.0-rc.2
 
-Private test candidate for trusted workspaces. Use a clean source build or the reviewed replacement packages. Earlier builds include unintended personal information inside preview images. Keep those builds and the original repository history private. Do not reuse old previews or redistribute previous downloads.
+Originally a private test candidate for trusted workspaces. Use a clean source build or the reviewed replacement packages. Earlier builds include unintended personal information inside preview images. The original history and previous release assets are now public. Do not reuse old previews or redistribute previous downloads.
 
 ### Changes
 

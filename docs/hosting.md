@@ -85,11 +85,11 @@ Install Azure Developer CLI and Python 3.11 or newer on a private macOS or Linux
 
 ```sh
 azd auth login
-python3 infra/azure.py up my-workspace --registry-user YOUR_GITHUB_USERNAME --location eastus
+python3 infra/azure.py up my-workspace --public-image --location eastus
 python3 infra/azure.py setup my-workspace
 ```
 
-The [helper](../infra/azure.py) prompts without echo for the private image pull token. Use a GitHub account with read-only package access. Supply `--subscription` for a specific subscription. Use `--image ghcr.io/modulexai/modulex@sha256:…` with the verified release index digest to pin an immutable version. The default uses the numbered release candidate. Review the selected account, cost and environment name before confirming. The azd workflow runs only the infrastructure provision step. Do not call `azd up` directly from the checkout with ad hoc passwords.
+The [helper](../infra/azure.py) uses the public image without a registry credential when you pass `--public-image`. Supply `--subscription` for a specific subscription. Use `--image ghcr.io/modulexai/modulex@sha256:…` with the verified release index digest to pin an immutable version. The default uses the numbered release candidate. Review the selected account, cost and environment name before confirming. The azd workflow runs only the infrastructure provision step. Do not call `azd up` directly from the checkout with ad hoc passwords.
 
 - The operator's installation file is `~/.config/modulex/azure/my-workspace/installation.json` with mode 0600. Keep an encrypted backup separately from PostgreSQL. Existing keys are reused. The helper refuses to regenerate missing keys when local environment state exists. Recover the original file before deployment from another computer.
 - The helper creates a temporary parameter file outside the checkout and removes it when the command exits. Keep the private directory out of source control and shared backups. After a forced interruption check for leftover `provision-*` files in that directory. Avoid debug traces, shell recording and diagnostic uploads containing parameters.
