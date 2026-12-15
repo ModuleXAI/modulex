@@ -1,0 +1,77 @@
+name: Publish verified public images
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Successful main run ID from Build and review ModuleX images
+        required: true
+        type: string
+      amd64_sha256:
+        description: Reviewed Linux AMD64 tar SHA-256
+        required: true
+        type: string
+      arm64_sha256:
+        description: Reviewed Linux ARM64 tar SHA-256
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: modulex-public-registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'ModuleXAI/modulex' && github.repository_id == '1494938363' &&
+      github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      actions: read
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.publish.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check repository, public package and build identity
+        env:
+          BUILD_RUN: ${{ inputs.build_run }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B distribution/public_registry.py check
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run }}
+          path: ${{ runner.temp }}/images
+          pattern: modulex-*
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Check hashes, publish both platforms and verify anonymous pulls
+        id: publish
+        env:
+          BUILD_RUN: ${{ inputs.build_run }}
+          AMD64_SHA256: ${{ inputs.amd64_sha256 }}
+          ARM64_SHA256: ${{ inputs.arm64_sha256 }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B distribution/public_registry.py publish
+
+  attest:
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ghcr.io/modulexai/modulex
+          subject-digest: ${{ needs.publish.outputs.digest }}
+          create-storage-record: false

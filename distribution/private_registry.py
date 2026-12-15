@@ -48,22 +48,26 @@ def api(path):
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.load(response)
     except urllib.error.HTTPError as exc:
-        raise SystemExit(f"Cannot verify private GitHub metadata (HTTP {exc.code}).") from None
+        raise SystemExit(f"Cannot verify GitHub metadata (HTTP {exc.code}).") from None
 
 
-def guard():
+def check_identity(visibility):
     repo = api("repos/" + REPO)
-    require(repo["id"] == REPO_ID and repo["private"] and repo["visibility"] == "private",
-            "Private release repository required")
+    require(repo["id"] == REPO_ID and repo["private"] == (visibility == "private")
+            and repo["visibility"] == visibility, "Unexpected release repository")
     # GHCR can omit repository metadata. Pin the exact organization and package,
     # reject replacements, and verify both the source labels and remote configs.
     package = api(PACKAGE)
-    require(package and package["visibility"] == "private" and package["package_type"] == "container"
+    require(package and package["visibility"] == visibility and package["package_type"] == "container"
             and package["name"] == "modulex" and package["id"] == PACKAGE_ID
             and package["owner"]["id"] == OWNER_ID, "Unexpected package identity or visibility")
     source = package.get("repository")
     require(source is None or source.get("id") == REPO_ID, "Package points to another repository")
     return package
+
+
+def guard():
+    return check_identity("private")
 
 
 def verify_anonymous_denied():
@@ -110,14 +114,15 @@ def config_digest(path):
         return "sha256:" + hashlib.file_digest(config, "sha256").hexdigest()
 
 
-def load_images(work, revision):
+def load_images(work, revision, *, download=True):
     configs = {}
     for arch in ARCHES:
         expected = os.environ[arch.upper() + "_SHA256"]
         require(re.fullmatch(r"[a-f0-9]{64}", expected), "Provide both reviewed archive hashes")
         path = work / archive_name(arch)
-        subprocess.run(["gh", "release", "download", TAG, "--repo", REPO, "--dir", str(work),
-                        "--pattern", path.name], check=True, timeout=600)
+        if download:
+            subprocess.run(["gh", "release", "download", TAG, "--repo", REPO, "--dir", str(work),
+                            "--pattern", path.name], check=True, timeout=600)
         require(checksum(path) == expected, f"Archive checksum mismatch for {arch}")
         configs[arch] = config_digest(path)
         docker("image", "load", "--input", str(path))
@@ -138,20 +143,22 @@ def descriptor(name):
     return match[1]
 
 
-def promote(revision, configs):
+def promote(revision, configs, *, check=guard, existing=()):
     parts = []
     for arch in ARCHES:
         temporary = f"{REGISTRY}:sha-{revision}-{arch}"
-        docker("tag", local_tag(arch), temporary)
-        digest = docker("push", temporary)
-        pushed = re.search(r"digest: (sha256:[a-f0-9]{64})", digest)
-        require(pushed and descriptor(temporary) == pushed[1], "Pushed image is inconsistent")
-        parts.append(reference(pushed[1]))
+        if temporary not in existing:
+            docker("tag", local_tag(arch), temporary)
+            digest = docker("push", temporary)
+            pushed = re.search(r"digest: (sha256:[a-f0-9]{64})", digest)
+            require(pushed and descriptor(temporary) == pushed[1], "Pushed image is inconsistent")
+        parts.append(reference(descriptor(temporary)))
         remote = json.loads(docker("buildx", "imagetools", "inspect", "--raw", parts[-1]))
         require(remote["config"]["digest"] == configs[arch], "Published config differs from the reviewed image")
-        guard()
-        print(f"Private package verified for linux/{arch}", flush=True)
-    docker("buildx", "imagetools", "create", "--tag", IMAGE_TAG, *parts)
+        check()
+        print(f"Package verified for linux/{arch}", flush=True)
+    if IMAGE_TAG not in existing:
+        docker("buildx", "imagetools", "create", "--tag", IMAGE_TAG, *parts)
     digest = descriptor(IMAGE_TAG)
     raw = json.loads(docker("buildx", "imagetools", "inspect", "--raw", reference(digest)))
     images = raw["manifests"]
@@ -163,11 +170,12 @@ def promote(revision, configs):
     return digest
 
 
-def publish_compose(work, digest):
+def publish_compose(work, digest, *, existing=()):
     source = work / "compose.yaml"
     source.write_text(compose(digest))
     common = ["compose", "--env-file", os.devnull, "-p", "modulex", "-f"]
-    docker(*common, str(source), "publish", "--yes", COMPOSE_TAG)
+    if COMPOSE_TAG not in existing:
+        docker(*common, str(source), "publish", "--yes", COMPOSE_TAG)
     model = json.loads(docker(*common, "oci://" + COMPOSE_TAG, "config", "--format", "json"))
     service = model["services"]["modulex"]
     require(service["image"] == reference(digest) and "build" not in service, "Wrong OCI image")
