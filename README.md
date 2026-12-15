@@ -11,11 +11,14 @@ ModuleX is a **free, open-source AI workspace you host**. Build visual workflows
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/modulex)
 
-[Run locally](#quick-start) · [Railway walkthrough](#deploy-on-railway) · [Chat and workflow runs](#chat-and-workflow-runs) · [Contribute](CONTRIBUTING.md)
+[Run locally](#quick-start) · [Railway setup](#deploy-on-railway) · [Chat and workflow runs](#chat-and-workflow-runs) · [Contribute](CONTRIBUTING.md)
 
-![ModuleX Canvas with a feedback summary, an AI router, three destinations and a Composer conversation editing the prompt](docs/media/feedback-triage.webp)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/feedback-triage.webp">
+  <img src="docs/media/canvas.gif" alt="Opening the routing rules on a feedback workflow, inspecting the three destinations and moving the Slack step on Canvas.">
+</picture>
 
-**Where should a customer report go?** In this example, Composer edits the prompt to keep the exact error message. The draft routes bugs to Linear, outages to Slack and other feedback to a Notion backlog.
+**Where should a customer report go?** This draft sends bugs to Linear, outages to Slack and other feedback to a Notion backlog. Open the router to inspect each rule or ask Composer to change the summary prompt. [View the full canvas](docs/media/feedback-triage.webp)
 
 **Preview release.** Build from the current source for local use or [install on Railway](docs/hosting.md#railway). Neither path needs access to the private container registry. Review [what changed](CHANGELOG.md) and the [security policy](SECURITY.md) before deploying.
 
@@ -38,11 +41,11 @@ Builds download public dependencies. After setup, core workflows and local searc
 Select **Deploy on Railway** above or on the ModuleX website. Sign in to Railway, choose your workspace and review the [template](https://railway.com/deploy/modulex) before you confirm. Railway bills for hosting. The template includes one service, HTTPS and a 5 GiB volume.
 
 <details>
-<summary>Watch the 16.5-second walkthrough from the deploy button to first setup</summary>
+<summary>Open the Railway template and check a running installation (30 seconds)</summary>
 
-![The ModuleX website opens the Railway template. A time-compressed deployment timeline leads to the first account form.](docs/media/railway.gif)
+This recording opens the template from the website, then uses the Railway CLI to check an existing deployment and open its setup page. The build ran before this recording. In our test, the HTTPS health check passed about 3 minutes 29 seconds after we ran `railway deploy -t modulex` in an empty, linked project. Build times vary.
 
-In this test, the HTTPS health check passed **3 minutes 51 seconds** after the template request. Build times vary. The walkthrough omits private account screens and compresses the wait.
+![Opening Deploy on Railway, checking the service status in a terminal and opening the first account form on the deployed installation.](docs/media/railway.gif)
 
 </details>
 
@@ -114,15 +117,23 @@ Use the same browser setup as Docker. Run `python3 deploy/native.py status` to c
 
 ## Chat and workflow runs
 
-**Can we ship mobile 2.8?** Chat searches the team's knowledge base and shows the three documents behind the answer. In this example, iOS passes all three checks. Android has an open priority-one bug and falls below the target for crash-free sessions.
+[Watch one continuous session from Chat to Canvas (MP4, 38 seconds)](docs/media/chat-to-canvas.mp4)
 
-![Chat comparing iOS and Android against the release checklist, with the beta report, checklist and rollout playbook listed as sources](docs/media/release-chat.webp)
+**Can we ship mobile 2.8?** Chat searches the team's knowledge base and shows the three documents behind the answer. In this example, iOS passes all three checks. Android has an open priority-one bug and falls below the target for crash-free sessions. [Read the answer](docs/media/release-chat.webp)
 
-**Run the same checks on every build.** A JavaScript function checks the metrics. An If / Else node chooses a response. Select a run to inspect the inputs, follow the highlighted path and see why iOS qualified for a 10% rollout.
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/release-chat.webp">
+  <img src="docs/media/chat.gif" alt="Asking about mobile 2.8 in Chat. ModuleX finds the beta report, checklist and rollout playbook, then displays a comparison of iOS and Android.">
+</picture>
 
-![Canvas showing a successful iOS test run, the branch it followed and the recommendation to monitor the first 10% for two hours](docs/media/mobile-release.webp)
+**Run the same checks on every build.** A JavaScript function checks the metrics. An If / Else node chooses a response. Select a run to inspect the inputs, follow the highlighted path and see why iOS qualified for a 10% rollout. [Inspect the result](docs/media/mobile-release.webp)
 
-These screenshots come from a disposable ModuleX installation with sample data. A local test endpoint supplied the example model replies. ModuleX performed the document search, prompt edit and release checks. The demo sent no messages to external tools.
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/mobile-release.webp">
+  <img src="docs/media/workflow.gif" alt="Reviewing the release rule, entering the iOS metrics, running the workflow and opening the successful run to compare its inputs and output.">
+</picture>
+
+We recorded these examples in ModuleX at normal speed with sample data. A local test endpoint supplied the model replies. ModuleX searched the documents, applied the prompt edit and ran the release checks. The feedback workflow stayed in draft and sent nothing to external tools.
 
 ## Choose a deployment
 

@@ -56,6 +56,7 @@ python3 .railway/install.py YOUR_PROJECT_ID --environment production
 
 ### Troubleshooting Railway
 
+- If the first setup page appears without styling or its fields stay disabled, wait for Railway to report a successful deployment and reload the page. If the issue persists, check for failed requests to `/_next/static/` in your browser's Network panel before entering your setup code.
 - A plain import using the root Dockerfile skips the installation settings. Use the committed [Railway Dockerfile](../.railway/Dockerfile) with the build context at the repository root. Keep one replica, port 8080, the original volume at `/data` and the health path `/readyz`.
 - For an existing project, check the current deployment and volume first. To upgrade an earlier installation, set **Dockerfile Path** to `.railway/Dockerfile` and redeploy from the updated source. Keep the same region, volume and variables. Do not apply a plan that replaces existing storage.
 - If a deployment started before domain assignment, check the service's networking settings. Only run the first command below when the service has no generated domain. Redeploy after domain assignment.

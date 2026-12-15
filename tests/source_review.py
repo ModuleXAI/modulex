@@ -95,7 +95,7 @@ def review(files):
                 yield f"unreviewed vector content at {name!r}"
         if approved_binary(name, data):
             continue
-        if path.suffix.lower() in {".ico", ".png", ".jpg", ".jpeg", ".webp", ".gif"} or b"\0" in data:
+        if path.suffix.lower() in {".ico", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4"} or b"\0" in data:
             yield f"unreviewed binary at {name!r}"
             continue
         if re.search(rb"(?i)data:image/[^,;\s]{1,50};base64,[a-z0-9+/]{64}", data):
