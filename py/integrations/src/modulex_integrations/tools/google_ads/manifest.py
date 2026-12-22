@@ -292,7 +292,7 @@ manifest = IntegrationManifest(
                     description=(
                         "Variant-specific payload. Merged under the list_type "
                         "key. See https://developers.google.com/google-ads/api/"
-                        "reference/rpc/v21/UserList for the per-variant schema."
+                        "reference/rpc/v26/UserList for the per-variant schema."
                     ),
                     default={},
                 ),
@@ -509,7 +509,7 @@ manifest = IntegrationManifest(
                     description=(
                         "ConversionActionType enum value (e.g. UPLOAD_CLICKS, "
                         "UPLOAD_CALLS, WEBPAGE). See https://developers.google.com/"
-                        "google-ads/api/reference/rpc/v21/ConversionActionTypeEnum.ConversionActionType."
+                        "google-ads/api/reference/rpc/v26/ConversionActionTypeEnum.ConversionActionType."
                     ),
                     required=True,
                 ),
@@ -595,7 +595,7 @@ manifest = IntegrationManifest(
                 # is enough to confirm the OAuth token format reached the
                 # endpoint. Real validation runs at first action call via
                 # tools.py which reads the developer token from auth_data.
-                url="https://googleads.googleapis.com/v21/customers:listAccessibleCustomers",
+                url="https://googleads.googleapis.com/v26/customers:listAccessibleCustomers",
                 method="GET",
                 headers={
                     "Authorization": "Bearer {access_token}",

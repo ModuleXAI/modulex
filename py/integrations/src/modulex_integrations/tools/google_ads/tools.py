@@ -37,7 +37,7 @@ __all__ = [
 ]
 
 _BASE_URL = "https://googleads.googleapis.com"
-_API_VERSION = "v21"
+_API_VERSION = "v26"
 _KEYWORD_IDEAS_VERSION = "v22"
 _TIMEOUT = 30.0
 
