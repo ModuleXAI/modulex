@@ -28,7 +28,7 @@
     "@types/node": "^22.0.0",
     "@types/pg": "^8.11.6",
     "tsx": "^4.16.2",
-    "typescript": "^5.5.3",
+    "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
   "engines": {
